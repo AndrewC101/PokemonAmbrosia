@@ -289,7 +289,6 @@ Kurt1:
 	waitbutton
 	closetext
 	setevent EVENT_FOREST_IS_RESTLESS
-	clearevent EVENT_CAN_GIVE_GS_BALL_TO_KURT
 	clearevent EVENT_GAVE_GS_BALL_TO_KURT
 	special FadeOutMusic
 	pause 20

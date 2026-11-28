@@ -2534,14 +2534,11 @@ BattleCommand_CheckFaint:
 	pop hl
 	jr nz, .noLifeOrb
 
-; Pokemon who are immune to residual damage (magic guard) take no recoil
-;    call GetCurrentMon
-;    cp CLEFABLE
-;    jp z, .noLifeOrb
-;    cp ARCEUS
-;    jp z, .noLifeOrb
-;    cp ALAKAZAM
-;    jp z, .noLifeOrb
+	call GetCurrentMon
+	ld hl, MagicGuardPokemon
+	ld de, 1
+	call IsInArray
+	jr c, .noLifeOrb
 
 ; apply recoil
 	ld hl, LifeOrbRecoilText

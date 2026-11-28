@@ -80,7 +80,7 @@ VermilionGymSurgeScript:
     writetext LtSurgeFineThenText
     waitbutton
     closetext
-    end
+    endall
 
 TrainerGentlemanGregory:
 	trainer GENTLEMAN, GREGORY, EVENT_BEAT_GENTLEMAN_GREGORY, GentlemanGregorySeenText, GentlemanGregoryBeatenText, 0, .Script

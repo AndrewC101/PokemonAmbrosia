@@ -1,6 +1,12 @@
 SECTION "Scratch", SRAM
 
+UNION
 sScratch:: ds $60 tiles
+NEXTU
+	ds 7 * 7 tiles
+sDexGridPicSprite:: ds 8 tiles
+sDexGridLabel:: ds 4 tiles
+ENDU
 
 
 SECTION "SRAM Bank 0", SRAM

@@ -677,6 +677,9 @@ INCLUDE "engine/events/odd_egg.asm"
 SECTION "Nayru Pokedex", ROMX
 INCLUDE "engine/pokedex/pokedex.asm"
 
+SECTION "Pokedex Grid", ROMX, ALIGN[8]
+INCLUDE "engine/pokedex/pokedex_grid.asm"
+
 SECTION "Custom GFX", ROMX
 INCLUDE "gfx/rangi_gfx.asm"
 INCLUDE "gfx/items.asm"

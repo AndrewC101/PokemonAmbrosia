@@ -42,6 +42,13 @@ Pokedex:
 	push af
 	ld a, $1
 	ldh [hInMenu], a
+	ldh a, [rSPD]
+	push af
+	ldh a, [rIE]
+	push af
+	call DoubleSpeed
+	pop af
+	ldh [rIE], a
 
 	xor a
 	ldh [hMapAnims], a
@@ -72,6 +79,15 @@ Pokedex:
 	xor a
 	ld [wPokedexShinyToggle], a
 	
+	pop af
+	bit B_SPD_DOUBLE, a
+	jr nz, .restore_menu
+	ldh a, [rIE]
+	push af
+	call NormalSpeed
+	pop af
+	ldh [rIE], a
+.restore_menu
 	pop af
 	ldh [hInMenu], a
 	pop af
@@ -174,7 +190,8 @@ InitPokedex:
 	ld [wJumptableIndex], a
 	ld [wPrevDexEntryJumptableIndex], a
 	ld [wPrevDexEntryBackup], a
-	ld [wUnusedPokedexByte], a
+	ld [wDexGridToEntry], a
+	newfarcall Pokedex_ResetGrid
 
 	call Pokedex_CheckUnlockedUnownMode
 
@@ -300,112 +317,10 @@ Pokedex_Exit:
 	ret
 
 Pokedex_InitMainScreen:
-	xor a
-	ldh [hBGMapMode], a
-	call ClearSprites
-	xor a
-	hlcoord 0, 0, wAttrmap
-	ld bc, SCREEN_AREA
-	call ByteFill
-	farcall DrawPokedexListWindow
-	hlcoord 0, 17
-	ld de, String_START_SEARCH
-	call Pokedex_PlaceString
-	ld a, 7
-	ld [wDexListingHeight], a
-	call Pokedex_PrintListing
-	call Pokedex_SetBGMapMode_3ifDMG_4ifCGB
-	call Pokedex_ResetBGMapMode
-	call Pokedex_DrawMainScreenBG
-	ld a, POKEDEX_SCX
-	ldh [hSCX], a
-
-	ld a, [wCurDexMode]
-	cp DEXMODE_OLD
-	ld a, $4a
-	jr z, .okay
-	ld a, $47
-.okay
-	ldh [hWX], a
-	xor a
-	ldh [hWY], a
-	call WaitBGMap
-
-	call Pokedex_ResetBGMapMode
-	call Pokedex_LoadMainScreenPreviewPalette
-	call Pokedex_UpdateCursorOAM
-	farcall DrawPokedexListWindow
-	hlcoord 0, 17
-	ld de, String_START_SEARCH
-	call Pokedex_PlaceString
-	ld a, 7
-	ld [wDexListingHeight], a
-	call Pokedex_PrintListing
-	call Pokedex_IncrementDexPointer
-	ret
+	newfarjp Pokedex_InitGridScreen
 
 Pokedex_UpdateMainScreen:
-	ld hl, hJoyPressed
-	ld a, [hl]
-	and PAD_B
-	jr nz, .b
-	ld a, [hl]
-	and PAD_A
-	jr nz, .a
-	ld a, [hl]
-	and PAD_SELECT
-	jr nz, .select
-	ld a, [hl]
-	and PAD_START
-	jr nz, .start
-	call Pokedex_ListingHandleDPadInput
-	ret nc
-	call Pokedex_LoadMainScreenPreviewPalette
-	call Pokedex_UpdateCursorOAM
-	xor a
-	ldh [hBGMapMode], a
-	call Pokedex_PrintListing
-	call Pokedex_SetBGMapMode3
-	call Pokedex_ResetBGMapMode
-	ret
-
-.a
-	call Pokedex_GetSelectedMon
-	ld [wCurPartySpecies], a
-	call Pokedex_CheckSeen
-	ret z
-	ld a, DEXSTATE_DEX_ENTRY_SCR
-	ld [wJumptableIndex], a
-	ld a, DEXSTATE_MAIN_SCR
-	ld [wPrevDexEntryJumptableIndex], a
-	ret
-
-.select
-	call Pokedex_BlackOutBG
-	ld a, DEXSTATE_OPTION_SCR
-	ld [wJumptableIndex], a
-	xor a
-	ldh [hSCX], a
-	ld a, $a7
-	ldh [hWX], a
-	call DelayFrame
-	ret
-
-.start
-	call Pokedex_BlackOutBG
-	ld a, DEXSTATE_SEARCH_SCR
-	ld [wJumptableIndex], a
-	xor a
-	ldh [hSCX], a
-	ld a, $a7
-	ldh [hWX], a
-	call DelayFrame
-	ret
-
-.b
-	ld a, DEXSTATE_EXIT
-	ld [wJumptableIndex], a
-	ret
+	newfarjp Pokedex_UpdateGridScreen
 
 Pokedex_InitDexEntryScreen:
 	call LowVolume
@@ -416,6 +331,9 @@ Pokedex_InitDexEntryScreen:
 	ld [wPokedexEvoStage2], a
 	ld [wPokedexEvoStage3], a
 	ldh [hBGMapMode], a
+	ld a, [wDexGridToEntry]
+	and a
+	jr nz, Pokedex_InitDexEntryScreenFromGrid
 	call ClearSprites
 	ld a, [wCurPartySpecies]
 	ld [wPrevDexEntry], a
@@ -423,14 +341,79 @@ Pokedex_InitDexEntryScreen:
 	ld a, SCGB_POKEDEX
 	call Pokedex_GetSGBLayout
 	call Pokedex_DrawDexEntryScreenBG
-	call Pokedex_InitArrowCursor
+	call Pokedex_InitEntryCursor
 	farcall DisplayDexEntry
 	call WaitBGMap
 	ld a, $a7
 	ldh [hWX], a
 	ld a, [wCurPartySpecies]
-	call PlayMonCry
+	call PlayMonCry2
 	call Pokedex_IncrementDexPointer
+	ret
+
+Pokedex_InitDexEntryScreenFromGrid:
+	xor a
+	ld [wDexGridToEntry], a
+	ld a, TRUE
+	ldh [hOAMUpdate], a
+	call ClearSprites
+
+	ld a, [wCurPartySpecies]
+	ld [wPrevDexEntry], a
+	newfarcall DexGrid_PrepareEntryPic
+	push de
+
+	call Pokedex_DrawDexEntryScreenBG
+	call Pokedex_InitEntryCursor
+	call Pokedex_GetSelectedMon
+	ld [wPrevDexEntry], a
+	farcall DisplayDexEntry
+
+	ldh a, [hBGMapAddress]
+	ld e, a
+	ldh a, [hBGMapAddress + 1]
+	ld d, a
+	push de
+	xor a
+	ldh [hBGMapAddress], a
+	ld a, HIGH(vBGMap1)
+	ldh [hBGMapAddress + 1], a
+	ld a, SCGB_POKEDEX
+	call Pokedex_GetSGBLayout
+	pop de
+	ld a, e
+	ldh [hBGMapAddress], a
+	ld a, d
+	ldh [hBGMapAddress + 1], a
+	xor a
+	ldh [hCGBPalUpdate], a
+
+	pop de
+	newfarcall DexGrid_CommitEntryPic
+	ld a, POKEDEX_SCX
+	ldh [hSCX], a
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
+	ld b, 3 | 1 << 2
+	farcall _SafeCopyTilemapAtOnce
+	ldh a, [rLCDC]
+	res rLCDC_SPRITE_SIZE, a
+	ldh [rLCDC], a
+	ld a, $a7
+	ldh [hWX], a
+
+	call Pokedex_LoadInversedFont
+	ld a, 1
+	ldh [hBGMapMode], a
+	ld a, [wCurPartySpecies]
+	call PlayMonCry2
+	jp Pokedex_IncrementDexPointer
+
+Pokedex_InitEntryCursor:
+	call Pokedex_InitArrowCursor
+	ld de, DexEntryScreen_ArrowCursorData + 2
+	call Pokedex_GetArrowCursorPos
+	ld [hl], '▶'
 	ret
 
 Pokedex_UpdateDexEntryScreen:
@@ -671,7 +654,7 @@ Pokedex_ReinitDexEntryScreen:
 	ld a, SCGB_POKEDEX
 	call Pokedex_GetSGBLayout
 	ld a, [wCurPartySpecies]
-	call PlayMonCry
+	call PlayMonCry2
 	ld hl, wJumptableIndex
 	dec [hl]
 	ld a, [wLastDexMode]
@@ -1757,73 +1740,6 @@ Pokedex_FillColumn:
 	jr nz, .loop
 	pop de
 	ret
-
-Pokedex_DrawMainScreenBG:
-; Draws the left sidebar and the bottom bar on the main screen.
-	hlcoord 0, 17
-	ld de, String_START_SEARCH
-	call Pokedex_PlaceString
-	ld a, $32
-	hlcoord 0, 0
-	ld bc, SCREEN_AREA
-	call ByteFill
-	hlcoord 0, 0
-	lb bc, 7, 7
-	call Pokedex_PlaceBorder
-	hlcoord 0, 9
-	lb bc, 6, 7
-	call Pokedex_PlaceBorder
-	hlcoord 1, 11
-	ld de, String_SEEN
-	call Pokedex_PlaceString
-	ld hl, wPokedexSeen
-	ld b, wEndPokedexSeen - wPokedexSeen
-	call CountSetBits
-	ld de, wNumSetBits
-	hlcoord 5, 12
-	lb bc, 1, 3
-	call PrintNum
-	hlcoord 1, 14
-	ld de, String_OWN
-	call Pokedex_PlaceString
-	ld hl, wPokedexCaught
-	ld b, wEndPokedexCaught - wPokedexCaught
-	call CountSetBits
-	ld de, wNumSetBits
-	hlcoord 5, 15
-	lb bc, 1, 3
-	call PrintNum
-	hlcoord 1, 17
-	ld de, String_SELECT_OPTION
-	call Pokedex_PlaceString
-	hlcoord 8, 1
-	ld b, 7
-	ld a, $5a
-	call Pokedex_FillColumn
-	hlcoord 8, 10
-	ld b, 6
-	ld a, $5a
-	call Pokedex_FillColumn
-	hlcoord 8, 0
-	ld [hl], $59
-	hlcoord 8, 8
-	ld [hl], $53
-	hlcoord 8, 9
-	ld [hl], $54
-	hlcoord 8, 16
-	ld [hl], $5b
-	call Pokedex_PlaceFrontpicTopLeftCorner
-	ret
-
-String_SEEN:
-	db "Seen", -1
-String_OWN:
-	db "Own", -1
-String_SELECT_OPTION:
-	db $3b, $48, $49, $4a, $44, $45, $46, $47 ; PAD_SELECT > OPTION
-	; fallthrough
-String_START_SEARCH:
-	db $3c, $3b, $41, $42, $43, $4b, $4c, $4d, $3c, $32, -1 ; START > SEARCH
 
 Pokedex_DrawDexEntryScreenBG:
 	hlcoord 0, 0
@@ -3360,14 +3276,6 @@ Pokedex_DisplayCurrentAreaNotFoundMessage:
 	db   "No wild encounters"
 	next "are here now.@"
 
-Pokedex_UpdateCursorOAM:
-	ld a, [wCurDexMode]
-	cp DEXMODE_OLD
-	jp z, Pokedex_PutOldModeCursorOAM
-	call Pokedex_PutNewModeABCModeCursorOAM
-	call Pokedex_PutScrollbarOAM
-	ret
-
 Pokedex_PutOldModeCursorOAM:
 	ld hl, .CursorOAM
 	ld a, [wDexListingCursor]
@@ -3434,34 +3342,6 @@ Pokedex_PutOldModeCursorOAM:
 	dbsprite 20,  4, -2,  0, $30, 7 | OAM_XFLIP | OAM_YFLIP
 	db -1
 
-Pokedex_PutNewModeABCModeCursorOAM:
-	ld hl, .CursorOAM
-	call Pokedex_LoadCursorOAM
-	ret
-
-.CursorOAM:
-	dbsprite  9,  3, -1,  3, $30, 7
-	dbsprite  9,  2, -1,  3, $31, 7
-	dbsprite 10,  2, -1,  3, $32, 7
-	dbsprite 11,  2, -1,  3, $32, 7
-	dbsprite 12,  2, -1,  3, $33, 7
-	dbsprite 16,  2,  0,  3, $33, 7 | OAM_XFLIP
-	dbsprite 17,  2,  0,  3, $32, 7 | OAM_XFLIP
-	dbsprite 18,  2,  0,  3, $32, 7 | OAM_XFLIP
-	dbsprite 19,  2,  0,  3, $31, 7 | OAM_XFLIP
-	dbsprite 19,  3,  0,  3, $30, 7 | OAM_XFLIP
-	dbsprite  9,  4, -1,  3, $30, 7 | OAM_YFLIP
-	dbsprite  9,  5, -1,  3, $31, 7 | OAM_YFLIP
-	dbsprite 10,  5, -1,  3, $32, 7 | OAM_YFLIP
-	dbsprite 11,  5, -1,  3, $32, 7 | OAM_YFLIP
-	dbsprite 12,  5, -1,  3, $33, 7 | OAM_YFLIP
-	dbsprite 16,  5,  0,  3, $33, 7 | OAM_XFLIP | OAM_YFLIP
-	dbsprite 17,  5,  0,  3, $32, 7 | OAM_XFLIP | OAM_YFLIP
-	dbsprite 18,  5,  0,  3, $32, 7 | OAM_XFLIP | OAM_YFLIP
-	dbsprite 19,  5,  0,  3, $31, 7 | OAM_XFLIP | OAM_YFLIP
-	dbsprite 19,  4,  0,  3, $30, 7 | OAM_XFLIP | OAM_YFLIP
-	db -1
-
 Pokedex_UpdateSearchResultsCursorOAM:
 	ld a, [wCurDexMode]
 	cp DEXMODE_OLD
@@ -3520,52 +3400,6 @@ Pokedex_LoadCursorOAM:
 	ld [de], a
 	inc de
 	jr .loop
-
-Pokedex_PutScrollbarOAM:
-; Writes the OAM data for the scrollbar in the new mode and ABC mode.
-	push de
-	ld a, [wDexListingEnd]
-	dec a
-	ld e, a
-	ld a, [wDexListingCursor]
-	ld hl, wDexListingScrollOffset
-	add [hl]
-	cp e
-	jr z, .max
-	ld hl, 0
-	ld bc, 121 ; max y - min y
-	call AddNTimes
-	ld e, l
-	ld d, h
-	ld b, 0
-	ld a, d
-	or e
-	jr z, .done
-	ld a, [wDexListingEnd]
-	ld c, a
-.loop
-	ld a, e
-	sub c
-	ld e, a
-	ld a, d
-	sbc 0
-	ld d, a
-	jr c, .done
-	inc b
-	jr .loop
-.max
-	ld b, 121 ; max y - min y
-.done
-	ld a, 20 ; min y
-	add b
-	pop hl
-	ld [hli], a
-	ld a, 161 ; x
-	ld [hli], a
-	ld a, $3f ; $0f ; tile id
-	ld [hli], a
-	ld [hl], 0 ; attributes
-	ret
 
 Pokedex_InitArrowCursor:
 	xor a
@@ -4022,15 +3856,6 @@ Pokedex_SetBGMapMode4:
 	ldh [hBGMapMode], a
 	ld c, 4
 	call DelayFrames
-	ret
-
-Pokedex_SetBGMapMode_3ifDMG_4ifCGB:
-	ldh a, [hCGB]
-	and a
-	jr z, .DMG
-	call Pokedex_SetBGMapMode4
-.DMG:
-	call Pokedex_SetBGMapMode3
 	ret
 
 Pokedex_ResetBGMapMode:

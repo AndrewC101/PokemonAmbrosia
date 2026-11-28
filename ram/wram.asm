@@ -1628,7 +1628,7 @@ else
 wPokedexStatus::
 wPrevDexEntryBackup:: db
 endc
-wUnusedPokedexByte:: db
+wDexGridToEntry:: db
 
 NEXTU
 ; pokegear
@@ -3822,3 +3822,57 @@ wWindowStack:: ds $1000 - 1
 wWindowStackBottom:: ds 1
 
 ENDSECTION
+
+SECTION "Pokedex Grid WRAM", WRAMX, BANK[2], ALIGN[4]
+
+wDexGridCleanStrips:: ds 3 * 19 tiles
+UNION
+wDexGridTopA:: ds 2 * 12 tiles
+NEXTU
+wDexGridTopB:: ds 2 * 12 tiles
+NEXTU
+wDexGridScroll:: ds 9 tiles
+wDexGridOverlay:: ds 3 * 5 tiles
+wDexGridPatch:: ds 2 * 5 tiles
+ENDU
+
+
+wDexGridIcons:: ds 15 * 4 tiles
+
+wDexGridIndex:: db
+wDexGridTopRow:: db
+wDexGridPrevTopRow:: db
+wDexGridSpecies:: db
+wDexGridReloadIcons:: db
+wDexGridColor:: db
+wDexGridCanvas:: dw
+wDexGridCanvasW:: db
+wDexGridStride:: dw
+wDexGridRowLo:: db
+wDexGridRowHi:: db
+wDexGridRowMask:: db
+wDexGridGlyph:: ds 8
+wDexGridNumBuf:: ds 4
+wDexGridCell:: db
+wDexGridCellCol:: db
+wDexGridCellSpecies:: db
+wDexGridCursorRow:: db
+wDexGridStripRow:: db
+wDexGridT0:: db
+wDexGridTCount:: db
+wDexGridOverlayRow:: db
+wDexGridOverlayPal:: ds 5
+wDexGridTmp:: ds 2
+wDexGridMapOffset:: dw
+wDexGridName:: ds MON_NAME_LENGTH
+wDexGridPalKeys:: ds 8
+wDexGridCellMon:: ds 15
+wDexGridCellFlags:: ds 15
+wDexGridOldCursorRow:: db
+wDexGridOldT0:: db
+wDexGridOldTCount:: db
+wDexGridFullTilemap:: db
+wDexGridTopPending:: db
+wDexGridPushOld:: db
+wDexGridPushNew:: db
+wDexGridPicSource:: dw

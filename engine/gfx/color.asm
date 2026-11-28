@@ -1084,6 +1084,17 @@ GetTrainerPalettePointer:
 	add hl, bc
 	ret
 
+LoadDexGridMonPalette::
+	call _GetMonPalettePointer
+	ld a, [wBattleTimeOfDay]
+	push af
+	xor a
+	ld [wBattleTimeOfDay], a
+	call LoadPalette_White_Col1_Col2_Black
+	pop af
+	ld [wBattleTimeOfDay], a
+	ret
+
 GetMonPalettePointer:
 	call _GetMonPalettePointer
 	ret

@@ -198,10 +198,10 @@ BillsHouseSign:
 	jumptext BillsHouseSignText
 
 Route25Protein:
-	itemball PROTEIN
+	itemball CHOICE_SCARF
 
 Route25HiddenPotion:
-	hiddenitem POTION, EVENT_ROUTE_25_HIDDEN_POTION
+	hiddenitem RARE_CANDY, EVENT_ROUTE_25_HIDDEN_POTION
 
 Route25MistysDateLeavesMovement1:
 	big_step DOWN

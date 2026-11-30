@@ -237,3 +237,7 @@ LoadedDiceIcon::   INCBIN "gfx/items/loaded_dice.2bpp.lz"
 ExpCandyXLIcon::   INCBIN "gfx/items/exp_candy_xl.2bpp.lz"
 PokedexItemIcon::  INCBIN "gfx/items/pokedex.2bpp.lz"
 
+SECTION "Contact and Choice Item Icons", ROMX
+
+ChoiceScarfIcon::  INCBIN "gfx/items/choice_scarf.2bpp.lz"
+RockyHelmetIcon::  INCBIN "gfx/items/rocky_helmet.2bpp.lz"

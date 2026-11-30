@@ -6,5 +6,6 @@
 	next "strong shell."
 
 	page "Can not be KOd"
-	next "from full HP.@"
+	next "from full HP."
+	next "Hurts on contact.@"
 

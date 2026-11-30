@@ -5,7 +5,7 @@
 	next "head can drill"
 	next "through anything."
 
-	page "Boosts weaker"
-	next "moves. Speed"
-	next "boost in sand.@"
+	page "Boosted Speed"
+	next "in sand. Hurts"
+	next "on contact.@"
 

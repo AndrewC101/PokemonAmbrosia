@@ -113,6 +113,8 @@ DEF MAIL_STRUCT_LENGTH_JP EQU $2a ; mailmsg_jp struct
 	const HELD_CHOICE_SPECS
 	const HELD_FLAME_ORB
 	const HELD_HEAVY_BOOTS
+	const HELD_CHOICE_SCARF
+	const HELD_ROCKY_HELMET
 
 	const_next 50
 	const HELD_NORMAL_BOOST

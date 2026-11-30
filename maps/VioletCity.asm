@@ -119,7 +119,7 @@ VioletCityMartSign:
 	jumpstd MartSignScript
 
 VioletCityChoiceBand:
-	itemball CHOICE_BAND
+	itemball CHOICE_SCARF
 
 VioletCityRareCandy:
 	itemball RARE_CANDY

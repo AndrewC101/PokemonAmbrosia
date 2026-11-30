@@ -158,6 +158,7 @@ SECTION "Battle Core 2", ROMX
 
 INCLUDE "data/battle/effect_command_pointers.asm"
 INCLUDE "engine/battle/core2.asm"
+INCLUDE "engine/battle/held_item_effects.asm"
 
 SECTION "bank10", ROMX
 

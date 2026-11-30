@@ -5,7 +5,7 @@
 	next "times it ruled"
 	next "the skies."
 
-	page "Takes no"
-	next "recoil damage"
-	next "from attacks.@"
+	page "Immune to recoil."
+	next "Damages enemy on"
+	next "contact.@"
 

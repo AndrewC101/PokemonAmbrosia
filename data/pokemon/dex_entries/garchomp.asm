@@ -7,5 +7,5 @@
 
 	page "Regenerates HP"
 	next "in Sandstorm and"
-	next "boosted crits.@"
+	next "hurts on contact.@"
 

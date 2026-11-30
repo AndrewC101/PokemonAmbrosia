@@ -10,10 +10,10 @@ RuinsOfAlphAerodactylItemRoom_MapScripts:
 	def_callbacks
 
 RuinsOfAlphAerodactylItemRoomGoldBerry:
-	itemball SHARP_BEAK
+	itemball CHOICE_SCARF
 
 RuinsOfAlphAerodactylItemRoomMoonStone:
-	itemball EXPERT_BELT
+	itemball ROCKY_HELMET
 
 RuinsOfAlphAerodactylItemRoomHealPowder:
 	itemball TM_AURA_SPHERE

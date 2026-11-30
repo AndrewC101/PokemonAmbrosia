@@ -5,5 +5,6 @@
 	next "appearance under"
 	next "a lonely rag."
 
-	page "Sets Substitute"
-	next "on switch.@"
+	page "Substitute on"
+	next "switch. Passive"
+	next "damage immune.@"

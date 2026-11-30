@@ -145,9 +145,9 @@ ItemIconPointers:
 	dba ElectirizerIcon
 	dba MetalCoatIcon
 	dba DragonFangIcon
-	dba PokeBallIcon
+	dba ChoiceScarfIcon
 	dba LeftoversIcon
-	dba PokeBallIcon
+	dba RockyHelmetIcon
 	dba PokeBallIcon
 	dba PokeBallIcon
 	dba OranBerryIcon

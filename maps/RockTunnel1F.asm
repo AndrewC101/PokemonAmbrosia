@@ -66,7 +66,7 @@ RockTunnel1FPokemonAttacksText:
 	done
 
 RockTunnel1FElixer:
-	itemball POKE_DOLL
+	itemball ROCKY_HELMET
 
 RockTunnel1FTMSteelWing:
 	itemball METAL_COAT

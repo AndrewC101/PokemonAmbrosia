@@ -167,7 +167,7 @@ Route15Sign:
 	jumptext Route15SignText
 
 Route15PPUp:
-	itemball CHOICE_BAND
+	itemball ROCKY_HELMET
 
 TeacherColetteSeenText:
 	text "Some #mon are"

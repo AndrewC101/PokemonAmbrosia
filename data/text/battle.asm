@@ -673,6 +673,17 @@ LifeOrbRecoilText:
     line "life orb recoil"
     prompt
 
+ContactDamageRecoilText:
+	text "<USER>"
+	line "hurt by contact!"
+	prompt
+
+RockyHelmetRecoilText:
+	text "<USER>"
+	line "was hurt by"
+	cont "Rocky Helmet!"
+	prompt
+
 DefenseModeText:
     text "Aegislash"
     line "Defense stance"

@@ -5,7 +5,7 @@
 	next "a drill, allowing"
 	next "it to travel fast"
 
-	page "Boosts weaker"
-	next "moves. Speed"
-	next "boost in sand.@"
+	page "Boosted Speed"
+	next "in sand. Hurts"
+	next "on contact.@"
 

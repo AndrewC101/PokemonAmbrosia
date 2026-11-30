@@ -31,6 +31,10 @@ AI_MagicGuardPokemon:
     db YVELTAL
     db LOPUNNY
     db DEOXYS
+    db MIMIKYU
+    db MISMAGIUS
+    db MILOTIC
+    db RAPIDASH
     db $FF
 
 ; Shared battle/AI ability-immunity data lives here for bank-space reasons.
@@ -4298,6 +4302,8 @@ DoesEnemyHaveChoiceItem:
 	cp HELD_CHOICE_BAND
 	jr z, .yes
 	cp HELD_CHOICE_SPECS
+	jr z, .yes
+	cp HELD_CHOICE_SCARF
 	jr z, .yes
 	pop de
 	pop hl

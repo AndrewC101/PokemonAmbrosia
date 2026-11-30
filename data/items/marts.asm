@@ -395,9 +395,11 @@ MartMtMoon:
 MartIndigoPlateau:
 	db 16 ; # items
     db LEFTOVERS
+    db ROCKY_HELMET
     db LIFE_ORB
     db CHOICE_BAND
     db CHOICE_SPECS
+    db CHOICE_SCARF
     db ASSAULT_VEST
     db FOCUS_SASH
     db EVIOLITE
@@ -407,9 +409,7 @@ MartIndigoPlateau:
     db FLAME_ORB
     db HEAVY_BOOTS
  	db FULL_RESTORE
- 	db MAX_REVIVE
  	db MAX_ELIXER
- 	db GOLD_BERRY
 	db -1 ; end
 
 MartUnderground:
@@ -437,9 +437,11 @@ MartFrontier:
     db RARE_CANDY
     db MASTER_BALL
     db LEFTOVERS
+    db ROCKY_HELMET
     db LIFE_ORB
     db CHOICE_BAND
     db CHOICE_SPECS
+    db CHOICE_SCARF
     db ASSAULT_VEST
     db FOCUS_SASH
     db EVIOLITE
@@ -448,8 +450,6 @@ MartFrontier:
     db WISE_GLASSES
     db FLAME_ORB
     db HEAVY_BOOTS
- 	db GOLD_BERRY
- 	db MIRACLEBERRY
     db -1
 
 MartBerry:
@@ -510,9 +510,11 @@ MartRocket:
     db RARE_CANDY
     db MASTER_BALL
     db LEFTOVERS
+    db ROCKY_HELMET
     db LIFE_ORB
     db CHOICE_BAND
     db CHOICE_SPECS
+    db CHOICE_SCARF
     db ASSAULT_VEST
     db FOCUS_SASH
     db EVIOLITE
@@ -520,8 +522,6 @@ MartRocket:
     db FLAME_ORB
     db MAX_REVIVE
     db MAX_ELIXER
-    db SLOWPOKETAIL
-    db BIG_MUSHROOM
     db STAR_PIECE
     db -1
 

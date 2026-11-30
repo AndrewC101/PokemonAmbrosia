@@ -289,11 +289,11 @@ ItemIconPalettes:
 	RGB 13, 16, 16
 	RGB 23, 20, 19 ; DRAGON_FANG / DragonFangIcon
 	RGB 16, 13, 12
-	RGB 31, 31, 31 ; ITEM_91 / PokeBallIcon
+	RGB 12, 20, 30 ; CHOICE_SCARF / ChoiceScarfIcon
 	RGB 30, 10, 06
 	RGB 28, 10, 10 ; LEFTOVERS / LeftoversIcon
 	RGB 15, 18, 04
-	RGB 31, 31, 31 ; ITEM_93 / PokeBallIcon
+	RGB 20, 17, 13 ; ROCKY_HELMET / RockyHelmetIcon
 	RGB 30, 10, 06
 	RGB 31, 31, 31 ; ITEM_94 / PokeBallIcon
 	RGB 30, 10, 06

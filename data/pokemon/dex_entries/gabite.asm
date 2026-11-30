@@ -5,7 +5,6 @@
 	next "#mon run away"
 	next "by showing fangs."
 
-	page "Deals extra"
-	next "critical hit"
-	next "damage.@"
+	page "Damages enemy"
+	next "on contact.@"
 

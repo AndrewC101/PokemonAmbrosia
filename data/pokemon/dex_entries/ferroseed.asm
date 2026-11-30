@@ -5,8 +5,8 @@
 	next "from rocks or"
 	next "even its foes."
 
-	page "Can not be KOd"
-	next "from full HP.@"
+	page "Endures OHKO."
+    next "Hurts on contact.@"
 
 
 

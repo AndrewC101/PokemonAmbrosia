@@ -145,9 +145,9 @@ ItemDescriptions:
 	dw JukeboxDesc
 	dw MetalCoatDesc
 	dw DragonFangDesc
-	dw TeruSama14Desc
+	dw ChoiceScarfDesc
 	dw LeftoversDesc
-	dw TeruSama15Desc
+	dw RockyHelmetDesc
 	dw TeruSama16Desc
 	dw TeruSama17Desc
 	dw MysteryBerryDesc
@@ -827,15 +827,17 @@ DragonFangDesc:
 	db   "Powers up dragon-"
 	next "type moves. (Hold)@"
 
-TeruSama14Desc:
-	db   "?@"
+ChoiceScarfDesc:
+	db   "Boosts Speed but"
+	next "locks one move.@"
 
 LeftoversDesc:
 	db   "Restores HP during"
 	next "battle. (Hold)@"
 
-TeruSama15Desc:
-	db   "?@"
+RockyHelmetDesc:
+	db   "Hurts attackers"
+	next "on contact.@"
 
 TeruSama16Desc:
 	db   "?@"

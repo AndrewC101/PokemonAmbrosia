@@ -387,7 +387,7 @@ PalletTownMovement_CrystalLeaves:
     step_end
 
 PalletTownFocusSash:
-	itemball FOCUS_SASH
+	itemball CHOICE_SCARF
 
 PalletTown_MapEvents:
 	db 0, 0 ; filler

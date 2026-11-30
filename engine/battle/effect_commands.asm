@@ -38,6 +38,8 @@ DoTurn:
 	call UpdateMoveData
 
 DoMove:
+	xor a
+	ld [wDirectHitPending], a
 ; Get the user's move effect.
 	ld a, BATTLE_VARS_MOVE_EFFECT
 	call GetBattleVar
@@ -991,6 +993,8 @@ BattleCommand_DoTurn:
 	cp HELD_CHOICE_BAND
 	jr z, .lock
 	cp HELD_CHOICE_SPECS
+	jr z, .lock
+	cp HELD_CHOICE_SCARF
 	jr z, .lock
 	jr .continue
 .lock
@@ -2353,6 +2357,11 @@ BattleCommand_ApplyDamage:
 	bit SUBSTATUS_SUBSTITUTE, a
 	ret nz
 
+	ld hl, wCurDamage
+	ld a, [hli]
+	or [hl]
+	ld [wDirectHitPending], a
+
 	ld de, wPlayerDamageTaken + 1
 	ldh a, [hBattleTurn]
 	and a
@@ -2526,26 +2535,8 @@ BattleCommand_SuperEffectiveText:
 	jp StdBattleTextbox
 
 BattleCommand_CheckFaint:
-; DevNote - right here we first apply life orb recoil
-    push hl
-	call GetUserItem
-	ld a, b
-	cp HELD_LIFE_ORB
-	pop hl
-	jr nz, .noLifeOrb
-
-	call GetCurrentMon
-	ld hl, MagicGuardPokemon
-	ld de, 1
-	call IsInArray
-	jr c, .noLifeOrb
-
-; apply recoil
-	ld hl, LifeOrbRecoilText
-	call StdBattleTextbox
-	farcall GetTenthMaxHP
-	farcall SubtractHPFromUser
-.noLifeOrb
+	newfarcall ApplyHitRecoil
+	call c, EndMoveEffect
 ; checkfaint
 
 ; Faint the opponent if its HP reached zero
@@ -2642,6 +2633,18 @@ BattleCommand_CheckFaint:
 
 BattleCommand_BuildOpponentRage:
     ret
+
+BattleUserHasMagicGuard:
+	call GetCurrentMon
+	ld hl, MagicGuardPokemon
+	ld de, 1
+	jp IsInArray
+
+OpponentHasContactDamageAbility:
+	call GetOpposingMon
+	ld hl, ContactDamagePokemon
+	ld de, 1
+	jp IsInArray
 
 BattleCommand_RageDamage:
 	ret

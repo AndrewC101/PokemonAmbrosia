@@ -504,13 +504,13 @@ DetermineMoveOrder:
 	ld a, [wTrickRoomCount]
 	and a
 	jr z, .speed_check
-	call CompareBattleEffectiveSpeed
+	newfarcall CompareBattleEffectiveSpeed
 	jr z, .speed_tie
 	jp nc, .enemy_first
 	jp .player_first
 
 .speed_check
-	call CompareBattleEffectiveSpeed
+	newfarcall CompareBattleEffectiveSpeed
 	jr z, .speed_tie
 	jp nc, .player_first
 	jp .enemy_first
@@ -534,69 +534,6 @@ DetermineMoveOrder:
 
 .enemy_first
 	and a
-	ret
-
-CompareBattleEffectiveSpeed:
-	call LoadPlayerEffectiveSpeed
-	call LoadEnemyEffectiveSpeed
-	ld de, hMultiplicand + 1
-	ld hl, hEnemyMonSpeed
-	ld c, 2
-	jp CompareBytes
-
-LoadPlayerEffectiveSpeed:
-	ld a, [wBattleMonSpecies]
-	ld hl, wBattleMonSpeed
-	ld de, hMultiplicand + 1
-	jr LoadEffectiveSpeed
-
-LoadEnemyEffectiveSpeed:
-	ld a, [wEnemyMonSpecies]
-	ld hl, wEnemyMonSpeed
-	ld de, hEnemyMonSpeed
-
-LoadEffectiveSpeed:
-	; Copy the already-calculated battle speed into a scratch buffer, then
-	; apply any active weather ability boost there. This keeps the stored
-	; battle stats unchanged, so weather changes and repeated checks can't
-	; compound the boost. The temporary value is capped to the normal 999
-	; in-battle stat limit before being used for ordering or display.
-	push bc
-	ld b, a
-	ld a, [hli]
-	ld [de], a
-	inc de
-	ld a, [hl]
-	ld [de], a
-	ld a, b
-	call DoesMonHaveWeatherSpeedAbility
-	jr nc, .done
-	ld a, [de]
-	add a
-	ld [de], a
-	dec de
-	ld a, [de]
-	adc a
-	ld [de], a
-	inc de
-	ld a, [de]
-	ld c, a
-	dec de
-	ld a, [de]
-	cp HIGH(MAX_STAT_VALUE)
-	jr c, .done
-	jr nz, .cap
-	ld a, c
-	cp LOW(MAX_STAT_VALUE)
-	jr c, .done
-.cap
-	ld a, HIGH(MAX_STAT_VALUE)
-	ld [de], a
-	inc de
-	ld a, LOW(MAX_STAT_VALUE)
-	ld [de], a
-.done
-	pop bc
 	ret
 
 DoesMonHaveWeatherSpeedAbility:
@@ -1218,6 +1155,10 @@ Core_MagicGuardPokemon:
     db YVELTAL
     db LOPUNNY
     db DEOXYS
+    db MIMIKYU
+    db MISMAGIUS
+    db MILOTIC
+    db RAPIDASH
     db -1
 
 Core_SpikesImmunePokemon: ; magic guard + levitate
@@ -5046,7 +4987,7 @@ SwitchInEffects:
     ret
 
 .TauntMons
-	db SNEASLER, HAWLUCHA, MISMAGIUS, DEINO, ZWEILOUS, HYDREIGON, -1
+	db SNEASLER, HAWLUCHA, DEINO, ZWEILOUS, HYDREIGON, -1
 
 .SpecialAttackUpMons
 	db GENESECT, RAICHU, HOUNDOOM, -1

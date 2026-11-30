@@ -5,7 +5,6 @@
 	next "cowardly #mon."
 	next "It hides fear."
 
-	page "Deals extra"
-	next "critical hit"
-	next "damage.@"
+	page "Damages enemy"
+	next "on contact.@"
 

@@ -5,6 +5,7 @@
 	next "beautiful"
 	next "Water spirit."
 
-	page "Gains armour"
-	next "when at full HP.@"
+	page "Armoured at full"
+	next "HP. Immune to"
+	next "passive damage.@"
 

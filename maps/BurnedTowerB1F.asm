@@ -122,7 +122,7 @@ BurnedTowerB1FEusine:
 	end
 
 BurnedTowerB1FTMEndure:
-	itemball POKE_DOLL
+	itemball CHOICE_BAND
 
 BurnedTowerB1FBoulder:
 	jumpstd StrengthBoulderScript

@@ -5,7 +5,7 @@
 	next "like incantations"
 	next "tormenting all."
 
-	page "Taunts foe on"
-	next "switch in. Immune"
-	next "to Ground moves.@"
+	page "Immune to Ground"
+	next "moves and passive"
+	next "damage.@"
 

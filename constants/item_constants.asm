@@ -150,9 +150,9 @@
 	const JUKEBOX      ; 8e
 	const METAL_COAT   ; 8f
 	const DRAGON_FANG  ; 90
-	const ITEM_91      ; 91
+	const CHOICE_SCARF ; 91
 	const LEFTOVERS    ; 92
-	const ITEM_93      ; 93
+	const ROCKY_HELMET ; 93
 	const ITEM_94      ; 94
 	const ITEM_95      ; 95
 	const MYSTERYBERRY ; 96

@@ -1816,11 +1816,11 @@ StatsInfoBoxLoop:
 	ld a, b
 	cp 10
 	jr c, .player_speed
-	farcall LoadEnemyEffectiveSpeed
+	call LoadEnemyEffectiveSpeed
 	ld de, hEnemyMonSpeed
 	jr .got_stat_ptr
 .player_speed
-	farcall LoadPlayerEffectiveSpeed
+	call LoadPlayerEffectiveSpeed
 	jr .player_effective_stat
 .effective_spattack
 	ld a, b

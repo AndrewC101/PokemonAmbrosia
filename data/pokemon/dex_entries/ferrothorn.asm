@@ -5,7 +5,7 @@
 	next "spikes around it"
 	next "for protection."
 
-	page "Lays Spikes"
-	next "and can't be"
-	next "KOd at full HP.@"
+	page "Lays Spikes."
+	next "Endures OHKO."
+    next "Hurts on contact.@"
 

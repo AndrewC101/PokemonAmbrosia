@@ -363,7 +363,7 @@ wBattleMon:: battle_struct wBattleMon
 	ds 2
 
 wWildMon:: db
-	ds 1
+wDirectHitPending:: db
 
 wEnemyTrainerItem1:: db
 wEnemyTrainerItem2:: db

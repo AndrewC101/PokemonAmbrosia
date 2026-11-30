@@ -5,7 +5,7 @@
 	next "gallop and run at"
 	next "blistering speed."
 
-	page "Speed"
-	next "increases upon"
-	next "entering battle.@"
+	page "Speed boost on"
+	next "switch. Passive"
+	next "damage immune.@"
 

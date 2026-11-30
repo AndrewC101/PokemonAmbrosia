@@ -5,7 +5,7 @@
 	next "land. It seeks"
 	next "global drought."
 
-	page "Summons"
-	next "Sun and resists"
-	next "Water.@"
+	page "Summons sun."
+	next "resists water."
+	next "Hurts on contact.@"
 

@@ -587,8 +587,8 @@ Route45PokemonProfile:
     db RAIKOU, 0
 
 Route36PokemonProfile:
-    db 0
-    db ZUBAT, NIDOQUEEN, NIDOKING, 0
+    db SPRITE_FISHER, 0
+    db NIDOQUEEN, NIDOKING, 0
     db 0
 
 NationalParkPokemonProfile:

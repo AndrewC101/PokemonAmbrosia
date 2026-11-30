@@ -125,8 +125,7 @@ EventWildMons::
 	specialencounter GRAVELER, -1, UNION_CAVE_1F, OverworldEncounterDescription
 	specialencounter GOLEM, -1, UNION_CAVE_B1F, OverworldEncounterDescription
 	specialencounter GOLEM, -1, ROUTE_45, OverworldEncounterDescription
-	specialencounter ZUBAT, -1, ROUTE_45, OverworldEncounterDescription
-	specialencounter ZUBAT, -1, ROUTE_36, OverworldEncounterShinyDescription
+	specialencounter ZUBAT, -1, ROUTE_46, OverworldEncounterDescription
 	specialencounter GOLBAT, -1, ROUTE_33, OverworldEncounterDescription
 	specialencounter CROBAT, -1, ROUTE_32, OverworldEncounterDescription
 	specialencounter CLEFAIRY, -1, ROUTE_29, OverworldEncounterDescription
@@ -244,6 +243,7 @@ EventWildMons::
 	specialencounter URSALUNA_B, -1, ANCIENT_RUIN_PRESENT, OverworldEncounterDescription
 	specialencounter COTTONEE, -1, ROUTE_34, OverworldEncounterDescription
 	specialencounter SKARMORY, -1, ROUTE_45, OverworldEncounterDescription
+	specialencounter PONYTA, -1, ROUTE_36, OverworldEncounterDescription
 	specialencounter PONYTA, -1, ROUTE_11, OverworldEncounterShinyDescription
 	specialencounter RAPIDASH, -1, ROUTE_11, OverworldEncounter50Description
 	specialencounter MARILL, -1, ROUTE_30, OverworldEncounterDescription

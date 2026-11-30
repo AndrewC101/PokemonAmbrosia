@@ -94,6 +94,8 @@ ApplyContactRecoil:
 	newfarcall OpponentHasContactDamageAbility
 	jr nc, .helmet
 	ld hl, ContactDamageRecoilText
+	call StdBattleTextbox
+	newfarcall GetEighthMaxHP
 	call .damage
 	jr z, .fainted
 .helmet
@@ -103,6 +105,8 @@ ApplyContactRecoil:
 	jr nz, .no_recoil
 
 	ld hl, RockyHelmetRecoilText
+	call StdBattleTextbox
+	newfarcall GetSixthMaxHP
 	call .damage
 	jr nz, .no_recoil
 .fainted
@@ -114,8 +118,6 @@ ApplyContactRecoil:
 	ret
 
 .damage
-	call StdBattleTextbox
-	newfarcall GetEighthMaxHP
 	newfarcall SubtractHPFromUser
 	newfarcall HasUserFainted
 	ret

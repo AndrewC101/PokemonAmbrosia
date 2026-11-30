@@ -2134,15 +2134,19 @@ GetEighthMaxHP:
 .end
 	ret
 
+GetSixthMaxHP:
+	ld a, 6
+	jr GetFractionMaxHP
+
 GetTenthMaxHP:
-; output: bc
+	ld a, 10
+GetFractionMaxHP:
+	ldh [hDivisor], a
 	call GetMaxHP
 	ld a, b
 	ldh [hDividend + 0], a
 	ld a, c
 	ldh [hDividend + 1], a
-	ld a, 10
-	ldh [hDivisor], a
 	ld b, 2
 	call Divide
 	ldh a, [hQuotient + 2]

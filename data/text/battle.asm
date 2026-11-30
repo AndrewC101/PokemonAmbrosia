@@ -680,7 +680,7 @@ ContactDamageRecoilText:
 
 RockyHelmetRecoilText:
 	text "Foes Rocky Helmet"
-	line "inflicts damage!
+	line "inflicts damage!"
 	prompt
 
 DefenseModeText:

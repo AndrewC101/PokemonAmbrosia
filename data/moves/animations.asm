@@ -285,6 +285,7 @@ BattleAnimations::
 	dw BattleAnim_InHail
 	dw BattleAnim_Flinch
 	dw BattleAnim_PoisonGas
+	dw BattleAnim_StatDownTargetOnly
 	assert_table_length NUM_BATTLE_ANIMS + 1
 
 BattleAnim_Dummy:
@@ -624,6 +625,11 @@ BattleAnim_EnemyStatDown:
 	anim_wait 40
 	anim_call BattleAnim_ShowMon_1
 	anim_wait 1
+	anim_ret
+
+BattleAnim_StatDownTargetOnly:
+	anim_bgeffect BATTLE_BG_EFFECT_VIBRATE_MON, $0, BG_EFFECT_TARGET, $0
+	anim_wait 40
 	anim_ret
 
 BattleAnim_PlayerStatDown:

@@ -295,4 +295,5 @@ DEF BATTLE_AFTERANIMS EQU const_value
 	const ANIM_IN_HAIL           ; 116
 	const ANIM_FLINCH            ; 117
 	const ANIM_SCREEN_BREAK      ; 118
+	const ANIM_STAT_DOWN_TARGET_ONLY
 DEF NUM_BATTLE_ANIMS EQU const_value - 1

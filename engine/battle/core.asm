@@ -4757,8 +4757,12 @@ SpikesDamage:
 	push hl
 	push de
 
-	ld de, ANIM_ENEMY_STAT_DOWN
 	call SwitchTurnCore
+	ld de, ANIM_ENEMY_STAT_DOWN
+	call HasUserFainted
+	jr nz, .play_stat_down
+	ld de, ANIM_STAT_DOWN_TARGET_ONLY
+.play_stat_down
 	call Call_PlayBattleAnim
 	farcall BattleCommand_SpeedDown
 	farcall BattleCommand_StatDownMessage

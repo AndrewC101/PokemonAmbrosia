@@ -679,9 +679,8 @@ ContactDamageRecoilText:
 	prompt
 
 RockyHelmetRecoilText:
-	text "<USER>"
-	line "was hurt by"
-	cont "Rocky Helmet!"
+	text "Foes Rocky Helmet"
+	line "inflicts damage!
 	prompt
 
 DefenseModeText:

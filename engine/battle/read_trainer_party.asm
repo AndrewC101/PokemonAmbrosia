@@ -73,12 +73,8 @@ ApplyHardModeBossLevelBonus:
 
 	ld a, [wBattleType]
 	cp BATTLETYPE_BOSS_BATTLE
-	jr z, .check_trainer
-	ret
-	;cp BATTLETYPE_SUPER_BOSS_BATTLE
-	;ret nz
+	ret nz
 
-.check_trainer
 	ld a, [wOtherTrainerClass]
 	cp ROLE_PLAYER_NORMAL
 	ret z
@@ -86,37 +82,40 @@ ApplyHardModeBossLevelBonus:
 	ret z
 
 	ld a, [wCurPartyLevel]
-	cp 31
-	ret c
-	cp 41
-	jr c, .add_two
-	cp 90
-	jr c, .add_five
 	cp 101
 	ret nc
 
 	push de
-	ld de, EVENT_BEAT_WALLACE
-	ld b, CHECK_FLAG
-	call EventFlagAction
-	pop de
-	ld a, c
-	and a
-	ret z
+	ld de, EVENT_BEAT_RED
+	call .check_event
+	jr nz, .add_ten
 
 	ld a, [wCurPartyLevel]
-	add 10
-	jr .store
+	cp 96
+	jr nc, .done
+	ld de, EVENT_BEAT_ELITE_FOUR
+	call .check_event
+	jr z, .done
 
-.add_two
-	add 2
-	jr .store
+	ld a, 5
+	jr .apply
 
-.add_five
-	add 5
+.add_ten
+	ld a, 10
 
-.store
-	ld [wCurPartyLevel], a
+.apply
+	ld hl, wCurPartyLevel
+	add [hl]
+	ld [hl], a
+.done
+	pop de
+	ret
+
+.check_event
+	ld b, CHECK_FLAG
+	call EventFlagAction
+	ld a, c
+	and a
 	ret
 
 ReadTrainerParty:

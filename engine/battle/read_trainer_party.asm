@@ -66,6 +66,58 @@ ApplyEasyModeLevelReduction:
 	ld b, a
 	ret
 
+ApplyHardModeBossLevelBonus:
+	call GetTrainerBattleDifficultyMode
+	cp DIFFICULTY_HARD
+	ret nz
+
+	ld a, [wBattleType]
+	cp BATTLETYPE_BOSS_BATTLE
+	jr z, .check_trainer
+	cp BATTLETYPE_SUPER_BOSS_BATTLE
+	ret nz
+
+.check_trainer
+	ld a, [wOtherTrainerClass]
+	cp ROLE_PLAYER_NORMAL
+	ret z
+	cp ROLE_PLAYER_SHINY
+	ret z
+
+	ld a, [wCurPartyLevel]
+	cp 21
+	ret c
+	cp 41
+	jr c, .add_two
+	cp 90
+	jr c, .add_five
+	cp 101
+	ret nc
+
+	push de
+	ld de, EVENT_BEAT_WALLACE
+	ld b, CHECK_FLAG
+	call EventFlagAction
+	pop de
+	ld a, c
+	and a
+	ret z
+
+	ld a, [wCurPartyLevel]
+	add 10
+	jr .store
+
+.add_two
+	add 2
+	jr .store
+
+.add_five
+	add 5
+
+.store
+	ld [wCurPartyLevel], a
+	ret
+
 ReadTrainerParty:
 	ld a, [wInBattleTowerBattle]
 	bit 0, a
@@ -233,6 +285,7 @@ ReadTrainerPartyPieces:
 	ld [wCurPartySpecies], a
 	push hl
 	call MaybeUpgradeScaledTrainerSpecies
+	call ApplyHardModeBossLevelBonus
 	pop hl
 	pop bc
 

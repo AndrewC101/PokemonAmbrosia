@@ -71,7 +71,7 @@ LancesRoomLanceScript:
 	sjump .battle
 .hard
 	loadvar VAR_BATTLETYPE, BATTLETYPE_BOSS_BATTLE
-	loadtrainer CHAMPION, LANCE
+	loadtrainer CHAMPION, LANCE_HARD
 	sjump .battle
 .normal
 	loadvar VAR_BATTLETYPE, BATTLETYPE_SETNOITEMS

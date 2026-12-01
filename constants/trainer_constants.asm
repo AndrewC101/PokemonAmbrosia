@@ -59,6 +59,7 @@ DEF KRIS EQU __trainer_class__
 	trainerclass CLAIR ; 8
 	const CLAIR1
 	const MASTER_CLAIR
+	const CLAIR_HARD
 
 	trainerclass RIVAL1 ; 9
 	const RIVAL1_1_CHIKORITA
@@ -106,6 +107,7 @@ DEF KRIS EQU __trainer_class__
 	const MASTER_LANCE
 	const LANCE_DRAGONITE
 	const LANCE_ARCADE
+	const LANCE_HARD
 	const LANCE_DRAGONITE_100
 
 	trainerclass BROCK ; 11

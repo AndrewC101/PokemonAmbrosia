@@ -10,27 +10,31 @@ TryChangeBattleWeather:
 	jr nz, .unlocked
 	ldh a, [hBattleTurn]
 	and a
-	jr nz, .enemy_weather
+	ld a, [wBattleMonSpecies]
+	jr z, .check_lock
+	ld a, [wEnemyMonSpecies]
+
+.check_lock
+	ld d, a
 	ld a, [wStrongWeather]
 	and a
-	jr z, .unlocked
-
-	ld a, [wBattleMonSpecies]
+	ld a, d
+	jr z, .check_source
+	push af
 	ld hl, StrongWeatherBypassPokemon
 	call CheckStrongWeatherSpecies
 	jr nc, .blocked
+	pop af
 
-.unlocked
-	xor a
-	jr .apply
-
-.enemy_weather
-	ld a, [wEnemyMonSpecies]
+.check_source
 	ld hl, StrongWeatherSourcePokemon
 	call CheckStrongWeatherSpecies
 	ld a, 0
 	adc a, 0
+	jr .apply
 
+.unlocked
+	xor a
 .apply
 	ld [wStrongWeather], a
 	ld a, c
@@ -41,6 +45,7 @@ TryChangeBattleWeather:
 	ret
 
 .blocked
+	pop af
 	scf
 	ret
 

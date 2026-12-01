@@ -1581,12 +1581,11 @@ AI_Smart_LeechSeed:
 	cp GRASS
 	jr z, .discourage
 
-; don't use on foes twice our level
+; don't use on higher-level foes
 	ld a, [wBattleMonLevel]
-	srl a
 	ld b, a
 	ld a, [wEnemyMonLevel]
-	sub b
+	cp b
 	jr c, .discourage
 
 ; never use against Pokemon with magic guard

@@ -1170,6 +1170,11 @@ ReleasedByText:
 	cont "<TARGET>!"
 	prompt
 
+LeechSeedLevelTooHighText:
+	text "Target level"
+	line "too high!"
+	prompt
+
 ShedLeechSeedText:
 	text "<USER>"
 	line "shed Leech Seed!"

@@ -5,5 +5,5 @@
 	next "through its fin."
 
 	page "Regenerates"
-	next "HP in Snow.@"
+	next "HP in Hail.@"
 

@@ -6,5 +6,5 @@
 	next "ice mask."
 
 	page "Regenerates"
-	next "HP in Snow.@"
+	next "HP in Hail.@"
 

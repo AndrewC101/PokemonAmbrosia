@@ -5,7 +5,7 @@
 	next "blizzards when"
 	next "angered."
 
-	page "Summons Snow"
+	page "Summons Hail"
 	next "and Leech Seed"
 	next "on switch.@"
 

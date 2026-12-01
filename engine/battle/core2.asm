@@ -78,7 +78,7 @@ HailSwitch:
     ret nz
     ld de, ANIM_IN_HAIL
 	farcall Call_PlayBattleAnim
-	ld hl, ItStartedToSnowText
+	ld hl, ItStartedToHailText
 	jp StdBattleTextbox
 
 TrySwitchWeather:
@@ -2276,7 +2276,7 @@ FieldInfoBox:
 	ld de, FieldTexts.sand
 	jr z, .done
 	cp WEATHER_HAIL
-	ld de, FieldTexts.snow
+	ld de, FieldTexts.hail
 	jr z, .done
 	ld de, FieldTexts.none
 .done
@@ -2790,8 +2790,8 @@ FieldTexts:
 .sand:
 	db "Sandstorm@"
 
-.snow:
-	db "Snow@"
+.hail:
+    db "Hail@"
 
 .reflect:
 	db "Reflect@"

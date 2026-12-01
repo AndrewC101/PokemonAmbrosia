@@ -3,5 +3,5 @@ BattleCommand_StartHail:
 	call TryWeatherMove
 	ret c
 	call AnimateCurrentMove
-	ld hl, ItStartedToSnowText
+	ld hl, ItStartedToHailText
 	jp StdBattleTextbox

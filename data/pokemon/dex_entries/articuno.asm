@@ -3,8 +3,8 @@
 
 	db   "Legendary bird"
 	next "#mon that"
-	next "causes snowstorms."
+	next "causes hailstorms."
 
-	page "Summons Snow"
+	page "Summons Hail"
 	next "on switch.@"
 

@@ -85,7 +85,7 @@ ApplyHardModeBossLevelBonus:
 	ret z
 
 	ld a, [wCurPartyLevel]
-	cp 21
+	cp 31
 	ret c
 	cp 41
 	jr c, .add_two

@@ -1180,6 +1180,11 @@ BlewSpikesText:
 	line "blew away hazards!"
 	prompt
 
+DefogSwitchText:
+	text "<USER> swept"
+	line "the field!"
+	prompt
+
 ClearFieldText:
 	text "The field was"
 	line "swept clear!"

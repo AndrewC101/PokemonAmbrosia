@@ -1367,6 +1367,11 @@ BattleCommand_Stab:
 	ret
 
 .check_chart
+	call GetOpposingMon
+	newfarcall HasDeltaStream
+	jr nc, .start_chart
+	newfarcall ApplyDeltaStreamTypes
+.start_chart
 	ld hl, TypeMatchups ; load the type matchups in hl
 
 .TypesLoop: ; we loop through type matchups
@@ -1462,7 +1467,7 @@ BattleCommand_Stab:
 	jp .TypesLoop
 
 .end
-	call BattleCheckTypeMatchup
+	newfarcall BattleCheckTypeMatchup
 	call ApplyFinalSuperEffectiveDamageModifiers
 	ld a, [wTypeMatchup]
 	ld b, a
@@ -1540,18 +1545,14 @@ CheckStealthRockTypeMatchup:
 	ld a, ROCK
 	jr CheckTypeMatchup
 
-BattleCheckTypeMatchup:
-	ld hl, wEnemyMonType1
-	ldh a, [hBattleTurn]
-	and a
-	jr z, .get_type
-	ld hl, wBattleMonType1
-.get_type
-	ld a, BATTLE_VARS_MOVE_TYPE
-	call GetBattleVar ; preserves hl, de, and bc
-	call CheckTypeMatchup
-	farcall ApplyBattleMoveTypeMatchupOverrides
-	ret
+CheckTypeMatchupWithDefenderTypes:
+	push hl
+	push de
+	push bc
+	ld b, d
+	ld c, e
+	ld d, a
+	jr CheckTypeMatchup.WithTypes
 
 CheckTypeMatchup:
 ; BUG: AI makes a false assumption about CheckTypeMatchup (see docs/bugs_and_glitches.md)
@@ -1563,6 +1564,7 @@ CheckTypeMatchup:
 	ld b, [hl]
 	inc hl
 	ld c, [hl]
+.WithTypes
 	ld a, EFFECTIVE
 	ld [wTypeMatchup], a
 	ld hl, TypeMatchups
@@ -1633,7 +1635,7 @@ BattleCommand_ResetTypeMatchup:
 	jr .immune
 
 .check_type_chart
-	call BattleCheckTypeMatchup
+	newfarcall BattleCheckTypeMatchup
 	ld a, [wTypeMatchup]
 	and a
 	ld a, EFFECTIVE

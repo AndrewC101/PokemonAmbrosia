@@ -5,7 +5,7 @@
 	next "It cleaves the"
 	next "skies apart"
 
-	page "Resists type"
-	next "weaknesses."
-	next "Clears field.@"
+	page "Clears field."
+	next "No Flying type"
+	next "weaknesses.@"
 

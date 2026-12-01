@@ -198,8 +198,16 @@ SolidRockPokemon:
     db BELDUM
     db METANG
     db METAGROSS
+    db -1
+
+PUSHS
+SECTION FRAGMENT "Delta Stream", ROMX
+
+DeltaStreamPokemon:
     db RAYQUAZA
     db -1
+
+POPS
 
 IronFistPokemon:
     db MELTAN

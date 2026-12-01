@@ -6,5 +6,5 @@
 
 	page "Lowers foes"
 	next "Sp.Atk. HP"
-	next "regen in Hail.@"
+	next "regen in Snow.@"
 

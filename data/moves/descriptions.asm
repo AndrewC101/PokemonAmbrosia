@@ -248,7 +248,7 @@ MoveDescriptions::
 	dw ExtremespeedDescription
 	dw AncientpowerDescription
 	dw ShadowBallDescription
-	dw FutureSightDescription
+	dw SnowWarningDescription
 	dw RockSmashDescription
 	dw WhirlpoolDescription
 	dw DrainPunchDescription
@@ -1254,9 +1254,9 @@ ShadowBallDescription:
 	db   "An attack that may"
 	line "lower Spcl.Def.@"
 
-FutureSightDescription:
-	db   "An attack that"
-	line "hits on 3rd turn.@"
+SnowWarningDescription:
+	db   "Summons snow for"
+	line "several turns.@"
 
 RockSmashDescription:
 	db   "An attack that may"

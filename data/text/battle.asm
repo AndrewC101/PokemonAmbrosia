@@ -1275,21 +1275,16 @@ BattleText_LinkErrorBattleCanceled:
 	line "been canceled…"
 	prompt
 
-BattleText_HailContinuesToFall:
-	text "Hail continues to"
+BattleText_SnowContinuesToFall:
+	text "Snow continues to"
 	line "fall."
 	prompt
 
-BattleText_TheHailStopped:
-	text "The Hail stopped."
+BattleText_TheSnowStopped:
+	text "The Snow stopped."
 	prompt
 
-ItStartedToHailText:
+ItStartedToSnowText:
 	text "It started"
-    line "to Hail!"
-	prompt
-
-PeltedByHailText:
-	text "<USER>"
-	line "is pelted by Hail!"
+	line "to Snow!"
 	prompt

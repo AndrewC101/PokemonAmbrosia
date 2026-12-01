@@ -8,7 +8,7 @@ BattleCommand_StartHail:
 	ld a, FIELD_EFFECT_DURATION
 	ld [wWeatherCount], a
 	call AnimateCurrentMove
-	ld hl, ItStartedToHailText
+	ld hl, ItStartedToSnowText
 	jp StdBattleTextbox
 
 .failed

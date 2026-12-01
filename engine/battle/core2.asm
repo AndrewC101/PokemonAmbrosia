@@ -94,7 +94,7 @@ HailSwitch:
     ret nz
     ld de, ANIM_IN_HAIL
 	farcall Call_PlayBattleAnim
-	ld hl, ItStartedToHailText
+	ld hl, ItStartedToSnowText
 	jp StdBattleTextbox
 
 SpikesSwitch:
@@ -2278,7 +2278,7 @@ FieldInfoBox:
 	ld de, FieldTexts.sand
 	jr z, .done
 	cp WEATHER_HAIL
-	ld de, FieldTexts.hail
+	ld de, FieldTexts.snow
 	jr z, .done
 	ld de, FieldTexts.none
 .done
@@ -2792,8 +2792,8 @@ FieldTexts:
 .sand:
 	db "Sandstorm@"
 
-.hail:
-    db "Hail@"
+.snow:
+	db "Snow@"
 
 .reflect:
 	db "Reflect@"

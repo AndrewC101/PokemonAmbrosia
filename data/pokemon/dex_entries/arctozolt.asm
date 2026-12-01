@@ -6,6 +6,6 @@
 	next "a lethal move."
 
 	page "Speed boost in"
-	next "Hail. Immune to"
+	next "Snow. Immune to"
 	next "Electric.@"
 

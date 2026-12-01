@@ -7,5 +7,5 @@
 
 	page "Resists Fire"
 	next "and Ice. HP"
-	next "regen in Hail.@"
+	next "regen in Snow.@"
 

@@ -1,6 +1,6 @@
 	db RAYQUAZA ; 251
 
-	db  105, 150,  90,  95, 150, 90
+	db  105, 150,  100, 105, 120, 100
 	;   hp  atk  def  spd  sat  sdf
 
 	db DRAGON, FLYING ; type

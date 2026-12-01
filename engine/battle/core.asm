@@ -4731,6 +4731,9 @@ FieldWeather:
     ld a, [wBattleWeather]
 	cp WEATHER_NONE
 	jr nz, .doWeather
+	ld a, [wStrongWeather]
+	and a
+	ret nz
 
 ; set weather and count to 255 turns
     ld a, 255

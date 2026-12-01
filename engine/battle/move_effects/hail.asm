@@ -1,16 +1,7 @@
 BattleCommand_StartHail:
-	ld a, [wBattleWeather]
-	cp WEATHER_HAIL
-	jr z, .failed
-
 	ld a, WEATHER_HAIL
-	ld [wBattleWeather], a
-	ld a, FIELD_EFFECT_DURATION
-	ld [wWeatherCount], a
+	call TryWeatherMove
+	ret c
 	call AnimateCurrentMove
 	ld hl, ItStartedToSnowText
 	jp StdBattleTextbox
-
-.failed
-	call AnimateFailedMove
-	jp PrintButItFailed

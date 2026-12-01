@@ -209,6 +209,18 @@ DeltaStreamPokemon:
 
 POPS
 
+PUSHS
+SECTION FRAGMENT "Strong Weather", ROMX
+
+StrongWeatherBypassPokemon:
+    db KYOGRE
+    db GROUDON
+    db RAYQUAZA
+    db ARCEUS
+    db -1
+
+POPS
+
 IronFistPokemon:
     db MELTAN
     db MELMETAL

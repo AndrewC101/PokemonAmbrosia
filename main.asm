@@ -164,6 +164,10 @@ SECTION FRAGMENT "Delta Stream", ROMX
 
 INCLUDE "engine/battle/delta_stream.asm"
 
+SECTION FRAGMENT "Strong Weather", ROMX
+
+INCLUDE "engine/battle/strong_weather.asm"
+
 SECTION "bank10", ROMX
 
 INCLUDE "data/moves/moves.asm"

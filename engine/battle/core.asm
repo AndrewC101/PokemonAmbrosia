@@ -1903,6 +1903,7 @@ HandleWeather:
 
 	xor a
 	ld [wBattleWeather], a
+	ld [wStrongWeather], a
 	ret
 
 .continues
@@ -9307,6 +9308,7 @@ CleanUpBattleRAM:
 	xor a
 	ld [wStatsScreenFlags], a
 	ld [wBattleWeather], a
+	ld [wStrongWeather], a
     ld [wBattleTimeOfDay], a
 	ld [wLowHealthAlarm], a
 	ld [wBattleMode], a

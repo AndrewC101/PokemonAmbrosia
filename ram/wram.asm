@@ -557,7 +557,7 @@ wPlayerReflectCount:: db
 wEnemySafeguardCount:: db
 wEnemyLightScreenCount:: db
 wEnemyReflectCount:: db
-	ds 1
+wStrongWeather:: db
 
 	;ds 1
 

@@ -7083,6 +7083,22 @@ INCLUDE "engine/battle/move_effects/sticky_web.asm"
 
 INCLUDE "engine/battle/move_effects/trick_room.asm"
 
+TryWeatherMove:
+	ld b, FIELD_EFFECT_DURATION
+	newfarcall TryStartBattleWeather
+	jr c, WeatherMoveBlocked
+	ret nz
+	call AnimateFailedMove
+	call PrintButItFailed
+	scf
+	ret
+
+WeatherMoveBlocked:
+	call AnimateFailedMove
+	newfarcall PrintStrongWeatherBlocked
+	scf
+	ret
+
 INCLUDE "engine/battle/move_effects/defog.asm"
 
 ;INCLUDE "engine/battle/move_effects/foresight.asm"

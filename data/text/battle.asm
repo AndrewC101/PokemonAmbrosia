@@ -1293,3 +1293,8 @@ ItStartedToSnowText:
 	text "It started"
 	line "to Snow!"
 	prompt
+
+StrongWeatherBlockedText:
+	text "The weather is"
+	line "too strong!"
+	prompt

@@ -31,13 +31,9 @@ DoubleSwitchInEffects:
 	ret
 
 RainSwitch:
-    ld a, [wBattleWeather]
-    cp WEATHER_RAIN
-    ret z
 	ld a, WEATHER_RAIN
-	ld [wBattleWeather], a
-	ld a, 255
-	ld [wWeatherCount], a
+	call TrySwitchWeather
+	ret z
     ld a, [wBattleHasJustStarted]
     and a
     ret nz
@@ -47,13 +43,9 @@ RainSwitch:
 	jp StdBattleTextbox
 
 SunSwitch:
-    ld a, [wBattleWeather]
-    cp WEATHER_SUN
-    ret z
-    ld a, WEATHER_SUN
-	ld [wBattleWeather], a
-	ld a, 255
-	ld [wWeatherCount], a
+	ld a, WEATHER_SUN
+	call TrySwitchWeather
+	ret z
     ld a, 0
 	ld [wBattleTimeOfDay], a
 	farcall _CGB_BattleColors
@@ -66,13 +58,9 @@ SunSwitch:
 	jp StdBattleTextbox
 
 SandSwitch:
-    ld a, [wBattleWeather]
-    cp WEATHER_SANDSTORM
-    ret z
-    ld a, WEATHER_SANDSTORM
-	ld [wBattleWeather], a
-	ld a, 255
-	ld [wWeatherCount], a
+	ld a, WEATHER_SANDSTORM
+	call TrySwitchWeather
+	ret z
     ld a, [wBattleHasJustStarted]
     and a
     ret nz
@@ -82,13 +70,9 @@ SandSwitch:
 	jp StdBattleTextbox
 
 HailSwitch:
-    ld a, [wBattleWeather]
-    cp WEATHER_HAIL
-    ret z
-    ld a, WEATHER_HAIL
-	ld [wBattleWeather], a
-	ld a, 255
-	ld [wWeatherCount], a
+	ld a, WEATHER_HAIL
+	call TrySwitchWeather
+	ret z
     ld a, [wBattleHasJustStarted]
     and a
     ret nz
@@ -96,6 +80,14 @@ HailSwitch:
 	farcall Call_PlayBattleAnim
 	ld hl, ItStartedToSnowText
 	jp StdBattleTextbox
+
+TrySwitchWeather:
+	ld b, 255
+	newfarcall TryStartBattleWeather
+	ret nc
+	newfarcall PrintStrongWeatherBlocked
+	xor a
+	ret
 
 SpikesSwitch:
 	ld hl, wEnemyScreens

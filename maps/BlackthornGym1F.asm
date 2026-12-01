@@ -114,7 +114,7 @@ BlackthornGymClairScript:
 	endcallback
 .hard
 	loadvar VAR_BATTLETYPE, BATTLETYPE_BOSS_BATTLE
-	loadtrainer CLAIR, CLAIR_HARD
+	loadtrainer CLAIR, CLAIR1
 	endcallback
 .normal
 	loadvar VAR_BATTLETYPE, BATTLETYPE_SETNOITEMS

@@ -74,8 +74,9 @@ ApplyHardModeBossLevelBonus:
 	ld a, [wBattleType]
 	cp BATTLETYPE_BOSS_BATTLE
 	jr z, .check_trainer
-	cp BATTLETYPE_SUPER_BOSS_BATTLE
-	ret nz
+	ret
+	;cp BATTLETYPE_SUPER_BOSS_BATTLE
+	;ret nz
 
 .check_trainer
 	ld a, [wOtherTrainerClass]

@@ -30,7 +30,7 @@ CheckPlayerMoveTypeMatchups:
 	inc hl
 	call GetMoveByte
 	ld hl, wEnemyMonType
-	call CheckTypeMatchup
+	newfarcall CheckMatchupAgainstEnemy
 	ld a, [wTypeMatchup]
 	cp EFFECTIVE + 1 ; 1.0 + 0.1
 	jr nc, .super_effective
@@ -75,7 +75,7 @@ CheckPlayerMoveTypeMatchups:
 	ld a, [wBattleMonType1]
 	ld b, a
 	ld hl, wEnemyMonType1
-	call CheckTypeMatchup
+	newfarcall CheckMatchupAgainstEnemy
 	ld a, [wTypeMatchup]
 	cp EFFECTIVE + 1 ; 1.0 + 0.1
 	jr c, .ok
@@ -84,7 +84,7 @@ CheckPlayerMoveTypeMatchups:
 	ld a, [wBattleMonType2]
 	cp b
 	jr z, .ok2
-	call CheckTypeMatchup
+	newfarcall CheckMatchupAgainstEnemy
 	ld a, [wTypeMatchup]
 	cp EFFECTIVE + 1 ; 1.0 + 0.1
 	jr c, .ok2
@@ -125,7 +125,7 @@ CheckPlayerMoveTypeMatchups:
 	inc hl
 	call GetMoveByte
 	ld hl, wBattleMonType1
-	call CheckTypeMatchup
+	newfarcall CheckMatchupAgainstPlayer
 
 	ld a, [wTypeMatchup]
 	; immune
@@ -396,7 +396,7 @@ FindEnemyMonsImmuneToLastCounterMove:
 	inc hl
 	call GetMoveByte
 	ld hl, wBaseType
-	call CheckTypeMatchup
+	newfarcall CheckMatchupAgainstPartyMon
 	ld a, [wTypeMatchup]
 	and a
 	jr nz, .next
@@ -486,7 +486,7 @@ FindEnemyMonsWithASuperEffectiveMove:
 	inc hl
 	call GetMoveByte
 	ld hl, wBattleMonType1
-	call CheckTypeMatchup
+	newfarcall CheckMatchupAgainstPlayer
 
 	; if immune or not very effective: continue
 	ld a, [wTypeMatchup]
@@ -588,7 +588,7 @@ FindEnemyMonsThatResistPlayer:
 .skip_move
 	ld a, [wBattleMonType1]
 	ld hl, wBaseType
-	call CheckTypeMatchup
+	newfarcall CheckMatchupAgainstPartyMon
 	ld a, [wTypeMatchup]
 	cp 10 + 1
 	jr nc, .dont_choose_mon
@@ -596,7 +596,7 @@ FindEnemyMonsThatResistPlayer:
 
 .check_type
 	ld hl, wBaseType
-	call CheckTypeMatchup
+	newfarcall CheckMatchupAgainstPartyMon
 	ld a, [wTypeMatchup]
 	cp EFFECTIVE + 1
 	jr nc, .dont_choose_mon

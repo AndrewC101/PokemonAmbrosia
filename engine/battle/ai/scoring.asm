@@ -2101,7 +2101,7 @@ AI_Smart_Encore:
 	ld a, [wEnemyMoveStruct + MOVE_TYPE]
 	and TYPE_MASK
 	ld hl, wEnemyMonType1
-	predef CheckTypeMatchup
+	newfarcall CheckMatchupAgainstEnemy
 
 	pop hl
 	ld a, [wTypeMatchup]

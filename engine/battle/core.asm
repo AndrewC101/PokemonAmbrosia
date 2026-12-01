@@ -3788,6 +3788,7 @@ AreThePlayerMonMovesEffectiveAgainstOTMon:
 	ld b, 0
 	add hl, bc ; increment hl to to current enemy mon in the loop
 	ld a, [hl] ; a is the current enemy mon
+	push af
 	dec a
 	ld hl, BaseData + BASE_TYPES
 	ld bc, BASE_DATA_SIZE
@@ -3796,6 +3797,8 @@ AreThePlayerMonMovesEffectiveAgainstOTMon:
 	ld bc, BASE_CATCH_RATE - BASE_TYPES
 	ld a, BANK(BaseData)
 	call FarCopyBytes ; at this point wEnemyMonType contains both enemy types in de
+	pop af
+	ld c, a
     ld hl, wBattleMonMoves ; load player moves
 	ld e, NUM_MOVES + 1 ; didn't have much choice but to override e
 .checkmove
@@ -3807,6 +3810,7 @@ AreThePlayerMonMovesEffectiveAgainstOTMon:
 	inc hl ; increment to next move
 	push hl
 	push de
+	push bc
 	dec a
 	ld hl, Moves
 	ld bc, MOVE_LENGTH
@@ -3815,7 +3819,9 @@ AreThePlayerMonMovesEffectiveAgainstOTMon:
 	ld a, BANK(Moves)
 	call FarCopyBytes
 	call SetPlayerTurn
-	callfar BattleCheckTypeMatchup ; consider type matchup
+	pop bc
+	ld hl, wEnemyMonType1
+	newfarcall BattleCheckTypeMatchupForSpecies
 	pop de
 	pop hl
 	ld a, [wTypeMatchup]
@@ -4858,7 +4864,7 @@ SwitchInEffects:
     jp z, .sand
 
     cp RAYQUAZA
-    jp z, .rayquaza
+    jp z, .clearField
     cp VAPOREON
     jp z, .clearField
 
@@ -5131,8 +5137,6 @@ SwitchInEffects:
 .spdUp
     farcall SpeedUpSwitch
 	ret
-.rayquaza
-    newfarcall DefogSwitch
 .atkUp
     farcall AttackUpSwitch
 	ret

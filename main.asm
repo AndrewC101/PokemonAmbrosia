@@ -160,6 +160,10 @@ INCLUDE "data/battle/effect_command_pointers.asm"
 INCLUDE "engine/battle/core2.asm"
 INCLUDE "engine/battle/held_item_effects.asm"
 
+SECTION FRAGMENT "Delta Stream", ROMX
+
+INCLUDE "engine/battle/delta_stream.asm"
+
 SECTION FRAGMENT "Strong Weather", ROMX
 
 INCLUDE "engine/battle/strong_weather.asm"

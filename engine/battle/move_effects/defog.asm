@@ -1,9 +1,6 @@
 BattleCommand_Defog:
-	xor a
-	ld b, a
-	newfarcall TryChangeBattleWeather
+	newfarcall TryClearBattleWeather
 	jp c, WeatherMoveBlocked
-	newfarcall ClearFieldWeatherAndLock
 
 ; clear all screens
     ld a, 1

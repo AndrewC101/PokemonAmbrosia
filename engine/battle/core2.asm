@@ -231,6 +231,8 @@ DEF DEFOG_SWITCH_HAZARD_MASK EQU (1 << SCREENS_SPIKES) | (1 << SCREENS_STEALTH_R
 DEF DEFOG_SWITCH_SCREEN_MASK EQU (1 << SCREENS_SAFEGUARD) | (1 << SCREENS_LIGHT_SCREEN) | (1 << SCREENS_REFLECT)
 
 DefogSwitch:
+    newfarcall ClearDefogSwitchWeather
+    push af
     ld hl, wPlayerScreens
     ld de, wEnemyScreens
     ld bc, wEnemySafeguardCount
@@ -261,9 +263,13 @@ DefogSwitch:
     inc bc
     ld [bc], a
     pop af
+    pop af
     jr .animate
 .no_screens
     pop af
+    ld b, a
+    pop af
+    or b
     ret z
 .animate
     ld de, DEFOG

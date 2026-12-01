@@ -46,6 +46,27 @@ TryChangeBattleWeather:
 	scf
 	ret
 
+TryClearBattleWeather:
+	xor a
+	ld b, a
+	call TryChangeBattleWeather
+	ret c
+	newfarcall ClearFieldWeatherAndLock
+	ld a, 1
+	and a
+	ret
+
+ClearDefogSwitchWeather:
+	ld a, [wBattleWeather]
+	ld hl, wFieldWeather
+	or [hl]
+	ret z
+	call TryClearBattleWeather
+	ret nc
+	call PrintStrongWeatherBlocked
+	xor a
+	ret
+
 PrintStrongWeatherBlocked:
 	ld hl, StrongWeatherBlockedText
 	jp StdBattleTextbox

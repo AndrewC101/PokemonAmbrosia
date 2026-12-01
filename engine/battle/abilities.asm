@@ -201,15 +201,6 @@ SolidRockPokemon:
     db -1
 
 PUSHS
-SECTION FRAGMENT "Delta Stream", ROMX
-
-DeltaStreamPokemon:
-    db RAYQUAZA
-    db -1
-
-POPS
-
-PUSHS
 SECTION FRAGMENT "Strong Weather", ROMX
 
 StrongWeatherSourcePokemon:

@@ -6,6 +6,6 @@
 	next "skies apart"
 
 	page "Clears field."
-	next "No Flying type"
-	next "weaknesses.@"
+	next "Attack boost"
+	next "on switch.@"
 

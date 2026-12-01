@@ -17,7 +17,10 @@ BattleCommand_LeechSeed:
 	pop de
 .got_levels
 	ld a, [de]
-	cp [hl]
+	ld b, a
+	ld c, [hl]
+	call GetOpposingMon
+	newfarcall LeechSeedTargetLevelTooHigh
 	jr c, .level_too_high
 
 	ld de, wEnemyMonType1

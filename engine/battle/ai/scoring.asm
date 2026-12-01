@@ -1581,11 +1581,12 @@ AI_Smart_LeechSeed:
 	cp GRASS
 	jr z, .discourage
 
-; don't use on higher-level foes
-	ld a, [wBattleMonLevel]
-	ld b, a
 	ld a, [wEnemyMonLevel]
-	cp b
+	ld b, a
+	ld a, [wBattleMonLevel]
+	ld c, a
+	ld a, [wBattleMonSpecies]
+	call LeechSeedTargetLevelTooHigh
 	jr c, .discourage
 
 ; never use against Pokemon with magic guard
@@ -5724,6 +5725,19 @@ IsPokemonUber:
 .yes
     scf
     ret
+
+LeechSeedTargetLevelTooHigh:
+	call IsPokemonUber
+	ld a, b
+	jr c, .compare
+	add a
+	jr c, .within_range
+.compare
+	cp c
+	ret
+.within_range
+	and a
+	ret
 
 DoesPokemonHaveMagicGuard:
     push hl

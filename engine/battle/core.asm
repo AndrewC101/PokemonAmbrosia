@@ -91,17 +91,26 @@ DoBattle:
 	call EmptyBattleTextbox
 	call LoadTilemapToTempTilemap
 
-	call SetEnemyTurn
-	call SpikesDamage
-	call SwitchInEffects
-
 	ld a, [wLinkMode]
 	and a
-	jr z, .not_linked_2
+	jr nz, .enemy_first
+	ld a, [wDifficulty]
+	cp DIFFICULTY_HARD
+	jr nz, .enemy_first
+	call .player_effects
+	call .enemy_effects
+	call SetPlayerTurn
+	jr .skip_effects
+
+.enemy_first
+	call .enemy_effects
+	ld a, [wLinkMode]
+	and a
+	jr z, .finish_player_effects
 
 	ldh a, [hSerialConnectionStatus]
 	cp USING_INTERNAL_CLOCK
-	jr nz, .skipEffects
+	jr nz, .skip_effects
 
 	xor a
 	ld [wEnemySwitchMonIndex], a
@@ -110,19 +119,23 @@ DoBattle:
 	call BreakAttraction
 	call EnemySwitch
 
-	call SetPlayerTurn
-	call SpikesDamage
-	call SwitchInEffects
-	jr .skipEffects
+.finish_player_effects
+	call .player_effects
 
-.not_linked_2
-	call SetPlayerTurn
-	call SpikesDamage
-	call SwitchInEffects
-
-.skipEffects
-    call FieldWeather
+.skip_effects
+	call FieldWeather
 	jp BattleTurn
+
+.enemy_effects
+	call SetEnemyTurn
+	jr .switch_in_effects
+
+.player_effects
+	call SetPlayerTurn
+
+.switch_in_effects
+	call SpikesDamage
+	jp SwitchInEffects
 
 WildFled_EnemyFled_LinkBattleCanceled:
 	call SafeLoadTempTilemapToTilemap

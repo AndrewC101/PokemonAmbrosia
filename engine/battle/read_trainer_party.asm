@@ -88,7 +88,7 @@ ApplyHardModeBossLevelBonus:
 	ret nc
 
 	push de
-	ld de, EVENT_BEAT_RED
+	ld de, EVENT_BEAT_CRYSTAL_7
 	call .check_event
 	jr nz, .add_ten
 

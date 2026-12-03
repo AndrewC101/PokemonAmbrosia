@@ -138,7 +138,7 @@ Red:
 	loadtrainer RED, MASTER_RED
 	sjump .battle
 .normal
-	loadvar VAR_BATTLETYPE, BATTLETYPE_SETNOITEMS
+	loadvar VAR_BATTLETYPE, BATTLETYPE_BOSS_BATTLE
 	loadtrainer RED, RED1
 .battle
 	startbattle
@@ -206,7 +206,7 @@ Ash:
 	loadtrainer ASH, MASTER_ASH
 	sjump .battle
 .normal
-	loadvar VAR_BATTLETYPE, BATTLETYPE_SETNOITEMS
+	loadvar VAR_BATTLETYPE, BATTLETYPE_BOSS_BATTLE
 	loadtrainer ASH, ASH1
 .battle
 	startbattle
@@ -362,7 +362,7 @@ FightAshScript:
 	loadtrainer ASH, MASTER_ASH
 	sjump .battle
 .normal
-	loadvar VAR_BATTLETYPE, BATTLETYPE_SETNOITEMS
+	loadvar VAR_BATTLETYPE, BATTLETYPE_BOSS_BATTLE
 	loadtrainer ASH, ASH1
 .battle
 	startbattle

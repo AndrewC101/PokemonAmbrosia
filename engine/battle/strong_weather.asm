@@ -1,3 +1,18 @@
+TryStartSwitchInWeather:
+	ld hl, wBattleWeather
+	cp [hl]
+	jr nz, TryChangeBattleWeather
+
+	newfarcall GetCurrentMonCore
+	ld hl, StrongWeatherSourcePokemon
+	call CheckStrongWeatherSpecies
+	jr nc, .same_weather
+	ld a, 1
+	ld [wStrongWeather], a
+.same_weather
+	xor a
+	ret
+
 TryStartBattleWeather:
 	ld hl, wBattleWeather
 	cp [hl]
@@ -5,9 +20,6 @@ TryStartBattleWeather:
 
 TryChangeBattleWeather:
 	ld c, a
-	ld a, [wLinkMode]
-	and a
-	jr nz, .unlocked
 	ldh a, [hBattleTurn]
 	and a
 	ld a, [wBattleMonSpecies]
@@ -31,11 +43,6 @@ TryChangeBattleWeather:
 	call CheckStrongWeatherSpecies
 	ld a, 0
 	adc a, 0
-	jr .apply
-
-.unlocked
-	xor a
-.apply
 	ld [wStrongWeather], a
 	ld a, c
 	ld [wBattleWeather], a
@@ -71,7 +78,18 @@ TryClearBattleWeather:
 
 ClearDefogSwitchWeather:
 	call HasWeatherToClear
-	ret z
+	jr nz, .clear_weather
+	newfarcall GetCurrentMonCore
+	cp RAYQUAZA
+	jr nz, .no_weather
+	xor a
+	ld b, a
+	call TryChangeBattleWeather
+.no_weather
+	xor a
+	ret
+
+.clear_weather
 	call TryClearBattleWeather
 	ret nc
 	call PrintStrongWeatherBlocked

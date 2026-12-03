@@ -93,24 +93,17 @@ DoBattle:
 
 	ld a, [wLinkMode]
 	and a
-	jr nz, .enemy_first
+	jr nz, .linked_effects
 	ld a, [wDifficulty]
 	cp DIFFICULTY_HARD
-	jr nz, .enemy_first
-	call .player_effects
-	call .enemy_effects
-	call SetPlayerTurn
+	jr z, .player_first
+	call .enemy_then_player
 	jr .skip_effects
 
-.enemy_first
-	call .enemy_effects
-	ld a, [wLinkMode]
-	and a
-	jr z, .finish_player_effects
-
+.linked_effects
 	ldh a, [hSerialConnectionStatus]
 	cp USING_INTERNAL_CLOCK
-	jr nz, .skip_effects
+	jr nz, .link_enemy_first
 
 	xor a
 	ld [wEnemySwitchMonIndex], a
@@ -119,12 +112,23 @@ DoBattle:
 	call BreakAttraction
 	call EnemySwitch
 
-.finish_player_effects
+.player_first
 	call .player_effects
+	call .enemy_effects
+	call SetPlayerTurn
+	jr .skip_effects
+
+.link_enemy_first
+	call .enemy_then_player
+	call SetEnemyTurn
 
 .skip_effects
 	call FieldWeather
 	jp BattleTurn
+
+.enemy_then_player
+	call .enemy_effects
+	jr .player_effects
 
 .enemy_effects
 	call SetEnemyTurn

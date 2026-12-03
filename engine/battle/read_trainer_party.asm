@@ -102,6 +102,11 @@ ApplyHardModeBossLevelBonus:
 
 	push de
 	ld de, EVENT_BEAT_CRYSTAL_7
+	ld a, [wNewGamePlus]
+	and a
+	jr z, .check_bonus_event
+	ld de, EVENT_BEAT_RED
+.check_bonus_event
 	call .check_event
 	jr nz, .add_ten
 

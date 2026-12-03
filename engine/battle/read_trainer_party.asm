@@ -66,14 +66,20 @@ ApplyEasyModeLevelReduction:
 	ld b, a
 	ret
 
+IsBossScalingTrainerClass:
+	cp INVADER
+	ret z
+	cp SOLDIER
+	ret
+
 ApplyHardModeBossLevelBonus:
 	call GetTrainerBattleDifficultyMode
 	cp DIFFICULTY_HARD
 	ret nz
 
 	ld a, [wBattleType]
-	cp BATTLETYPE_BOSS_BATTLE
-	ret nz
+	cp BATTLETYPE_BATTLE_FRONTIER
+	ret z
 
 	ld a, [wOtherTrainerClass]
 	cp ROLE_PLAYER_NORMAL
@@ -83,6 +89,13 @@ ApplyHardModeBossLevelBonus:
 	cp DAD
 	ret z
 
+	call IsBossScalingTrainerClass
+	jr z, .check_level
+	ld a, [wBattleType]
+	cp BATTLETYPE_BOSS_BATTLE
+	ret nz
+
+.check_level
 	ld a, [wCurPartyLevel]
 	cp 101
 	ret nc
@@ -230,13 +243,11 @@ ReadTrainerPartyPieces:
 	; trainer classes that still scale all the way to the full level cap on
 	; base-game hard mode
 	ld a, [wOtherTrainerClass]
-	cp INVADER
+	call IsBossScalingTrainerClass
 	jr z, .scale
 	cp EXECUTIVEM
     jr z, .scale
     cp EXECUTIVEF
-    jr z, .scale
-    cp SOLDIER
     jr z, .scale
     cp KIMONO_GIRL
     jr z, .scale

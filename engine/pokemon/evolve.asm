@@ -477,7 +477,11 @@ LearnLevelMoves:
 	ld [wNamedObjectIndex], a
 	call GetMoveName
 	call CopyName1
+	ld a, [wCurPartySpecies]
+	push af
 	predef LearnMove
+	pop af
+	ld [wCurPartySpecies], a
 	pop hl
 	jr .find_move
 

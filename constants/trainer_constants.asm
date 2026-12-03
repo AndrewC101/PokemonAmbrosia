@@ -907,5 +907,6 @@ DEF KRIS EQU __trainer_class__
 	const JOY2
 	const JOY3
 	const JOY4
+	const JOY5
 
 DEF NUM_TRAINER_CLASSES EQU __trainer_class__ - 1

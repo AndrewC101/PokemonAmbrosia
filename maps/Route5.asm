@@ -62,14 +62,15 @@ TrainerJoyScript:
 	closetext
 .skipRequest
     winlosstext NurseJoyBeatenText, NurseJoyWinsText
-    readmem wNewGamePlus
-    ifequal 0, .normal
 	readmem wDifficulty
-	ifequal DIFFICULTY_HARD, .joy4
-	sjump .normal
-.normal
+	ifequal DIFFICULTY_HARD, .hard
+	ifnotequal DIFFICULTY_NORMAL, .check_wallace
+	checkevent EVENT_BEAT_RED
+	iftrue .joy5
+.check_wallace
     checkevent EVENT_BEAT_WALLACE
     iftrue .joy4
+.check_early_teams
     checkevent EVENT_BEAT_CLAIR
     iftrue .joy3
     checkevent EVENT_BEAT_MORTY
@@ -77,6 +78,14 @@ TrainerJoyScript:
 
 	loadtrainer NURSE, JOY1
 	sjump .begin
+.hard
+	checkevent EVENT_BEAT_WALLACE
+	iftrue .joy5
+	checkevent EVENT_BEAT_ELITE_FOUR
+	iftrue .joy4
+	readmem wNewGamePlus
+	iftrue .joy4
+	sjump .check_early_teams
 .joy2
     loadtrainer NURSE, JOY2
     sjump .begin
@@ -85,7 +94,9 @@ TrainerJoyScript:
     sjump .begin
 .joy4
     loadtrainer NURSE, JOY4
-    ; fallthrough
+    sjump .begin
+.joy5
+    loadtrainer NURSE, JOY5
 .begin
 	startbattle
 	ifequal LOSE, .lose

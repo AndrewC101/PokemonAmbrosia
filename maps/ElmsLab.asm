@@ -766,6 +766,8 @@ CheatCodeRepo:
     iffalse .skipWarpCode
     writetext WarpCodeText
 .skipWarpCode
+    readmem wDifficulty
+    ifequal DIFFICULTY_HARD, .printGiftOfGodCode
     readmem wNewGamePlus
     ifequal 1, .printGiftOfGodCode
     checkitem GIFT_OF_GOD

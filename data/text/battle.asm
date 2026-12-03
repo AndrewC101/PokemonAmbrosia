@@ -1186,8 +1186,8 @@ BlewSpikesText:
 	prompt
 
 DefogSwitchText:
-	text "<USER> swept"
-	line "the field!"
+	text "<USER>"
+	line "swept the field!"
 	prompt
 
 ClearFieldText:

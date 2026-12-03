@@ -80,6 +80,8 @@ ApplyHardModeBossLevelBonus:
 	ret z
 	cp ROLE_PLAYER_SHINY
 	ret z
+	cp DAD
+	ret z
 
 	ld a, [wCurPartyLevel]
 	cp 101
@@ -93,8 +95,8 @@ ApplyHardModeBossLevelBonus:
 	ld a, [wCurPartyLevel]
 	cp 96
 	jr nc, .done
-	ld de, EVENT_BEAT_ELITE_FOUR
-	call .check_event
+	ld a, [wVictoryRoadSceneID]
+	and a
 	jr z, .done
 
 	ld a, 5
@@ -211,6 +213,8 @@ ReadTrainerPartyPieces:
     cp ROLE_PLAYER_NORMAL
     jr z, .normal
     cp ROLE_PLAYER_SHINY
+    jr z, .normal
+    cp DAD
     jr z, .normal
 
     ; Only hard mode gets the legacy scaling path. Easy stays with normal.

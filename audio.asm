@@ -173,4 +173,9 @@ INCLUDE "audio/music/megalovania.asm"
 INCLUDE "audio/music/hoohbattle.asm"
 INCLUDE "audio/music/lavendertown.asm"
 
+SECTION "HGSS Songs", ROMX
+
+INCLUDE "audio/music/ceruleancity.asm"
+INCLUDE "audio/music/mart.asm"
+
 INCLUDE "data/music/jukebox_songs.asm"

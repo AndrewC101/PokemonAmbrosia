@@ -112,6 +112,8 @@
 	const MUSIC_RED_LAVENDER                 ; 81
 	const MUSIC_CINNABAR_MANSION
 	const MUSIC_DUNGEON2
+	const MUSIC_CERULEAN_CITY_HGSS
+	const MUSIC_MART_HGSS
 DEF NUM_MUSIC_SONGS EQU const_value
 
 ; GetMapMusic picks music for this value (see home/map.asm)

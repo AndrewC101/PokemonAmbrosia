@@ -2,7 +2,7 @@ SECTION "Jukebox Songs", ROMX
 
 JukeboxSongs::
 	; Reorder this list to change the jukebox track order.
-	db 108
+	db 110
 	db MUSIC_ROUTE_1, MUSIC_ROUTE_2, MUSIC_ROUTE_3, MUSIC_ROUTE_12
 	db MUSIC_ROUTE_26, MUSIC_ROUTE_29, MUSIC_ROUTE_30, MUSIC_ROUTE_36
 	db MUSIC_ROUTE_37, MUSIC_NEW_BARK_TOWN, MUSIC_PROF_ELM, MUSIC_CHERRYGROVE_CITY
@@ -30,6 +30,7 @@ JukeboxSongs::
 	db MUSIC_FINAL_BATTLE, MUSIC_CHAMPION_BATTLE, MUSIC_HOEN_CHAMPION, MUSIC_CHAMPION_DPPT, MUSIC_ELITE_FOUR_PRISM
 	db MUSIC_HO_OH_BATTLE, MUSIC_GUILE_THEME
 	db MUSIC_ZINNIA_BATTLE, MUSIC_XVZ, MUSIC_MEGALOVANIA, MUSIC_EPIC_TETRIS, MUSIC_POST_CREDITS
+	db MUSIC_CERULEAN_CITY_HGSS, MUSIC_MART_HGSS
 	db MUSIC_NONE
 	db -1
 
@@ -144,6 +145,8 @@ JukeboxSongNamePointers::
 	dba .RedLavender
 	dba .CinnabarMansion
 	dba .Dungeon2
+	dba .CeruleanCity
+	dba .Mart
 	assert_table_length NUM_MUSIC_SONGS
 
 .None:                db "None@"
@@ -255,3 +258,5 @@ JukeboxSongNamePointers::
 .RedLavender:         db "Lavender Town@"
 .CinnabarMansion:     db "Cinnabar Lab@"
 .Dungeon2:            db "Viridian Forest@"
+.CeruleanCity:        db "Cerulean City@"
+.Mart:                db "Poke Mart@"

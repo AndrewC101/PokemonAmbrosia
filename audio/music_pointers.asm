@@ -113,4 +113,6 @@ Music:
 	dba Music_RedLavender
 	dba Music_CinnabarMansion
 	dba Music_Dungeon2
+	dba Music_CeruleanCityHGSS
+	dba Music_MartHGSS
 	assert_table_length NUM_MUSIC_SONGS

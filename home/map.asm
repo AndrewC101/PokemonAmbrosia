@@ -2149,7 +2149,7 @@ GetMapMusic::
 	jr .done
 
 .clearedmahogany
-	ld de, MUSIC_CHERRYGROVE_CITY
+	ld de, MUSIC_MART_HGSS
 	jr .done
 
 GetMapTimeOfDay::

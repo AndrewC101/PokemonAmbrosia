@@ -22,7 +22,6 @@ PokemonSpriteColorRules:
 	mon_color_rule NIDORINO, 1, 1
 	mon_color_rule PAWNIARD, 1, 1
 	mon_color_rule REGIGIGAS, 1, 1
-	mon_color_rule VOLCARONA, 1, 0
 	mon_color_rule GROWLITHE, 1, 1
 	mon_color_rule ARCANINE, 1, 1
 	mon_color_rule POLIWHIRL, 1, 1

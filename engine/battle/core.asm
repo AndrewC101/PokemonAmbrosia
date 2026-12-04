@@ -94,6 +94,9 @@ DoBattle:
 	ld a, [wLinkMode]
 	and a
 	jr nz, .linked_effects
+	ld a, [wBattleType]
+	cp BATTLETYPE_SUPER_BOSS_BATTLE
+	jr z, .player_first
 	ld a, [wDifficulty]
 	cp DIFFICULTY_HARD
 	jr z, .player_first

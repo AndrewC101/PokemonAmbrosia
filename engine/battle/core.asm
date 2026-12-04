@@ -1920,7 +1920,6 @@ HandleWeather:
 
 	xor a
 	ld [wBattleWeather], a
-	ld [wStrongWeather], a
 	ret
 
 .continues
@@ -4807,9 +4806,8 @@ FieldWeather:
     ld a, [wBattleWeather]
 	cp WEATHER_NONE
 	jr nz, .doWeather
-	ld a, [wStrongWeather]
-	and a
-	ret nz
+	newfarcall IsBattleWeatherProtected
+	ret c
 
 ; set weather and count to 255 turns
     ld a, 255
@@ -9387,7 +9385,6 @@ CleanUpBattleRAM:
 	xor a
 	ld [wStatsScreenFlags], a
 	ld [wBattleWeather], a
-	ld [wStrongWeather], a
     ld [wBattleTimeOfDay], a
 	ld [wLowHealthAlarm], a
 	ld [wBattleMode], a

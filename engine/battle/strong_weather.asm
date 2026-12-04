@@ -1,18 +1,3 @@
-TryStartSwitchInWeather:
-	ld hl, wBattleWeather
-	cp [hl]
-	jr nz, TryChangeBattleWeather
-
-	newfarcall GetCurrentMonCore
-	ld hl, StrongWeatherSourcePokemon
-	call CheckStrongWeatherSpecies
-	jr nc, .same_weather
-	ld a, 1
-	ld [wStrongWeather], a
-.same_weather
-	xor a
-	ret
-
 TryStartBattleWeather:
 	ld hl, wBattleWeather
 	cp [hl]
@@ -20,30 +5,23 @@ TryStartBattleWeather:
 
 TryChangeBattleWeather:
 	ld c, a
+	call IsBattleWeatherProtected
+	jr nc, .apply
 	ldh a, [hBattleTurn]
 	and a
 	ld a, [wBattleMonSpecies]
-	jr z, .check_lock
+	jr z, .check_bypass
 	ld a, [wEnemyMonSpecies]
 
-.check_lock
-	ld d, a
-	ld a, [wStrongWeather]
-	and a
-	ld a, d
-	jr z, .check_source
-	push af
+.check_bypass
+	push bc
 	ld hl, StrongWeatherBypassPokemon
-	call CheckStrongWeatherSpecies
+	ld de, 1
+	call IsInArray
+	pop bc
 	jr nc, .blocked
-	pop af
 
-.check_source
-	ld hl, StrongWeatherSourcePokemon
-	call CheckStrongWeatherSpecies
-	ld a, 0
-	adc a, 0
-	ld [wStrongWeather], a
+.apply
 	ld a, c
 	ld [wBattleWeather], a
 	ld a, b
@@ -52,15 +30,47 @@ TryChangeBattleWeather:
 	ret
 
 .blocked
-	pop af
 	scf
 	ret
 
-CheckStrongWeatherSpecies:
+IsBattleWeatherProtected:
+	ld a, [wBattleMode]
+	and a
+	ret z
+
+	ld a, [wBattleWeather]
 	push bc
-	ld de, 1
+	ld hl, StrongWeatherProtectors
+	ld de, 2
 	call IsInArray
 	pop bc
+	ret nc
+
+	inc hl
+	ld d, [hl]
+	ld a, [wBattleMonSpecies]
+	cp d
+	jr nz, .check_enemy
+	ld hl, wBattleMonHP
+	ld a, [hli]
+	or [hl]
+	jr nz, .protected
+
+.check_enemy
+	ld a, [wEnemyMonSpecies]
+	cp d
+	jr nz, .unprotected
+	ld hl, wEnemyMonHP
+	ld a, [hli]
+	or [hl]
+	ret z
+
+.protected
+	scf
+	ret
+
+.unprotected
+	and a
 	ret
 
 TryClearBattleWeather:
@@ -78,18 +88,7 @@ TryClearBattleWeather:
 
 ClearDefogSwitchWeather:
 	call HasWeatherToClear
-	jr nz, .clear_weather
-	newfarcall GetCurrentMonCore
-	cp RAYQUAZA
-	jr nz, .no_weather
-	xor a
-	ld b, a
-	call TryChangeBattleWeather
-.no_weather
-	xor a
-	ret
-
-.clear_weather
+	ret z
 	call TryClearBattleWeather
 	ret nc
 	call PrintStrongWeatherBlocked

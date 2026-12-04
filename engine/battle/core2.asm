@@ -83,7 +83,7 @@ HailSwitch:
 
 TrySwitchWeather:
 	ld b, 255
-	newfarcall TryStartSwitchInWeather
+	newfarcall TryStartBattleWeather
 	ret nc
 	newfarcall PrintStrongWeatherBlocked
 	xor a

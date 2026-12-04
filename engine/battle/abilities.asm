@@ -212,10 +212,10 @@ POPS
 PUSHS
 SECTION FRAGMENT "Strong Weather", ROMX
 
-StrongWeatherSourcePokemon:
-    db GROUDON
-    db KYOGRE
-    db RAYQUAZA
+StrongWeatherProtectors:
+    db WEATHER_RAIN, KYOGRE
+    db WEATHER_SUN, GROUDON
+    db WEATHER_NONE, RAYQUAZA
     db -1
 
 StrongWeatherBypassPokemon:

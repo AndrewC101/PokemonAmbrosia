@@ -1475,22 +1475,19 @@ AI_Smart_Moonlight:
     jr nc, .playerMovesFirst
     call CanPlayerKO
     jr c, .encourage
-    jr .checkArceusMewtwo
+    jr .checkArceus
 
 ; if slower than the player, heal if player can 2hko
 .playerMovesFirst
     call CanPlayer2HKO
     jr c, .encourage
 
-.checkArceusMewtwo
-; Arceus and Mewtwo always heal when below half
+.checkArceus
+; Arceus always heals when below half
 ; also heal below half if we have increased evasion
     ld a, [wEnemyMonSpecies]
-    cp MEWTWO
-    jr z, .healBelowHalf
     cp ARCEUS
-    jr z, .healBelowHalf
-    jr .discourage
+    jr nz, .discourage
 .healBelowHalf
     call AICheckEnemyHalfHP
     jr c, .discourage

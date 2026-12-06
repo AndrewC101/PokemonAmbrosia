@@ -205,6 +205,57 @@ Mobile_HDMATransferTilemapAndAttrmap_Menu:
 	call HDMATransfer_WaitForScanline128_toBGMap
 	ret
 
+TransferRegisteredItemMenu::
+	ld hl, .transfer
+	jp CallInSafeGFXMode
+
+.transfer
+	decoord 0, 0, wAttrmap
+	ld hl, wScratchAttrmap
+	call PadAttrmapForHDMATransfer
+	decoord 0, 0
+	ld hl, wScratchTilemap
+	call PadTilemapForHDMATransfer
+.wait_last_scanline
+	ldh a, [rLY]
+	cp SCREEN_HEIGHT_PX - 1
+	jr nz, .wait_last_scanline
+	di
+.wait_vblank
+	ldh a, [rLY]
+	cp SCREEN_HEIGHT_PX
+	jr c, .wait_vblank
+
+	; Publish the rows and their colors in the same VBlank.
+	ld a, [wMenuBorderBottomCoord]
+	add a
+	inc a
+	ld b, a
+	ld a, BANK(vBGMap2)
+	ldh [rVBK], a
+	ld hl, wScratchAttrmap
+	call _LoadHDMAParameters
+	ld a, b
+	ldh [rVDMA_LEN], a
+	xor a
+	ldh [rVBK], a
+	ld hl, wScratchTilemap
+	call _LoadHDMAParameters
+	ld a, b
+	ldh [rVDMA_LEN], a
+
+	ld hl, wRegisteredItemNextIconColors
+	ld de, wRegisteredItemIconColors
+	ld bc, wRegisteredItemNextIconColors - wRegisteredItemIconColors
+	ld a, BANK(wRegisteredItemIconColors)
+	call FarCopyWRAM
+	newfarcall StartRegisteredItemIconPalettes
+	call VBlankRegisteredItemIcons
+	ld a, BANK(wStringBuffer2)
+	ldh [rWBK], a
+	ei
+	ret
+
 CallInSafeGFXMode:
 	ldh a, [hBGMapMode]
 	push af

@@ -3683,6 +3683,9 @@ wBattleVSScrollTimer:: db
 ENDU
 wLYOverridesBackupEnd::
 
+wRegisteredItemIconColors:: ds NUM_REGISTERED_ITEMS * 2 * PAL_COLOR_SIZE
+wRegisteredItemNextIconColors:: ds NUM_REGISTERED_ITEMS * 2 * PAL_COLOR_SIZE
+wRegisteredItemIconItems:: ds NUM_REGISTERED_ITEMS
 
 SECTION "Used Storage", WRAMX
 

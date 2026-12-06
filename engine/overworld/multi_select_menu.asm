@@ -1,3 +1,7 @@
+DEF REGISTERED_ITEM_ICON_TILES EQU REGISTERED_ITEM_ICON_SIZE * REGISTERED_ITEM_ICON_SIZE
+DEF REGISTERED_ITEM_ICON_TILE EQU $63
+DEF REGISTERED_ITEM_BANK1_SECOND_ICON_TILE EQU $71 ; Bank 1 tile $70 is used by the Poké Center tileset.
+
 ToggleRegisteredItem:
 	ld a, [wCurItem]
 	push af
@@ -53,7 +57,20 @@ SelectRegisteredItem:
 	ld [wMenuCursorPosition], a
 	ld hl, .MenuHeader
 	call LoadMenuHeader
+	ldh a, [rSTAT]
+	ld b, a
+	ldh a, [rLYC]
+	ld c, a
+	push bc
 	call RegisteredItemMenu
+	pop bc
+	push af
+	call StopRegisteredItemIconPalettes
+	ld a, c
+	ldh [rLYC], a
+	ld a, b
+	ldh [rSTAT], a
+	pop af
 	ld a, [wMenuSelection]
 	jr c, .canceled
 	call CloseWindow
@@ -90,25 +107,33 @@ SelectRegisteredItem:
 
 .MenuHeader:
 	db MENU_BACKUP_TILES ; flags
-	menu_coords 0, 0, SCREEN_WIDTH - 1, TEXTBOX_Y - 1
+	menu_coords 0, 0, SCREEN_WIDTH - 1, NUM_REGISTERED_ITEMS * REGISTERED_ITEM_ICON_SIZE + 1
 	dw .MenuData
 	db 1 ; default option
 
 .MenuData:
-	db STATICMENU_CURSOR | STATICMENU_WRAP ; flags
+	db STATICMENU_WRAP ; flags
 	db 0 ; items filled by GetMenuIndexSet
 	dw wStringBuffer2
-	dw PlaceRegisteredItemName
 
 RegisteredItemMenu:
+	; Some tileset animations can delay the LCD interrupt past an icon row.
+	ldh a, [hMapAnims]
+	push af
+	xor a
+	ldh [hMapAnims], a
+	call .run
+	pop bc
+	ld a, b
+	ldh [hMapAnims], a
+	ret
+
+.run
 ; wSwitchItem is zero while browsing, or the one-based source row while moving.
 	xor a
 	ld [wSwitchItem], a
-	call SetUpMenu
-
-.enable_select
-	ld hl, wMenuJoypadFilter
-	set B_PAD_SELECT, [hl]
+	call PrepareRegisteredItemIcons
+	call DrawRegisteredItemMenu
 
 .input_loop
 	call ScrollingMenuJoypad
@@ -127,7 +152,9 @@ RegisteredItemMenu:
 	ld a, [wMenuCursorY]
 	ld [wSwitchItem], a
 	call PlaceHollowCursor
-	call ApplyTilemap
+	call WaitBGMap
+	xor a
+	ldh [hBGMapMode], a
 	jr .input_loop
 
 .a_button
@@ -167,8 +194,8 @@ RegisteredItemMenu:
 .redraw
 	ld a, [wMenuCursorY]
 	ld [wMenuCursorPosition], a
-	call SetUpMenu
-	jp .enable_select
+	call DrawRegisteredItemMenu
+	jp .input_loop
 
 .get_selection
 	call GetMenuIndexSet
@@ -181,6 +208,256 @@ RegisteredItemMenu:
 	ld a, [wMenuCursorY]
 	ld [wMenuCursorPosition], a
 	and a
+	ret
+
+PrepareRegisteredItemIcons:
+	ld hl, wStringBuffer2 + 1
+	ld de, wRegisteredItemIconItems
+	ld bc, RegisteredItemIconSlots
+.loop
+	ld a, [hli]
+	cp -1
+	ret z
+	push hl
+	push de
+	push bc
+	ld h, a
+	ldh a, [rWBK]
+	push af
+	ld a, BANK(wRegisteredItemIconItems)
+	ldh [rWBK], a
+	ld a, h
+	ld [de], a
+	pop af
+	ldh [rWBK], a
+	ld a, h
+	call GetRegisteredItemIconSlotTiles
+	call LoadRegisteredItemIcon
+	pop bc
+	inc bc
+	inc bc
+	pop de
+	inc de
+	pop hl
+	jr .loop
+
+RegisteredItemIconSlots:
+	db REGISTERED_ITEM_ICON_TILE, PAL_BG_TEXT
+	db REGISTERED_ITEM_ICON_TILE + REGISTERED_ITEM_ICON_TILES, PAL_BG_TEXT
+	db REGISTERED_ITEM_ICON_TILE, PAL_BG_TEXT | BG_BANK1
+	db REGISTERED_ITEM_BANK1_SECOND_ICON_TILE, PAL_BG_TEXT | BG_BANK1
+
+DrawRegisteredItemMenu:
+	xor a
+	ldh [hBGMapMode], a
+	call CopyMenuData
+	call GetMenuIndexSet
+	ld c, REGISTERED_ITEM_ICON_SIZE
+	call SimpleMultiply
+	inc a
+	ld [wMenuBorderBottomCoord], a
+	call MenuBox
+	ld hl, wStringBuffer2 + 1
+	decoord 2, 1
+
+.loop
+	ld a, [hli]
+	cp -1
+	jr z, .finish
+	push hl
+	push de
+	call DrawRegisteredItemRow
+	pop hl
+	ld de, REGISTERED_ITEM_ICON_SIZE * SCREEN_WIDTH
+	add hl, de
+	ld d, h
+	ld e, l
+	pop hl
+	jr .loop
+
+.finish
+	call SafeUpdateSprites
+	newfarcall LoadRegisteredItemIconColors
+	newfarcall TransferRegisteredItemMenu
+	call InitMenuCursorAndButtonPermissions
+	ld a, REGISTERED_ITEM_ICON_SIZE << 4
+	ld [w2DMenuCursorOffsets], a
+	ld hl, w2DMenuFlags1
+	set _2DMENU_DISABLE_JOYPAD_FILTER_F, [hl]
+	ld hl, wMenuJoypadFilter
+	set B_PAD_SELECT, [hl]
+	ret
+
+LoadRegisteredItemIcon:
+	push af
+	ld a, b
+	and BG_BANK1
+	rrca
+	rrca
+	rrca
+	ldh [rVBK], a
+	ld h, 0
+	ld l, c
+	rept 4
+		add hl, hl
+	endr
+	ld de, vTiles2
+	add hl, de
+	ld d, h
+	ld e, l
+	pop af
+	newfarcall LoadItemIconAt
+	xor a
+	ldh [rVBK], a
+	ret
+
+GetRegisteredItemIconSlotTiles:
+	push af
+	ld h, b
+	ld l, c
+	ld c, [hl]
+	inc hl
+	ld b, [hl]
+	pop af
+	ret
+
+DrawRegisteredItemRow:
+	ld [wNamedObjectIndex], a
+	push de
+	ld e, a
+	ld hl, wRegisteredItemIconItems
+	ld bc, RegisteredItemIconSlots
+.find_slot
+	ld a, BANK(wRegisteredItemIconItems)
+	call GetFarWRAMByte
+	cp e
+	jr z, .got_slot
+	inc hl
+	inc bc
+	inc bc
+	jr .find_slot
+.got_slot
+	call GetRegisteredItemIconSlotTiles
+	pop hl
+	push hl
+	push bc
+	ld a, c
+	ld bc, SCREEN_WIDTH - (REGISTERED_ITEM_ICON_SIZE - 1)
+	rept REGISTERED_ITEM_ICON_SIZE
+		ld [hli], a
+		inc a
+		ld [hli], a
+		inc a
+		ld [hl], a
+		inc a
+		add hl, bc
+	endr
+	pop bc
+	pop hl
+	push hl
+	ld de, wAttrmap - wTilemap
+	add hl, de
+	ld a, b
+	lb bc, REGISTERED_ITEM_ICON_SIZE, REGISTERED_ITEM_ICON_SIZE
+	newfarcall FillBoxCGB
+	pop hl
+	ld bc, SCREEN_WIDTH + REGISTERED_ITEM_ICON_SIZE + 1
+	add hl, bc
+	call GetItemName
+	jp PlaceString
+
+StartRegisteredItemIconPalettes::
+	ld a, REGISTERED_ITEM_SECOND_ROW_PALETTE_LINE
+	ldh [rLYC], a
+	ld a, STAT_LYC
+	ldh [rSTAT], a
+	ld hl, rIF
+	res B_IF_STAT, [hl]
+	ld a, LOW(LCDRegisteredItemIcons)
+	ldh [hFunctionTargetLo], a
+	ld a, HIGH(LCDRegisteredItemIcons)
+	ldh [hFunctionTargetHi], a
+	ld a, JP_INSTRUCTION
+	ldh [hFunctionInstruction], a
+	ret
+
+StopRegisteredItemIconPalettes:
+	di
+	ld a, RETI_INSTRUCTION
+	ldh [hFunctionInstruction], a
+	ld a, LOW(LCDGeneric)
+	ldh [hFunctionTargetLo], a
+	ld a, HIGH(LCDGeneric)
+	ldh [hFunctionTargetHi], a
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
+	ei
+	ret
+
+ApplyRegisteredItemIconColors::
+	push bc
+	push hl
+	ldh a, [rWBK]
+	push af
+	ld a, BANK(wRegisteredItemIconColors)
+	ldh [rWBK], a
+
+	ldh a, [rLYC]
+	ld b, a
+	ld a, [wMenuBorderBottomCoord]
+	add a
+	add a
+	add a
+	sub REGISTERED_ITEM_PALETTE_LEAD
+	cp b
+	jr z, .restore_text
+	ld a, b
+	sub REGISTERED_ITEM_SECOND_ROW_PALETTE_LINE - REGISTERED_ITEM_PALETTE_LINE_STEP
+	ld c, REGISTERED_ITEM_PALETTE_LINE_STEP
+	call SimpleDivide
+	ld a, b
+	add a
+	add a
+	ld c, a
+	ld b, 0
+	ld hl, wRegisteredItemIconColors
+	add hl, bc
+	ldh a, [rLYC]
+	add REGISTERED_ITEM_PALETTE_LINE_STEP
+	jr .write_colors
+
+.restore_text
+	ld hl, wBGPals2 palette PAL_BG_TEXT + PAL_COLOR_SIZE
+	ld a, REGISTERED_ITEM_SECOND_ROW_PALETTE_LINE
+
+.write_colors
+	; The banked handler starts early so it can write in the HBlank before the row.
+	ld b, a
+	ldh a, [rLYC]
+	add REGISTERED_ITEM_PALETTE_LEAD - 1
+	ld c, a
+.wait_previous_row
+	ldh a, [rLY]
+	cp c
+	jr c, .wait_previous_row
+	ld a, BGPI_AUTOINC | (PAL_BG_TEXT palettes + PAL_COLOR_SIZE)
+	ldh [rBGPI], a
+	ld c, LOW(rBGPD)
+.wait_hblank
+	ldh a, [rSTAT]
+	and STAT_MODE
+	jr nz, .wait_hblank
+	rept 2 * PAL_COLOR_SIZE
+		ld a, [hli]
+		ldh [c], a
+	endr
+	ld a, b
+	ldh [rLYC], a
+
+	pop af
+	ldh [rWBK], a
+	pop hl
+	pop bc
 	ret
 
 ValidateRegisteredItems:
@@ -450,12 +727,3 @@ GetRegisteredItemSlotAddress:
 	dw wRegisteredItemSlot2
 	dw wRegisteredItemSlot3
 	dw wRegisteredItemSlot4
-
-PlaceRegisteredItemName:
-	push de
-	ld a, [wMenuSelection]
-	ld [wNamedObjectIndex], a
-	call GetItemName
-	pop hl
-	call PlaceString
-	ret

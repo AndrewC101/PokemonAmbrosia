@@ -240,6 +240,8 @@ PlaceTextboxItemIcon:
 LoadItemIconForOverworld::
 ; Draw the current item into a textbox-safe tile block.
 	ld a, [wCurItem]
+	ld de, vTiles2 tile OVERWORLD_ITEM_ICON_TILE
+LoadItemIconAt::
 	inc a
 	jr z, .no_item
 	dec a
@@ -257,7 +259,6 @@ LoadItemIconForOverworld::
 	ld h, [hl]
 	ld l, a
 	ld c, 9
-	ld de, vTiles2 tile OVERWORLD_ITEM_ICON_TILE
 	jp DecompressRequest2bpp
 
 .check_tmhm
@@ -267,13 +268,11 @@ LoadItemIconForOverworld::
 .no_item
 	ld hl, NoItemIcon
 	lb bc, BANK(NoItemIcon), 9
-	ld de, vTiles2 tile OVERWORLD_ITEM_ICON_TILE
 	jp DecompressRequest2bpp
 
 .tmhm
 	ld hl, TMHMIcon
 	lb bc, BANK(TMHMIcon), 9
-	ld de, vTiles2 tile OVERWORLD_ITEM_ICON_TILE
 	jp DecompressRequest2bpp
 
 PlaceOverworldItemIcon::
@@ -322,5 +321,29 @@ HideCurrentItemIconAndRestoreFontScriptHelper::
 	; Restore those glyphs only after the icon tiles are no longer on-screen.
 	call LoadFontsExtra
 	ret
+
+LoadRegisteredItemIconColors::
+	ld hl, wStringBuffer2 + 1
+	ld de, wRegisteredItemNextIconColors
+.loop
+	ld a, [hli]
+	cp -1
+	ret z
+	push hl
+	cp NUM_ITEMS + 1
+	jr c, .valid
+	xor a
+.valid
+	ld l, a
+	ld h, 0
+	add hl, hl
+	add hl, hl
+	ld bc, ItemIconPalettes
+	add hl, bc
+	ld bc, 2 * PAL_COLOR_SIZE
+	ld a, BANK(wRegisteredItemNextIconColors)
+	call FarCopyWRAM
+	pop hl
+	jr .loop
 
 INCLUDE "data/items/icon_pointers.asm"

@@ -119,6 +119,8 @@ VBlank_Normal::
 	call hTransferShadowOAM
 .done_oam
 
+	call VBlankRegisteredItemIcons
+
 	; vblank-sensitive operations are done
 
 	xor a
@@ -142,7 +144,7 @@ VBlank_Normal::
 
 	ld a, BANK(_UpdateSound)
 	rst Bankswitch
-	call _UpdateSound
+	call VBlankNormalUpdateSound
 	ldh a, [hROMBankBackup]
 	rst Bankswitch
 

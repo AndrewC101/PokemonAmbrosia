@@ -17,6 +17,65 @@ LCDGeneric::
 	pop af
 	reti
 
+PUSHS
+SECTION "Registered Item Palette Hooks", ROM0
+
+VBlankRegisteredItemIcons::
+	call .palettes_active
+	ret nz
+	ldh a, [rWBK]
+	push af
+	ld a, BANK(wRegisteredItemIconColors)
+	ldh [rWBK], a
+	ld hl, wRegisteredItemIconColors
+	ld a, BGPI_AUTOINC | (PAL_BG_TEXT palettes + PAL_COLOR_SIZE)
+	ldh [rBGPI], a
+	ld c, LOW(rBGPD)
+	rept 2 * PAL_COLOR_SIZE
+		ld a, [hli]
+		ldh [c], a
+	endr
+	pop af
+	ldh [rWBK], a
+	ret
+
+.palettes_active
+	ldh a, [hFunctionTargetLo]
+	cp LOW(LCDRegisteredItemIcons)
+	ret nz
+	ldh a, [hFunctionTargetHi]
+	cp HIGH(LCDRegisteredItemIcons)
+	ret
+
+VBlankNormalUpdateSound::
+	call VBlankRegisteredItemIcons.palettes_active
+	jp nz, _UpdateSound
+	; A long sound update can run into the next icon row.
+	ldh a, [rIE]
+	push af
+	ld a, IE_STAT
+	ldh [rIE], a
+	ei
+	call _UpdateSound
+	di
+	pop af
+	ldh [rIE], a
+	ret
+
+LCDRegisteredItemIcons::
+	push af
+	ldh a, [hROMBank]
+	push af
+	ld a, BANK(ApplyRegisteredItemIconColors)
+	rst Bankswitch
+	call ApplyRegisteredItemIconColors
+	pop af
+	rst Bankswitch
+	pop af
+	reti
+
+POPS
+
 LCDBillsPC1::
 	; Write boxmon palettes
 	push af

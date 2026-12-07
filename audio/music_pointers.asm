@@ -115,4 +115,9 @@ Music:
 	dba Music_Dungeon2
 	dba Music_CeruleanCityHGSS
 	dba Music_MartHGSS
+	dba Music_NuggetBridgeHGSS
+	dba Music_CinnabarIslandHGSS
+	dba Music_BicycleXY
+	dba Music_ScaryHouseXY
+	dba Music_LyraEncounterHGSS
 	assert_table_length NUM_MUSIC_SONGS

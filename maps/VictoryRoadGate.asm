@@ -73,7 +73,7 @@ VictoryRoadGateCrystalScript:
 	iftrue .end
 	showemote EMOTE_SHOCK, PLAYER, 15
 	turnobject PLAYER, DOWN
-	playmusic MUSIC_DANCING_HALL
+	playmusic MUSIC_LYRA_ENCOUNTER_HGSS
 	appear VICTORYROADGATE_CRYSTAL
 	applymovement VICTORYROADGATE_CRYSTAL, VictoryRoadGateMovement_CrystalApproaches
 

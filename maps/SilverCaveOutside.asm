@@ -224,7 +224,7 @@ SilverCaveRivalsScript:
 
     appear SILVERCAVEOUTSIDE_CRYSTAL
     applymovement SILVERCAVEOUTSIDE_CRYSTAL, SilverCaveOutsideMovement_CrystalApproaches
-    playmusic MUSIC_DANCING_HALL
+    playmusic MUSIC_LYRA_ENCOUNTER_HGSS
     turnobject PLAYER, RIGHT
     opentext
     writetext SilverCaveCrystalIntroText

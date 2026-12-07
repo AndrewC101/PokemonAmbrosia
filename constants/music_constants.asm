@@ -114,6 +114,11 @@
 	const MUSIC_DUNGEON2
 	const MUSIC_CERULEAN_CITY_HGSS
 	const MUSIC_MART_HGSS
+	const MUSIC_NUGGET_BRIDGE_HGSS
+	const MUSIC_CINNABAR_ISLAND_HGSS
+	const MUSIC_BICYCLE_XY
+	const MUSIC_SCARY_HOUSE_XY
+	const MUSIC_LYRA_ENCOUNTER_HGSS
 DEF NUM_MUSIC_SONGS EQU const_value
 
 ; GetMapMusic picks music for this value (see home/map.asm)

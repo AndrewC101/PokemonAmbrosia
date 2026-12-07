@@ -528,7 +528,7 @@ CrystalScript2:
     end
 
 CrystalScript:
-    playmusic MUSIC_DANCING_HALL
+    playmusic MUSIC_LYRA_ENCOUNTER_HGSS
     opentext
     writetext Crystal1_WaitUpText
     waitbutton

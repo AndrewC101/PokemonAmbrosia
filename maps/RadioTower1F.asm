@@ -574,7 +574,7 @@ RadioTowerCrystalScript3:
     sjump RadioTowerCrystalScript
 
 RadioTowerCrystalScript:
-    playmusic MUSIC_DANCING_HALL
+    playmusic MUSIC_LYRA_ENCOUNTER_HGSS
     opentext
     writetext RadioTowerCrystalWaitUp
     waitbutton

@@ -835,7 +835,7 @@ Route32FieldMon8Script:
 
 Route32CrystalScript:
     showemote EMOTE_SHOCK, PLAYER, 15
-    playmusic MUSIC_DANCING_HALL
+    playmusic MUSIC_LYRA_ENCOUNTER_HGSS
     opentext
     writetext Route32CrystalText_WaitUp
     waitbutton

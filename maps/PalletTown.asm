@@ -251,7 +251,7 @@ PalletTownCrystalScript1:
     end
     
 PalletTownCrystalScript:
-    playmusic MUSIC_DANCING_HALL
+    playmusic MUSIC_LYRA_ENCOUNTER_HGSS
     appear PALLETTOWN_CRYSTAL
     applymovement PALLETTOWN_CRYSTAL, PalletTownMovement_CrystalApproaches
 

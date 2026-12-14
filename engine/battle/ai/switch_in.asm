@@ -24,11 +24,27 @@ PrepareAbilityFaintReplacement:
 	ld b, a
 	xor a
 	ld [wEnemySwitchMonIndex], a
+	ld [wEnemyFirstKOMove], a
 	or b
 	ret nz
+	call PrepareFirstMoveKOReplacement
+	ret c
+	xor a
 	jr SetAbilitySwitchIn
 
 PrepareAbilityVoluntarySwitch:
+	xor a
+	ld [wEnemyFirstKOMove], a
+	ld a, [wEnemySubStatus1]
+	bit SUBSTATUS_PERISH, a
+	jr z, .choose
+	ld a, [wEnemyPerishCount]
+	cp 1
+	jr z, .fallback
+.choose
+	call FindVoluntaryKOForecast
+	jp c, StoreSwitchKOForecast
+.fallback
 	ld a, [wEnemySwitchMonIndex]
 	and a
 	ret nz
@@ -471,34 +487,18 @@ GetSwitchAttackType:
 	ret
 
 CanSurviveSwitchHazards:
-	ld a, [wEnemyScreens]
-	and (1 << SCREENS_SPIKES) | (1 << SCREENS_STEALTH_ROCK)
-	jr z, .safe
-	inc hl
-	ld b, [hl]
-	newfarcall GetItemHeldEffect
-	dec hl
-	ld a, b
-	cp HELD_HEAVY_BOOTS
-	jr z, .safe
-
 	push hl
 	push de
-	call .spikes
-	pop de
-	pop hl
-	push bc
-	push hl
-	call .stealth_rock
-	pop hl
-	pop de
-	ld a, c
-	add e
-	ld c, a
-	ld a, b
-	adc d
+	ld de, MON_MAXHP
+	add hl, de
+	ld a, [hli]
 	ld b, a
-
+	ld c, [hl]
+	pop de
+	pop hl
+	push hl
+	call GetSwitchHazardDamage
+	pop hl
 	ld de, MON_HP + 1
 	add hl, de
 	ld a, c
@@ -507,8 +507,43 @@ CanSurviveSwitchHazards:
 	ld a, b
 	sbc [hl]
 	ret
-.safe
-	scf
+
+GetSwitchHazardDamage:
+	ld a, [wEnemyScreens]
+	and (1 << SCREENS_SPIKES) | (1 << SCREENS_STEALTH_ROCK)
+	jr z, .no_damage
+	push bc
+	inc hl
+	ld b, [hl]
+	newfarcall GetItemHeldEffect
+	dec hl
+	ld a, b
+	pop bc
+	cp HELD_HEAVY_BOOTS
+	jr z, .no_damage
+
+	push bc
+	push hl
+	push de
+	call .spikes
+	pop de
+	pop hl
+	push bc
+	push hl
+	ld hl, sp+4
+	ld a, [hli]
+	ld c, a
+	ld b, [hl]
+	pop hl
+	call .stealth_rock
+	pop de
+	pop hl
+	ld a, c
+	add e
+	ld c, a
+	ld a, b
+	adc d
+	ld b, a
 	ret
 
 .spikes
@@ -522,11 +557,10 @@ CanSurviveSwitchHazards:
 	cp FLYING
 	jr z, .no_damage
 	ld a, [hl]
-	push hl
+	push bc
 	call HasSpikesImmunity
-	pop hl
+	pop bc
 	jr c, .no_damage
-	call .max_hp
 	jr GetSpikesHazardHP
 
 .stealth_rock
@@ -534,7 +568,7 @@ CanSurviveSwitchHazards:
 	bit SCREENS_STEALTH_ROCK, a
 	jr z, .no_damage
 	ld a, [hl]
-	push hl
+	push bc
 	push de
 	newfarcall HasCoreMagicGuard
 	jr c, .immune_to_rocks
@@ -542,22 +576,13 @@ CanSurviveSwitchHazards:
 	ld a, ROCK
 	newfarcall CheckTypeMatchup
 	pop de
-	pop hl
-	call .max_hp
+	pop bc
 	jr GetStealthRockHazardHP
 .immune_to_rocks
 	pop de
-	pop hl
+	pop bc
 .no_damage
 	ld bc, 0
-	ret
-
-.max_hp
-	ld bc, MON_MAXHP
-	add hl, bc
-	ld a, [hli]
-	ld b, a
-	ld c, [hl]
 	ret
 
 GetStealthRockHazardHP:

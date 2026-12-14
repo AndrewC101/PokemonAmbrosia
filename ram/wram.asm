@@ -480,8 +480,9 @@ wEnemyEvaLevel::  db
 	ds 1
 
 wEnemyTurnsTaken::  db
+	assert wEnemyTurnsTaken - wEnemyStatLevels == NUM_LEVEL_STATS
 wPlayerTurnsTaken:: db
-	ds 1
+wEnemyFirstKOMove:: db
 
 wPlayerSubstituteHP:: db
 wEnemySubstituteHP::  db
@@ -3825,6 +3826,11 @@ wWindowStack:: ds $1000 - 1
 wWindowStackBottom:: ds 1
 
 ENDSECTION
+
+SECTION "Switch Forecast RAM", WRAMX, BANK[5]
+
+wSwitchForecastSnapshot:: ds 128
+wSwitchForecastSnapshotEnd::
 
 SECTION "Pokedex Grid WRAM", WRAMX, BANK[2], ALIGN[4]
 

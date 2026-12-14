@@ -171,6 +171,8 @@ INCLUDE "engine/battle/strong_weather.asm"
 SECTION FRAGMENT "Battle Switch AI", ROMX
 
 INCLUDE "engine/battle/ai/switch_in.asm"
+INCLUDE "engine/battle/ai/first_move_ko.asm"
+INCLUDE "engine/battle/ai/ko_race.asm"
 
 SECTION "bank10", ROMX
 

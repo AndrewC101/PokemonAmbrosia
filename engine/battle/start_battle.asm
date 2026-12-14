@@ -402,6 +402,7 @@ PlayBattleMusic:
 
 ClearBattleRAM:
 	xor a
+	ld [wEnemyFirstKOMove], a
 	ld [wBattlePlayerAction], a
 	ld [wBattleResult], a
 

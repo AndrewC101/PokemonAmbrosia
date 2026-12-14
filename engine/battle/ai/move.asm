@@ -13,8 +13,19 @@ AIChooseMove:
 
 ; No use picking a move if there's no choice.
 	farcall CheckEnemyLockedIn
-	ret nz
+	jr z, .check_first_move_ko
+	ld a, 0
+	ld [wEnemyFirstKOMove], a
+	ret
 
+.check_first_move_ko
+	ld a, [wEnemyFirstKOMove]
+	and a
+	jr z, .score_moves
+	newfarcall RecheckFirstMoveKOMove
+	ret c
+
+.score_moves
 ; The default score is 20. Unusable moves are given a score of 80.
 	ld a, 20
 	ld hl, wEnemyAIMoveScores

@@ -843,10 +843,10 @@ GiveEgg::
 ; when it is successful.  This routine will make
 ; sure that we aren't newly setting flags.
 	push af
-	call CheckCaughtMon
+	call CheckSeenMon
 	pop af
 	push bc
-	call CheckSeenMon
+	call CheckCaughtMon
 	push bc
 
 	call TryAddMonToParty

@@ -747,6 +747,7 @@ AI_Switch:
 	call PrintText
 
 .skiptext
+	newfarcall PrepareAbilityVoluntarySwitch
 ; DevNote - switch - this assumed the ai will not switch during battle
 	;ld a, 1
 	;ld [wBattleHasJustStarted], a

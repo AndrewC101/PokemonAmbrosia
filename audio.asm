@@ -177,5 +177,13 @@ SECTION "HGSS Songs", ROMX
 
 INCLUDE "audio/music/ceruleancity.asm"
 INCLUDE "audio/music/mart.asm"
+INCLUDE "audio/music/nuggetbridge.asm"
+INCLUDE "audio/music/cinnabarisland.asm"
+INCLUDE "audio/music/lyraencounter.asm"
+
+SECTION "XY Songs", ROMX
+
+INCLUDE "audio/music/bicycle.asm"
+INCLUDE "audio/music/scaryhouse.asm"
 
 INCLUDE "data/music/jukebox_songs.asm"

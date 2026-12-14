@@ -590,8 +590,10 @@ AI_Smart_Switch:
 	cp VICTREEBEL
 	ret z
 
-    ld a, $1
-    ld [wEnemyIsSwitching], a
+	xor a
+	ld [wEnemySwitchMonIndex], a
+	inc a
+	ld [wEnemyIsSwitching], a
 	ret
 
 IsAISetup:
@@ -5803,25 +5805,29 @@ ApplyBattleMoveTypeMatchupOverrides::
 	ld hl, wBattleMonType1
 
 .check_water
-	ld a, [hli]
-	cp WATER
-	jr z, .boost
-	ld a, [hl]
-	cp WATER
-	jr nz, .done
-
-.boost
-	ld a, [wTypeMatchup]
-	and a
-	jr z, .done
-	add a
-	add a
-	ld [wTypeMatchup], a
+	call ApplyFreezeDryTypeMatchup
 
 .done
 	pop bc
 	pop de
 	pop hl
+	ret
+
+ApplyFreezeDryTypeMatchup:
+	ld a, [hli]
+	cp WATER
+	jr z, .boost
+	ld a, [hl]
+	cp WATER
+	ret nz
+
+.boost
+	ld a, [wTypeMatchup]
+	and a
+	ret z
+	add a
+	add a
+	ld [wTypeMatchup], a
 	ret
 
 DoesSpeciesHaveTypeAbilityImmunity::

@@ -168,6 +168,10 @@ SECTION FRAGMENT "Strong Weather", ROMX
 
 INCLUDE "engine/battle/strong_weather.asm"
 
+SECTION FRAGMENT "Battle Switch AI", ROMX
+
+INCLUDE "engine/battle/ai/switch_in.asm"
+
 SECTION "bank10", ROMX
 
 INCLUDE "data/moves/moves.asm"

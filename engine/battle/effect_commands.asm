@@ -4909,15 +4909,7 @@ BattleCommand_StatDown:
 ; ======== Clear Body ===========
 ; ===============================
 ; Pokemon whos stats can't be lowered
-    push hl
-    push de
-	push bc
-	ld hl, ClearBodyPokemon
-	ld de, 1
-	call IsInArray
-	pop bc
-	pop de
-	pop hl
+	call HasClearBody
 	jr c, .clearBody
 
 .GetStatLevel:

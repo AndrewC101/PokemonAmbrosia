@@ -304,6 +304,7 @@ ROMX $78
 	"Tileset Data 8"
 	"Delta Stream"
 	"Strong Weather"
+	"Battle Switch AI"
 ROMX $7b
 	"Battle Tower Text"
 	"Overworld Weather"

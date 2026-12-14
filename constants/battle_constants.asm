@@ -89,6 +89,11 @@ DEF SPDSPCDV_SHINY_2 EQU $FF
 	const WILD_BATTLE
 	const TRAINER_BATTLE
 
+DEF SWITCH_IN_ATTACK_DOWN         EQU 1 << 0
+DEF SWITCH_IN_SPECIAL_ATTACK_DOWN EQU 1 << 1
+DEF SWITCH_IN_REFLECT             EQU 1 << 2
+DEF SWITCH_IN_LIGHT_SCREEN        EQU 1 << 3
+
 ; battle types (wBattleType values)
 	const_def
 ;	const BATTLETYPE_DEBUG              ; not used

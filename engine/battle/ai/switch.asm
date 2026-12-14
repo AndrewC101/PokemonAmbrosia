@@ -238,6 +238,12 @@ CheckAbleToSwitch:
 	cp 11
 	ret nc ; not high enough
 
+	push af
+	call .choose_by_type
+	pop af
+	newfarjp PreferAbilityTrainerPolicy
+
+.choose_by_type
 	ld a, [wLastPlayerCounterMove]
 	and a
 	jr z, .no_last_counter_move

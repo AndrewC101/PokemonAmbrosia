@@ -200,6 +200,98 @@ SolidRockPokemon:
     db METAGROSS
     db -1
 
+HasClearBody:
+	push bc
+	push de
+	push hl
+	ld hl, ClearBodyPokemon
+	ld de, 1
+	call IsInArray
+	pop hl
+	pop de
+	pop bc
+	ret
+
+PUSHS
+SECTION FRAGMENT "Battle Switch AI", ROMX
+
+HasSpikesImmunity:
+	ld hl, SpikesImmunePokemon
+	ld de, 1
+	jp IsInArray
+
+SpikesImmunePokemon:
+    db CLEFAIRY
+    db CLEFABLE
+    db ABRA
+    db KADABRA
+    db ALAKAZAM
+    db ARCEUS
+    db SOLOSIS
+    db DUOSION
+    db REUNICLUS
+    db XERNEAS
+    db LOPUNNY
+    db GASTLY
+    db HAUNTER
+    db GENGAR
+    db MISDREAVUS
+    db MISMAGIUS
+    db WEEZING
+    db LATIAS
+    db LATIOS
+    db ROTOM
+    db MEW
+    db DEOXYS
+    db HYDREIGON
+    db UNOWN
+    db NOWN
+    db -1
+
+GetDefensiveSwitchInEffects:
+	push bc
+	push de
+	push hl
+	ld hl, DefensiveSwitchInEffects
+	ld de, 2
+	call IsInArray
+	ld a, 0
+	jr nc, .done
+	inc hl
+	ld a, [hl]
+.done
+	pop hl
+	pop de
+	pop bc
+	ret
+
+DefensiveSwitchInEffects:
+	db SALAMENCE, SWITCH_IN_ATTACK_DOWN
+	db ARCANINE, SWITCH_IN_ATTACK_DOWN
+	db ARBOK, SWITCH_IN_ATTACK_DOWN
+	db TAUROS, SWITCH_IN_ATTACK_DOWN
+	db STARAPTOR, SWITCH_IN_ATTACK_DOWN
+	db MAWILE, SWITCH_IN_ATTACK_DOWN
+	db FLAREON, SWITCH_IN_SPECIAL_ATTACK_DOWN
+	db JYNX, SWITCH_IN_SPECIAL_ATTACK_DOWN
+	db MILTANK, SWITCH_IN_SPECIAL_ATTACK_DOWN
+	db LAPRAS, SWITCH_IN_SPECIAL_ATTACK_DOWN
+	db BAXCALIBUR, SWITCH_IN_SPECIAL_ATTACK_DOWN
+	db GALLADE, SWITCH_IN_REFLECT
+	db NINETALES_A, SWITCH_IN_REFLECT
+	db LATIOS, SWITCH_IN_REFLECT
+	db YVELTAL, SWITCH_IN_REFLECT
+	db AMPHAROS, SWITCH_IN_LIGHT_SCREEN
+	db ZAPDOS, SWITCH_IN_LIGHT_SCREEN
+	db GARDEVOIR, SWITCH_IN_LIGHT_SCREEN
+	db LATIAS, SWITCH_IN_LIGHT_SCREEN
+	db NINETALES, SWITCH_IN_LIGHT_SCREEN
+	db XERNEAS, SWITCH_IN_LIGHT_SCREEN
+	db MR__MIME, SWITCH_IN_REFLECT | SWITCH_IN_LIGHT_SCREEN
+	db -1
+
+POPS
+
 PUSHS
 SECTION FRAGMENT "Delta Stream", ROMX
 

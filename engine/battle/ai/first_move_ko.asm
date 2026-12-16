@@ -1,16 +1,10 @@
 PrepareFirstMoveKOReplacement:
 	call CanForecastTrainerSwitch
 	ret nc
-	ld a, [wBattlePlayerAction]
-	cp BATTLEPLAYERACTION_USEITEM
-	jp nz, RejectFirstMoveKO
 	ld hl, wEnemyMonHP
 	ld a, [hli]
 	or [hl]
 	ret nz
-	newfarcall CheckWhetherToAskSwitch
-	jp c, RejectFirstMoveKO
-
 	xor a
 	call FindKOReserveWithSnapshot
 	ret nc
@@ -52,8 +46,10 @@ PrepareReserveKOForecast:
 	call CheckSwitchReserveHP
 	jr nc, .reject
 	ld a, [hl]
-	call HasUnmodelledKOEntryEffect
-	jr c, .reject
+	cp DITTO
+	jr z, .reject
+	cp MIMIKYU
+	jr z, .reject
 
 	inc hl
 	ld b, [hl]
@@ -71,6 +67,7 @@ PrepareReserveKOForecast:
 .load
 	pop af
 	call LoadReserveForKOForecast
+	call SetEnemyTurn
 	ld a, [wEnemyMonStatus]
 	bit PAR, a
 	jp nz, RejectFirstMoveKO
@@ -88,7 +85,11 @@ PrepareReserveKOForecast:
 	ld a, [wEnemyMonMaxHP + 1]
 	ld c, a
 	call GetSwitchHazardDamage
-	jr SubtractForecastEnemyHP
+	call SubtractForecastEnemyHP
+	ret nc
+	call PreviewReserveEntry
+	scf
+	ret
 .reject
 	pop af
 	jp RejectFirstMoveKO
@@ -107,22 +108,6 @@ SubtractForecastEnemyHP:
 	ret z
 	scf
 	ret
-
-HasUnmodelledKOEntryEffect:
-	push hl
-	ld hl, UnmodelledKOEntrySpecies
-	ld de, 1
-	call IsInArray
-	pop hl
-	ret
-
-UnmodelledKOEntrySpecies:
-	db DITTO, KYOGRE, POLITOED, GROUDON, CHARIZARD, TYRANITAR, GLISCOR
-	db RAYQUAZA, VAPOREON, ABOMASNOW, ARTICUNO, REUNICLUS, WEEZING, ZYGARDE
-	db EEVEE, SMEARGLE, AEGISLASH, MEWTWO, DEOXYS, NOWN
-	db SCOLIPEDE, RAIKOU, YANMA, YANMEGA, PONYTA, RAPIDASH, VENIPEDE
-	db STARMIE, SCEPTILE, CHANSEY, BLISSEY, SHAYMIN, TOGEKISS, MEW, CELEBI
-	db -1
 
 CopyEnemyPartyBattleFields:
 	ld a, [wCurPartyMon]
@@ -173,7 +158,9 @@ LoadReserveForKOForecast:
 	ld [wEnemyDisabledMove], a
 	ld [wEnemySubStatus5], a
 	ld a, BASE_STAT_LEVEL
-	ld [wEnemyAccLevel], a
+	ld hl, wEnemyStatLevels
+	ld bc, NUM_LEVEL_STATS
+	call ByteFill
 	ld a, [wInBattleTowerBattle]
 	bit IN_BATTLE_TOWER_BATTLE_F, a
 	jr nz, .status
@@ -266,11 +253,15 @@ CanForecastPlayerKO:
 	ld a, [wPlayerSubStatus3]
 	and (1 << SUBSTATUS_FLYING) | (1 << SUBSTATUS_UNDERGROUND)
 	ret nz
-	newfarcall DoesPlayerHaveIntactFocusSashOrSturdy
-	ccf
+	scf
 	ret
 
 ForecastFirstMoveKO:
+	push af
+	newfarcall DoesPlayerHaveIntactFocusSashOrSturdy
+	pop bc
+	jp c, RejectFirstMoveKO
+	ld a, b
 	call LoadForecastableKOAttack
 	ret nc
 	call ForecastMoveOrder
@@ -306,6 +297,15 @@ LoadForecastableKOAttack:
 	ld a, [wEnemyDisabledMove]
 	cp b
 	jr z, RejectFirstMoveKO
+	ld a, [wEnemySubStatus5]
+	bit SUBSTATUS_ENCORED, a
+	jr z, .load_move
+	ld a, [wLastEnemyMove]
+	and a
+	jr z, .load_move
+	cp b
+	jr nz, RejectFirstMoveKO
+.load_move
 	ld a, b
 	newfarcall AIGetEnemyMove
 	jp IsForecastableKOAttack
@@ -355,14 +355,24 @@ IsForecastableKOAttack:
 	ret
 
 IsDirectForecastDamageEffect:
-	ld hl, ForecastableKOMoveEffects
+	cp EFFECT_SOLARBEAM
+	jr nz, .effect
+	ld a, [wBattleWeather]
+	cp WEATHER_SUN
+	jr nz, RejectFirstMoveKO
+	scf
+	ret
+.effect
+	ld hl, UnforecastableKOMoveEffects
 	ld de, 1
-	jp IsInArray
+	call IsInArray
+	ccf
+	ret
 
-ForecastableKOMoveEffects:
-	db EFFECT_NORMAL_HIT, EFFECT_PRIORITY_HIT
-	db EFFECT_POISON_HIT, EFFECT_BURN_HIT, EFFECT_FREEZE_HIT, EFFECT_PARALYZE_HIT
-	db EFFECT_FLINCH_HIT, EFFECT_FREEZE_DRY, EFFECT_ALWAYS_HIT
+UnforecastableKOMoveEffects:
+	db EFFECT_SELFDESTRUCT, EFFECT_FLY, EFFECT_SKY_ATTACK, EFFECT_FUTURE_SIGHT
+	db EFFECT_COUNTER, EFFECT_MIRROR_COAT, EFFECT_OHKO, EFFECT_FALSE_SWIPE
+	db EFFECT_HYPER_BEAM, EFFECT_DREAM_EATER
 	db -1
 
 ForecastMoveOrder:
@@ -380,7 +390,7 @@ ForecastMoveOrder:
 	push bc
 	push de
 	push hl
-	newfarcall GetPlayerMovePriority
+	call GetSwitchThreatPriority
 	pop hl
 	pop de
 	pop bc
@@ -392,12 +402,13 @@ ForecastMoveOrder:
 	dec b
 	jr nz, .loop
 
+.check_enemy
 	ld a, [wEnemyMoveStruct + MOVE_ANIM]
 	push bc
 	newfarcall GetEnemyMovePriority
 	pop bc
 	cp c
-	jr c, RejectFirstMoveKO
+	jp c, RejectFirstMoveKO
 	jr nz, .moves_first
 
 	ld a, [wBattleMonItem]
@@ -411,6 +422,19 @@ ForecastMoveOrder:
 	ret
 .moves_first
 	scf
+	ret
+
+GetSwitchThreatPriority:
+	push af
+	newfarcall AIGetPlayerMove
+	ld a, [wPlayerMoveStruct + MOVE_POWER]
+	and a
+	jr z, .status
+	pop af
+	newfarjp GetPlayerMovePriority
+.status
+	pop af
+	xor a
 	ret
 
 SaveSwitchForecast:
@@ -438,6 +462,11 @@ CopySwitchForecastSnapshot:
 	dec hl
 	ld h, [hl]
 	ld l, a
+	ld a, h
+	cp $d0
+	jr c, .unbanked
+	cp $e0
+	jr nc, .unbanked
 .byte
 	bit 0, c
 	jr nz, .restore
@@ -466,6 +495,29 @@ CopySwitchForecastSnapshot:
 	jr nz, .byte
 	pop hl
 	jr .field
+.unbanked
+	ld a, BANK(wSwitchForecastSnapshot)
+	ldh [rWBK], a
+	bit 0, c
+	jr nz, .restore_unbanked
+.save_unbanked
+	ld a, [hli]
+	ld [de], a
+	inc de
+	dec b
+	jr nz, .save_unbanked
+	jr .unbanked_done
+.restore_unbanked
+	ld a, [de]
+	ld [hli], a
+	inc de
+	dec b
+	jr nz, .restore_unbanked
+.unbanked_done
+	ld a, 1
+	ldh [rWBK], a
+	pop hl
+	jr .field
 .done
 	pop af
 	ldh [rIE], a
@@ -481,6 +533,7 @@ SwitchForecastSnapshotFields:
 	DEF SWITCH_FORECAST_ENEMY_MON_LENGTH EQU 14 + 2 * NUM_MOVES + 2 * NUM_BATTLE_STATS
 	assert wEnemyMonStructEnd - wEnemyMon == SWITCH_FORECAST_ENEMY_MON_LENGTH
 	switch_forecast_field wEnemyMon, SWITCH_FORECAST_ENEMY_MON_LENGTH
+	switch_forecast_field wBattleMonStats, 2 * NUM_BATTLE_STATS
 	switch_forecast_field wEnemyMoveStruct, MOVE_LENGTH
 	switch_forecast_field wPlayerMoveStruct, MOVE_LENGTH
 	switch_forecast_field wCurBaseData, BASE_DATA_SIZE
@@ -489,12 +542,19 @@ SwitchForecastSnapshotFields:
 	switch_forecast_field wCurPartyLevel, 1
 	switch_forecast_field wCurPartySpecies, 1
 	switch_forecast_field wCurSpecies, 1
+	switch_forecast_field wNamedObjectIndex, 1
 	switch_forecast_field wMonType, 1
 	switch_forecast_field wTempMonDVs, 2
 	switch_forecast_field wEnemyDisabledMove, 1
 	switch_forecast_field wEnemySubStatus5, 1
-	switch_forecast_field wEnemyAccLevel, 1
+	switch_forecast_field wEnemyStatLevels, NUM_LEVEL_STATS
+	switch_forecast_field wPlayerStatLevels, NUM_LEVEL_STATS
+	assert wEnemyReflectCount + 1 - wPlayerScreens == 9
+	switch_forecast_field wPlayerScreens, 9
+	switch_forecast_field wBattleWeather, 2
+	switch_forecast_field wTrickRoomCount, 1
 	switch_forecast_field wCurDamage, 2
+	switch_forecast_field wCurType, 1
 	switch_forecast_field wTypeMatchup, 1
 	switch_forecast_field wTypeModifier, 1
 	switch_forecast_field wCriticalHit, 1

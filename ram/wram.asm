@@ -488,7 +488,7 @@ wPlayerSubstituteHP:: db
 wEnemySubstituteHP::  db
 
 wUnusedPlayerLockedMove:: db
-	ds 1
+wSwitchThreatPriority:: db
 
 wCurPlayerMove:: db
 wCurEnemyMove::  db
@@ -498,7 +498,7 @@ wLinkBattleRNCount::
 	db
 
 wEnemyItemState:: db
-	ds 1
+wSwitchPlayerRecovery:: db
 wTrainerInfoPage:: db
 wCurEnemyMoveNum:: db
 
@@ -592,7 +592,7 @@ wPlayerUsedMoves::
 	ds NUM_MOVES
 
 wEnemyAISwitchScore:: db
-wEnemySwitchMonParam:: db
+	ds 1
 wEnemySwitchMonIndex:: db
 wTempLevel:: db
 wLastPlayerMon:: db
@@ -3829,7 +3829,7 @@ ENDSECTION
 
 SECTION "Switch Forecast RAM", WRAMX, BANK[5]
 
-wSwitchForecastSnapshot:: ds 128
+wSwitchForecastSnapshot:: ds 160
 wSwitchForecastSnapshotEnd::
 
 SECTION "Pokedex Grid WRAM", WRAMX, BANK[2], ALIGN[4]

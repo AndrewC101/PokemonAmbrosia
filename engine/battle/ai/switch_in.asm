@@ -1,25 +1,3 @@
-DEF SWITCH_IN_REQUIRE_QUARTER_HP EQU 1 << 7
-
-PreferAbilityTrainerPolicy:
-	cp 10
-	jr c, .choose
-	ld a, [wEnemySwitchMonParam]
-	and $f0
-	ret z
-.choose
-	ld a, SWITCH_IN_REQUIRE_QUARTER_HP
-	call ChooseDefensiveSwitchIn
-	ret nc
-	ld b, a
-	ld a, [wEnemySwitchMonParam]
-	and $f0
-	jr nz, .store
-	ld a, $10
-.store
-	or b
-	ld [wEnemySwitchMonParam], a
-	ret
-
 PrepareAbilityFaintReplacement:
 	ld b, a
 	xor a
@@ -33,22 +11,61 @@ PrepareAbilityFaintReplacement:
 	jr SetAbilitySwitchIn
 
 PrepareAbilityVoluntarySwitch:
-	xor a
-	ld [wEnemyFirstKOMove], a
-	ld a, [wEnemySubStatus1]
-	bit SUBSTATUS_PERISH, a
-	jr z, .choose
-	ld a, [wEnemyPerishCount]
-	cp 1
-	jr z, .fallback
-.choose
-	call FindVoluntaryKOForecast
-	jp c, StoreSwitchKOForecast
-.fallback
 	ld a, [wEnemySwitchMonIndex]
 	and a
-	ret nz
-	ld a, SWITCH_IN_REQUIRE_QUARTER_HP
+	jr z, .choose
+	dec a
+	ld hl, wOTPartyCount
+	cp [hl]
+	jr nc, .choose
+	ld hl, wCurOTMon
+	cp [hl]
+	jr z, .choose
+	ld hl, wOTPartyMon1HP
+	call GetPartyLocation
+	ld a, [hli]
+	or [hl]
+	jr z, .choose
+	scf
+	ret
+.choose
+	xor a
+	ld [wEnemyFirstKOMove], a
+	call FindVoluntaryKOForecast
+	jp c, StoreSwitchKOForecast
+	call FindHazardSafeReserve
+	ret nc
+	inc a
+	ld [wEnemySwitchMonIndex], a
+	ret
+
+FindHazardSafeReserve:
+	ld b, 0
+.loop
+	ld a, [wOTPartyCount]
+	cp b
+	jr z, .none
+	ld a, [wCurOTMon]
+	cp b
+	jr z, .next
+	push bc
+	ld a, b
+	ld hl, wOTPartyMon1
+	call GetPartyLocation
+	call CheckSwitchReserveHP
+	jr nc, .restore
+	call GetSwitchReserveTypes
+	call CanSurviveSwitchHazards
+.restore
+	pop bc
+	ld a, b
+	ret c
+.next
+	inc b
+	jr .loop
+.none
+	and a
+	ret
 
 SetAbilitySwitchIn:
 	call ChooseDefensiveSwitchIn
@@ -247,17 +264,7 @@ ScoreDefensiveSwitchIn:
 	call CheckSwitchReserveHP
 	jr nc, .reject
 
-	push hl
-	ld a, [hl]
-	ld hl, BaseData + BASE_TYPES
-	ld bc, BASE_DATA_SIZE
-	dec a
-	call AddNTimes
-	ld a, BANK(BaseData)
-	call GetFarWord
-	ld d, h
-	ld e, l
-	pop hl
+	call GetSwitchReserveTypes
 
 	push hl
 	ld c, [hl]
@@ -283,6 +290,20 @@ ScoreDefensiveSwitchIn:
 	xor a
 	ret
 
+GetSwitchReserveTypes:
+	push hl
+	ld a, [hl]
+	ld hl, BaseData + BASE_TYPES
+	ld bc, BASE_DATA_SIZE
+	dec a
+	call AddNTimes
+	ld a, BANK(BaseData)
+	call GetFarWord
+	ld d, h
+	ld e, l
+	pop hl
+	ret
+
 CheckSwitchReserveHP:
 	push hl
 	ld bc, MON_STATUS
@@ -292,25 +313,8 @@ CheckSwitchReserveHP:
 	jr nz, .reject
 	inc hl
 	ld a, [hli]
-	ld b, a
 	or [hl]
 	jr z, .reject
-	bit 7, e
-	jr z, .accept
-	ld c, [hl]
-	inc hl
-	sla c
-	rl b
-	sla c
-	rl b
-	ld a, [hli]
-	ld d, a
-	ld a, c
-	sub [hl]
-	ld a, b
-	sbc d
-	jr c, .reject
-.accept
 	pop hl
 	scf
 	ret

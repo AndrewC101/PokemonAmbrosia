@@ -1275,16 +1275,7 @@ BattleCommand_Stab:
 	ld a, [wEnemyMonSpecies]
 
 .go
-; DevNote - Greninja always gets STAB
-    cp FROAKIE
-    jr z, .stab
-    cp FROGADIER
-    jr z, .stab
-    cp GRENINJA
-    jr z, .stab
-    cp DEOXYS
-    jr z, .stab
-
+	push af
 	ld a, BATTLE_VARS_MOVE_TYPE
 	call GetBattleVarAddr
 	and TYPE_MASK
@@ -1297,6 +1288,15 @@ BattleCommand_Stab:
 	pop bc
 	pop de
 	pop hl
+	pop af
+	cp FROAKIE
+	jr z, .stab
+	cp FROGADIER
+	jr z, .stab
+	cp GRENINJA
+	jr z, .stab
+	cp DEOXYS
+	jr z, .stab
 
 	ld a, [wCurType]
 	cp b

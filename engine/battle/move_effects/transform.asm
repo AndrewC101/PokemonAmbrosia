@@ -1,15 +1,27 @@
 BattleCommand_Transform:
-; transform
+	xor a
+	jr TransformIntoOpponent
+
+TransformOnSwitchIn:
+	ld a, 1
+
+TransformIntoOpponent:
+	push af
 
 	call ClearLastMove
 	ld a, BATTLE_VARS_SUBSTATUS5_OPP
 	call GetBattleVarAddr
 	bit SUBSTATUS_TRANSFORMED, [hl]
-	jp nz, BattleEffect_ButItFailed
+	jp nz, .failed
 	ld a, BATTLE_VARS_SUBSTATUS4_OPP
 	call GetBattleVarAddr
 	bit SUBSTATUS_SUBSTITUTE, [hl]
-	jp nz, BattleEffect_ButItFailed
+	jp nz, .failed
+
+	pop af
+	push af
+	and a
+	jr nz, .mimic_substitute
 
 	xor a
 	ld [wBattleAfterAnim], a
@@ -109,6 +121,10 @@ BattleCommand_Transform:
 	call BattleSideCopy
 	call _CheckBattleScene
 	jr c, .mimic_anims
+	pop af
+	push af
+	and a
+	jr nz, .after_anim
 	ldh a, [hBattleTurn]
 	and a
 	ld a, [wPlayerMinimized]
@@ -130,9 +146,9 @@ BattleCommand_Transform:
 	ld a, $2
 	ld [wBattleAnimParam], a
 
-	;pop af
-	;ld a, SUBSTITUTE
-	;call nz, LoadAnim
+	pop af
+	and a
+	jr nz, .playAnim
 
     ld a, [wBattleHasJustStarted]
     and a
@@ -150,6 +166,12 @@ BattleCommand_Transform:
 
 	ld hl, TransformedText
 	jp StdBattleTextbox
+
+.failed
+	pop af
+	and a
+	jp z, BattleEffect_ButItFailed
+	jp PrintButItFailed
 
 BattleSideCopy:
 ; Copy bc bytes from hl to de if it's the player's turn.

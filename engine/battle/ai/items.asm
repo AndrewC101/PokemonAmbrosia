@@ -1,185 +1,25 @@
 AI_SwitchOrTryItem:
-	and a
-
 	ld a, [wBattleMode]
-	dec a
-	ret z
-
+	cp TRAINER_BATTLE
+	jr nz, .other_battle
 	ld a, [wLinkMode]
 	and a
 	ret nz
-
 	farcall CheckEnemyLockedIn
-	ret nz
-
-	ld a, [wPlayerSubStatus5]
-	bit SUBSTATUS_CANT_RUN, a
-	jr nz, DontSwitch
-
-	ld a, [wEnemyWrapCount]
+	jr nz, .other_battle
+	ld a, [wEnemyIsSwitching]
 	and a
-	jr nz, DontSwitch
-
-	; always load the first trainer class in wTrainerClass for Battle Tower trainers
-	ld hl, TrainerClassAttributes + TRNATTR_AI_ITEM_SWITCH
-	ld a, [wInBattleTowerBattle]
+	jp z, AI_TryItem
+	call AI_TrySwitch
+	ret c
+	xor a
+	ld [wEnemyIsSwitching], a
+	ld [wEnemySwitchMonIndex], a
+	ld [wEnemyFirstKOMove], a
+	jp AI_TryItem
+.other_battle
 	and a
-	jr nz, .ok
-
-	ld a, [wTrainerClass]
-	dec a
-	ld bc, NUM_TRAINER_ATTRIBUTES
-	call AddNTimes
-
-.ok
-	bit SWITCH_OFTEN_F, [hl]
-	jp nz, SwitchOften
-	bit SWITCH_RARELY_F, [hl]
-	jp nz, SwitchRarely
-	bit SWITCH_SOMETIMES_F, [hl]
-	jp nz, SwitchSometimes
-	; fallthrough
-
-DontSwitch:
-	call AI_TryItem
 	ret
-
-; DevNote - switch - this switches with probabilities - 50%, 80%, 96% depending on switch score
-SwitchOften:
-    call CheckSetUp
-    jp c, DontSwitch
-	callfar CheckAbleToSwitch
-	ld a, [wEnemySwitchMonParam]
-	and $f0
-	jp z, DontSwitch
-
-	cp $10
-	jr nz, .not_10
-	call Random
-	cp 50 percent + 1
-	jr c, .switch
-	jp DontSwitch
-.not_10
-
-	cp $20
-	jr nz, .not_20
-	call Random
-	cp 79 percent - 1
-	jr c, .switch
-	jp DontSwitch
-.not_20
-
-	; $30
-	call Random
-	cp 4 percent
-	jp c, DontSwitch
-
-.switch
-	ld a, [wEnemySwitchMonParam]
-	and $f
-	inc a
-	; In register 'a' is the number (1-6) of the mon to switch to
-	ld [wEnemySwitchMonIndex], a
-	jp AI_TrySwitch
-
-; DevNote - switch - this switches with probabilities - 8%, 12%, 80% depending on switch score
-SwitchRarely:
-    call CheckSetUp
-    jp c, DontSwitch
-	callfar CheckAbleToSwitch
-	ld a, [wEnemySwitchMonParam]
-	and $f0
-	jp z, DontSwitch
-
-	cp $10
-	jr nz, .not_10
-	call Random
-	cp 8 percent
-	jr c, .switch
-	jp DontSwitch
-.not_10
-
-	cp $20
-	jr nz, .not_20
-	call Random
-	cp 12 percent
-	jr c, .switch
-	jp DontSwitch
-.not_20
-
-	; $30
-	call Random
-	cp 79 percent - 1
-	jp c, DontSwitch
-
-.switch
-	ld a, [wEnemySwitchMonParam]
-	and $f
-	inc a
-	ld [wEnemySwitchMonIndex], a
-	jp AI_TrySwitch
-
-; DevNote - this switches with probabilities - 20%, 50%, 80% depending on switch score
-SwitchSometimes:
-    call CheckSetUp
-    jp c, DontSwitch
-	callfar CheckAbleToSwitch
-	ld a, [wEnemySwitchMonParam]
-	and $f0
-	jp z, DontSwitch
-
-	cp $10
-	jr nz, .not_10
-	call Random
-	cp 20 percent - 1
-	jr c, .switch
-	jp DontSwitch
-.not_10
-
-	cp $20
-	jr nz, .not_20
-	call Random
-	cp 50 percent + 1
-	jr c, .switch
-	jp DontSwitch
-.not_20
-
-	; $30
-	call Random
-	cp 20 percent - 1
-	jp c, DontSwitch
-
-.switch
-	ld a, [wEnemySwitchMonParam]
-	and $f
-	inc a
-	ld [wEnemySwitchMonIndex], a
-	jp AI_TrySwitch
-
-CheckSubstatusCantRun: ; unreferenced
-	ld a, [wEnemySubStatus5]
-	bit SUBSTATUS_CANT_RUN, a
-	ret
-
-CheckSetUp:
-; return carry if enemy mon has set up
-; don't switch if enemy mon is already set up
-; also dont switch if enemy mon low on health
-	farcall AICheckEnemyQuarterHP
-	jr nc, .dontSwitch
-    ld a, [wEnemyAtkLevel]
-	cp BASE_STAT_LEVEL + 2
-	jr nc, .switch
-    ld a, [wEnemySAtkLevel]
-	cp BASE_STAT_LEVEL + 2
-	jr nc, .switch
-.dontSwitch
-; not set up
-    xor a
-    ret
-.switch
-    scf
-    ret
 
 AI_TryItem:
 	; items are not allowed in the Battle Tower
@@ -661,63 +501,111 @@ EnemyPotionFinish:
 	predef AnimateHPBar
 	jp AIUpdateHUD
 
-AI_TrySwitch:
-; Determine whether the AI can switch based on how many Pokemon are still alive.
-
-; DevNote - switch, don't switch if trapped
+CanAIHardSwitch:
+	farcall CheckEnemyLockedIn
+	jr nz, .no
+	call AICheckEnemyQuarterHP
+	ret nc
+	ld a, [wPlayerSubStatus5]
+	bit SUBSTATUS_CANT_RUN, a
+	jr nz, .no
+	ld a, [wEnemyWrapCount]
+	and a
+	jr nz, .no
 	ld a, [wBattleMonSpecies]
 	cp CHANDELURE
-	ret z
+	jr z, .no
 	cp NOWN
-	ret z
+	jr z, .no
 	cp GIRATINA
-	ret z
+	jr z, .no
 	cp VICTREEBEL
-	ret z
+	jr z, .no
+	call CanSwitchBeforeSettingField
+	ret nc
+	farcall FindAliveEnemyMons
+	ccf
+	ret
+.no
+	and a
+	ret
 
-    ld a, [wPlayerSubStatus5]
-	bit SUBSTATUS_CANT_RUN, a
-	ret nz
-
-; DevNote - switch, don't switch if already set up
-; there is a bit of an issue here
-; this prevents the AI from switching out a set up mon because there is another with a better type match - which is good
-; but this also prevents the ai from switching out a set up mon which has ran out of pp on a common mono-attacking move
-    ld a, [wEnemyAtkLevel]
-	cp BASE_STAT_LEVEL + 2
-	ret nc
-    ld a, [wEnemySAtkLevel]
-	cp BASE_STAT_LEVEL + 2
-	ret nc
-    ld a, [wEnemyDefLevel]
-	cp BASE_STAT_LEVEL + 2
-	ret nc
-    ld a, [wEnemySDefLevel]
-	cp BASE_STAT_LEVEL + 2
-	ret nc
-
-	ld a, [wOTPartyCount]
+CanSwitchBeforeSettingField:
+	ld hl, wEnemyMonMoves
+	ld de, wEnemyMonPP
+	ld b, NUM_MOVES
+	ld a, [wPlayerScreens]
 	ld c, a
-	ld hl, wOTPartyMon1HP
-	ld d, 0
-.SwitchLoop:
+.loop
 	ld a, [hli]
-	ld b, a
-	ld a, [hld]
-	or b
-	jr z, .fainted
-	inc d
-.fainted
-	push bc
-	ld bc, PARTYMON_STRUCT_LENGTH
-	add hl, bc
-	pop bc
-	dec c
-	jr nz, .SwitchLoop
+	cp BATON_PASS
+	jr z, .stay
+	push af
+	ld a, [de]
+	and PP_MASK
+	jr z, .spent
+	pop af
+	cp STEALTH_ROCK
+	jr z, .rocks
+	cp STICKY_WEB
+	jr z, .web
+	cp SPIKES
+	jr z, .spikes
+	cp TOXIC_SPIKES
+	jr z, .toxic_spikes
+	cp TRICK_ROOM
+	jr nz, .next
+	ld a, [wTrickRoomCount]
+	and a
+	jr .check
+.rocks
+	bit SCREENS_STEALTH_ROCK, c
+	jr .check
+.web
+	bit SCREENS_STICKY_WEB, c
+	jr .check
+.spikes
+	bit SCREENS_SPIKES, c
+	jr .check
+.toxic_spikes
+	bit SCREENS_TOXIC_SPIKES, c
+.check
+	jr z, .stay
+	jr .next
+.spent
+	pop af
+.next
+	inc de
+	dec b
+	jr nz, .loop
+	scf
+	ret
+.stay
+	and a
+	ret
 
-	ld a, d
-	cp 2
-	jp nc, AI_Switch
+AI_TrySwitch:
+	call CanAIHardSwitch
+	ret nc
+	ld a, [wEnemySwitchMonIndex]
+	and a
+	jr nz, .prepare
+	ld a, [wEnemyAtkLevel]
+	cp BASE_STAT_LEVEL + 2
+	jr nc, .no
+	ld a, [wEnemySAtkLevel]
+	cp BASE_STAT_LEVEL + 2
+	jr nc, .no
+	ld a, [wEnemyDefLevel]
+	cp BASE_STAT_LEVEL + 2
+	jr nc, .no
+	ld a, [wEnemySDefLevel]
+	cp BASE_STAT_LEVEL + 2
+	jr nc, .no
+.prepare
+	newfarcall PrepareAbilityVoluntarySwitch
+	jr c, AI_Switch
+.no
 	and a
 	ret
 
@@ -747,10 +635,6 @@ AI_Switch:
 	call PrintText
 
 .skiptext
-	newfarcall PrepareAbilityVoluntarySwitch
-; DevNote - switch - this assumed the ai will not switch during battle
-	;ld a, 1
-	;ld [wBattleHasJustStarted], a
 	callfar NewEnemyMonStatus
 	callfar ResetEnemyStatLevels
 	ld hl, wPlayerSubStatus1

@@ -1,11 +1,30 @@
 DEF KO_RACE_RECOMMENDATION_F EQU 3
 DEF KO_RACE_RECOMMENDATION EQU 1 << KO_RACE_RECOMMENDATION_F
-DEF KO_FORECAST_IMMEDIATE_SCORE EQU 4
+DEF KO_FORECAST_IMMEDIATE_SCORE EQU 4 * 4
+DEF KO_FORECAST_HARD_ENTRY_F EQU 7
+
+FindMatchupHardSwitch:
+	call CanForecastTrainerSwitch
+	ret nc
+	call SaveSwitchForecast
+	call CanForecastPlayerKO
+	jr nc, .stay
+	call GetKORaceIncomingDamage
+	jr nc, .stay
+	call ScoreKOForecastMoves
+	and a
+	jr nz, .stay
+	call RestoreSwitchForecast
+	jr FindVoluntaryKOForecast
+.stay
+	call RestoreSwitchForecast
+	and a
+	ret
 
 FindVoluntaryKOForecast:
 	call CanForecastTrainerSwitch
 	ret nc
-	ld a, SWITCH_IN_REQUIRE_QUARTER_HP
+	ld a, 1 << KO_FORECAST_HARD_ENTRY_F
 
 FindKOReserveWithSnapshot:
 	push af
@@ -34,6 +53,15 @@ FindKOForecastReserve:
 	jr z, .next
 	push bc
 	push de
+	call HasForecastedIdenticalReserve
+	pop de
+	pop bc
+	jr c, .next
+	push bc
+	push de
+	push bc
+	call RestoreSwitchForecast
+	pop bc
 	ld hl, sp+5
 	ld e, [hl]
 	ld a, b
@@ -47,8 +75,6 @@ FindKOForecastReserve:
 	ld c, a
 	ld d, b
 	ld e, h
-	cp KO_FORECAST_IMMEDIATE_SCORE
-	jr z, .done
 .next
 	inc b
 	jr .loop
@@ -61,7 +87,7 @@ FindKOForecastReserve:
 	ld a, c
 	cp KO_FORECAST_IMMEDIATE_SCORE
 	ld a, e
-	jr z, .immediate
+	jr nc, .immediate
 	inc a
 	or KO_RACE_RECOMMENDATION
 	jr .store_move
@@ -75,6 +101,49 @@ FindKOForecastReserve:
 	pop af
 	jp RejectFirstMoveKO
 
+HasForecastedIdenticalReserve:
+	ld a, b
+	and a
+	ret z
+	push bc
+	ld hl, wOTPartyMon1
+	call GetPartyLocation
+	ld d, h
+	ld e, l
+	pop bc
+	ld hl, wOTPartyMon1
+	ld c, 0
+.loop
+	ld a, [wCurOTMon]
+	cp c
+	jr z, .next
+	ld a, [de]
+	cp [hl]
+	jr nz, .next
+	push hl
+	push de
+	push bc
+	ld c, PARTYMON_STRUCT_LENGTH
+	call CompareBytes
+	pop bc
+	pop de
+	pop hl
+	jr z, .same
+.next
+	push bc
+	ld bc, PARTYMON_STRUCT_LENGTH
+	add hl, bc
+	pop bc
+	inc c
+	ld a, c
+	cp b
+	jr c, .loop
+	and a
+	ret
+.same
+	scf
+	ret
+
 ScoreReserveKOForecast:
 	push de
 	call PrepareReserveKOForecast
@@ -83,7 +152,7 @@ ScoreReserveKOForecast:
 	push de
 	call GetKORaceIncomingDamage
 	pop hl
-	bit 7, l
+	bit KO_FORECAST_HARD_ENTRY_F, l
 	jr nz, .switch_turn
 	jr c, .moves
 	ld de, $ffff
@@ -95,6 +164,12 @@ ScoreReserveKOForecast:
 	call SubtractForecastEnemyHP
 	jr nc, .reject
 .moves
+	jr ScoreKOForecastMoves
+.reject
+	xor a
+	ret
+
+ScoreKOForecastMoves:
 	ld bc, 0
 	ld h, 0
 .loop
@@ -111,8 +186,6 @@ ScoreReserveKOForecast:
 	jr z, .next
 	ld c, a
 	ld h, b
-	cp KO_FORECAST_IMMEDIATE_SCORE
-	jr z, .done
 .next
 	inc b
 	ld a, b
@@ -122,10 +195,6 @@ ScoreReserveKOForecast:
 	ld a, c
 	ld b, h
 	ret
-.reject
-	xor a
-	ret
-
 RecheckKORaceAttack:
 	push af
 	call GetKORaceIncomingDamage
@@ -145,7 +214,7 @@ ScoreKOForecastAttack:
 	push de
 	push af
 	call LoadForecastableKOAttack
-	jr nc, .reject_stacked
+	jp nc, .reject_stacked
 	call CalculateForecastEnemyDamage
 	ld a, [wCurDamage]
 	ld b, a
@@ -156,6 +225,13 @@ ScoreKOForecastAttack:
 	ld d, a
 	ld e, [hl]
 	call ScoreKORaceHitCount
+	cp 3
+	jr nz, .hits_ready
+	newfarcall DoesPlayerHaveIntactFocusSashOrSturdy
+	ld a, 3
+	jr nc, .hits_ready
+	dec a
+.hits_ready
 	pop bc
 	and a
 	jr z, .reject_damage
@@ -172,7 +248,15 @@ ScoreKOForecastAttack:
 	jr c, .reject_damage
 
 	push bc
+	ld a, [wSwitchThreatPriority]
+	cp $ff
+	jr z, .unmeasured
+	ld c, a
+	call ForecastMoveOrder.check_enemy
+	jr .move_order
+.unmeasured
 	call ForecastMoveOrder
+.move_order
 	pop bc
 	ld a, c
 	jr nc, .count_replies
@@ -195,27 +279,56 @@ ScoreKOForecastAttack:
 	inc a
 	jr .loop
 .check_hp
-	ld a, [wEnemyMonHP + 1]
-	ld b, a
-	ld a, l
-	sub b
-	ld a, [wEnemyMonHP]
-	ld b, a
-	ld a, h
-	sbc b
-	jr nc, .reject
+	ld d, h
+	ld e, l
+	ld hl, wEnemyMonHP + 1
+	ld a, [hld]
+	sub e
+	ld e, a
+	ld a, [hl]
+	sbc d
+	jr c, .reject
+	ld h, a
+	ld l, e
+	or e
+	jr z, .reject
 	ld a, c
-	ret
+	jr RankKOForecast
 .immediate
 	pop de
-	ld a, KO_FORECAST_IMMEDIATE_SCORE
-	ret
+	ld hl, wEnemyMonHP
+	ld a, [hli]
+	ld l, [hl]
+	ld h, a
+	ld a, 4
+	jr RankKOForecast
 .reject_stacked
 	pop af
 .reject_damage
 	pop de
 .reject
 	xor a
+	ret
+
+RankKOForecast:
+	add a
+	add a
+	ld b, a
+	add hl, hl
+	ld a, [wEnemyMonMaxHP + 1]
+	sub l
+	ld a, [wEnemyMonMaxHP]
+	sbc h
+	jr nc, .evasion
+	inc b
+	inc b
+.evasion
+	ld a, [wEnemyEvaLevel]
+	cp BASE_STAT_LEVEL + 1
+	jr c, .done
+	inc b
+.done
+	ld a, b
 	ret
 
 ScoreKORaceHitCount:
@@ -231,13 +344,25 @@ ScoreKORaceHitCount:
 	jr nc, .win
 	pop af
 	dec a
-	jr nz, .loop
-	ret
+	ret z
+	push af
+	ld a, [wSwitchPlayerRecovery]
+	add e
+	ld e, a
+	jr nc, .recovered
+	inc d
+.recovered
+	pop af
+	jr .loop
 .win
 	pop af
 	ret
 
 GetKORaceIncomingDamage:
+	ld a, $ff
+	ld [wSwitchThreatPriority], a
+	xor a
+	ld [wSwitchPlayerRecovery], a
 	call CanForecastKORace
 	ret nc
 	ld hl, wEnemyMonHP
@@ -273,11 +398,28 @@ GetKORaceIncomingDamage:
 	ld [hl], b
 	inc hl
 	ld [hl], c
+	call AddForecastWeatherChip
+	push de
+	ld a, [wBattleMonItem]
+	ld b, a
+	newfarcall GetItemHeldEffect
+	ld a, b
+	cp HELD_LEFTOVERS
+	jr nz, .finish
+	call SetPlayerTurn
+	newfarcall GetSixteenthMaxHP
+	ld a, c
+	ld [wSwitchPlayerRecovery], a
+.finish
+	pop de
+	scf
 	ret
 
 .scan
 	ld bc, 0
 	ld de, 0
+	ld a, BASE_PRIORITY
+	ld [wSwitchThreatPriority], a
 .loop
 	ld hl, wBattleMonPP
 	push bc
@@ -295,11 +437,32 @@ GetKORaceIncomingDamage:
 	push de
 	newfarcall AIGetPlayerMove
 	ld a, [wPlayerMoveStruct + MOVE_POWER]
-	cp 2
-	jr c, .unsupported
+	and a
+	jr z, .skip_move
 	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
 	call IsDirectForecastDamageEffect
-	jr nc, .unsupported
+	jr nc, .skip_move
+	ld a, [wPlayerMoveStruct + MOVE_ANIM]
+	ld hl, wDisabledMove
+	cp [hl]
+	jr z, .skip_move
+	ld b, a
+	ld a, [wPlayerSubStatus5]
+	bit SUBSTATUS_ENCORED, a
+	jr z, .priority
+	ld a, [wLastPlayerMove]
+	and a
+	jr z, .priority
+	cp b
+	jr nz, .skip_move
+.priority
+	ld a, b
+	newfarcall GetPlayerMovePriority
+	ld hl, wSwitchThreatPriority
+	cp [hl]
+	jr c, .damage
+	ld [hl], a
+.damage
 	call ClearForecastDamageFlags
 	call SetPlayerTurn
 	newfarcall PlayerAttackDamage
@@ -325,22 +488,14 @@ GetKORaceIncomingDamage:
 	ld a, b
 	cp NUM_MOVES
 	jr c, .loop
-	ld a, c
-	and a
-	ret z
 	scf
 	ret
-.unsupported
+.skip_move
 	pop de
 	pop bc
-	jp RejectFirstMoveKO
+	jr .next
 
 CanForecastKORace:
-	ld a, [wBattleWeather]
-	cp WEATHER_SANDSTORM
-	jp z, RejectFirstMoveKO
-	cp WEATHER_HAIL
-	jp z, RejectFirstMoveKO
 	ld a, [wWeatherCount]
 	call IsKORaceFieldStable
 	ret nc
@@ -397,8 +552,6 @@ CheckKORaceItem:
 	ld b, a
 	newfarcall GetItemHeldEffect
 	ld a, b
-	cp HELD_LEFTOVERS
-	jp z, RejectFirstMoveKO
 	cp HELD_BERRY
 	jp z, RejectFirstMoveKO
 	cp HELD_GOLD_BERRY

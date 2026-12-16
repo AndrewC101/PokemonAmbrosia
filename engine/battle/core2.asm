@@ -135,15 +135,21 @@ ToxicSpikesSwitch:
 	jp StdBattleTextbox
 
 TrickRoomSwitch:
-    ld a, [wTrickRoomCount]
-    and a
-    ret nz
-    ld a, 5
-    ld [wTrickRoomCount], a
+    call TrySetSwitchInTrickRoom
+    ret nc
     ld de, TRICK_ROOM
     call PlayAnimationIfNeeded
 	ld hl, TrickRoomText
 	jp StdBattleTextbox
+
+TrySetSwitchInTrickRoom:
+	ld a, [wTrickRoomCount]
+	and a
+	ret nz
+	ld a, 5
+	ld [wTrickRoomCount], a
+	scf
+	ret
 
 ReflectSwitch:
     ld hl, wPlayerScreens
@@ -233,6 +239,17 @@ DEF DEFOG_SWITCH_SCREEN_MASK EQU (1 << SCREENS_SAFEGUARD) | (1 << SCREENS_LIGHT_
 DefogSwitch:
     newfarcall ClearDefogSwitchWeather
     push af
+    call ClearDefogSwitchScreens
+    ld b, a
+    pop af
+    or b
+    ret z
+    ld de, DEFOG
+    call PlayAnimationIfNeeded
+    ld hl, DefogSwitchText
+    jp StdBattleTextbox
+
+ClearDefogSwitchScreens:
     ld hl, wPlayerScreens
     ld de, wEnemyScreens
     ld bc, wEnemySafeguardCount
@@ -251,7 +268,7 @@ DefogSwitch:
 
     ld a, [de]
     and DEFOG_SWITCH_SCREEN_MASK
-    jr z, .no_screens
+    jr z, .done
     ld h, a
     ld a, [de]
     xor h
@@ -262,20 +279,12 @@ DefogSwitch:
     ld [bc], a
     inc bc
     ld [bc], a
-    pop af
-    pop af
-    jr .animate
-.no_screens
-    pop af
+    ld a, h
+.done
     ld b, a
     pop af
     or b
-    ret z
-.animate
-    ld de, DEFOG
-    call PlayAnimationIfNeeded
-    ld hl, DefogSwitchText
-    jp StdBattleTextbox
+    ret
 
 TauntSwitch:
 	call BattleCommand_CheckDeathImmunity_Core2
@@ -429,8 +438,7 @@ HazeSwitch:
 TransformSwitch:
     call ShouldPlayAnim
     ret nc
-    callfar BattleCommand_Transform
-    ret
+    newfarjp TransformOnSwitchIn
 
 PlayBoostAnimation:
     ld de, FOCUS_ENERGY
@@ -3131,6 +3139,15 @@ HLMultiply:
 	ret
 
 BattleCommand_CheckDeathImmunity_Core2:
+	call BattleTargetHasDeathEffectImmunity
+	ret nc
+	ld a, 1
+	ld [wAttackMissed], a
+	ld [wEffectFailed], a
+	ld hl, PowerTooGreatText
+	jp StdBattleTextbox
+
+BattleTargetHasDeathEffectImmunity:
 ; always immune if in manor (my house)
 	ld a, [wMapGroup]
 	ld b, a
@@ -3140,15 +3157,10 @@ BattleCommand_CheckDeathImmunity_Core2:
 	cp LANDMARK_MANOR
 	jr z, .immune
 
-	call BattleTargetHasUberImmunity
-	jr c, .immune
-	ret
+	jr BattleTargetHasUberImmunity
 .immune
-	ld a, 1
-	ld [wAttackMissed], a
-	ld [wEffectFailed], a
-	ld hl, PowerTooGreatText
-	jp StdBattleTextbox
+	scf
+	ret
 
 BattleTargetHasUberImmunity:
 	push hl

@@ -29,6 +29,9 @@ AI_Redundant:
 	dbw EFFECT_MEAN_LOOK,    .MeanLook
 	dbw EFFECT_NIGHTMARE,    .Nightmare
 	dbw EFFECT_SPIKES,       .Spikes
+	dbw EFFECT_STEALTH_ROCK, .StealthRock
+	dbw EFFECT_STICKY_WEB,   .StickyWeb
+	dbw EFFECT_TOXIC_SPIKES, .ToxicSpikes
 	dbw EFFECT_PERISH_SONG,  .PerishSong
 	dbw EFFECT_SANDSTORM,    .Sandstorm
 	dbw EFFECT_ATTRACT,      .Attract
@@ -118,6 +121,21 @@ AI_Redundant:
 .Spikes:
 	ld a, [wPlayerScreens]
 	bit SCREENS_SPIKES, a
+	ret
+
+.StealthRock:
+	ld a, [wPlayerScreens]
+	bit SCREENS_STEALTH_ROCK, a
+	ret
+
+.StickyWeb:
+	ld a, [wPlayerScreens]
+	bit SCREENS_STICKY_WEB, a
+	ret
+
+.ToxicSpikes:
+	ld a, [wPlayerScreens]
+	bit SCREENS_TOXIC_SPIKES, a
 	ret
 
 .PerishSong:

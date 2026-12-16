@@ -1000,21 +1000,8 @@ Battle_EnemyFirst:
 	call SetEnemyTurn
 	ld a, $1
 	ld [wEnemyGoesFirst], a
-; DevNote - logic for ai switching
-	ld a, [wLinkMode]
-	and a
-	jr nz, .noSwitch
-
-	ld a, [wEnemyIsSwitching]
-	and a
-	jr z, .noSwitch
- 	callfar AI_TrySwitch
- 	jr c, .switch_item
-    jr .continue
-.noSwitch
 	callfar AI_SwitchOrTryItem
 	jr c, .switch_item
-.continue
 	call EnemyTurn_EndOpponentProtectEndureDestinyBond
 	call CheckMobileBattleError
 	ret c
@@ -1053,22 +1040,10 @@ Battle_EnemyFirst:
 	ret
 
 Battle_PlayerFirst:
-; DevNote - add logic around enemy switching
-	ld a, [wLinkMode]
-	and a
-	jr nz, .noSwitch
-
-	ld a, [wEnemyIsSwitching]
-	and a
-	jr z, .noSwitch
-    callfar AI_TrySwitch
-    jr .continue
-.noSwitch
 	xor a
 	ld [wEnemyGoesFirst], a
 	call SetEnemyTurn
 	callfar AI_SwitchOrTryItem
-.continue
 	push af
 	call PlayerTurn_EndOpponentProtectEndureDestinyBond
 	pop bc
@@ -5131,6 +5106,38 @@ SwitchInEffects:
 .subSwitch
     farcall SubSwitch
     ret
+
+GetSwitchInStatBoost:
+	ld de, 1
+	ld hl, SwitchInEffects.SpecialAttackUpMons
+	call IsInArray
+	ld a, SP_ATTACK
+	ret c
+	ld a, c
+	ld hl, SwitchInEffects.DefenseUpMons
+	call IsInArray
+	ld a, DEFENSE
+	ret c
+	ld a, c
+	ld hl, SwitchInEffects.SpeedUpMons
+	call IsInArray
+	ld a, SPEED
+	ret c
+	ld a, c
+	ld hl, SwitchInEffects.AttackUpMons
+	call IsInArray
+	ld a, ATTACK
+	ret c
+	ld a, c
+	ld hl, SwitchInEffects.SpecialDefenseUpMons
+	call IsInArray
+	ld a, SP_DEFENSE
+	ret c
+	ld a, c
+	ld hl, SwitchInEffects.EvasionUpMons
+	call IsInArray
+	ld a, EVASION
+	ret
 
 ;PursuitSwitch:
 ;	ld a, BATTLE_VARS_MOVE

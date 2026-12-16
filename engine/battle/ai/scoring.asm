@@ -341,8 +341,18 @@ AI_Basic:
 	pop bc
 	pop de
 	pop hl
-    jp c, .checkmove
+	jr nc, .can_ko
+	ld a, [wCurDamage]
+	ld c, a
+	ld a, [wCurDamage + 1]
+	or c
+	jp nz, .checkmove
+	ld a, [wEnemyMoveStruct + MOVE_POWER]
+	cp 2
+	jp nc, .discourage
+	jp .checkmove
 
+.can_ko
 ; don't encourage explosion as much
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
 	cp EFFECT_SELFDESTRUCT

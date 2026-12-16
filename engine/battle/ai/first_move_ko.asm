@@ -562,8 +562,7 @@ SwitchForecastSnapshotFields:
 	switch_forecast_field wHalfDamage, 1
 	switch_forecast_field hBattleTurn, 1
 	switch_forecast_field hEnemyMonSpeed, 2
-	switch_forecast_field hProduct, 5
-	switch_forecast_field hMathBuffer, 5
+	switch_forecast_field hProduct, SWITCH_TYPE_MATH_LENGTH
 	db 0
 assert switch_forecast_snapshot_size <= wSwitchForecastSnapshotEnd - wSwitchForecastSnapshot
 PURGE switch_forecast_field, switch_forecast_snapshot_size

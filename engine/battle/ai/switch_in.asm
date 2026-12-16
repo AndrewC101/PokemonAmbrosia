@@ -8,7 +8,7 @@ PrepareAbilityFaintReplacement:
 	call PrepareFirstMoveKOReplacement
 	ret c
 	xor a
-	jr SetAbilitySwitchIn
+	jp SetAbilitySwitchIn
 
 PrepareAbilityVoluntarySwitch:
 	ld a, [wEnemySwitchMonIndex]
@@ -40,6 +40,9 @@ PrepareAbilityVoluntarySwitch:
 	ret
 
 FindHazardSafeReserve:
+	ld hl, .find
+	jr WithPreservedSwitchTypeScratch
+.find
 	ld b, 0
 .loop
 	ld a, [wOTPartyCount]
@@ -67,6 +70,44 @@ FindHazardSafeReserve:
 	and a
 	ret
 
+DEF SWITCH_TYPE_MATH_LENGTH EQU 2 * 5
+DEF SWITCH_TYPE_SCRATCH_LENGTH EQU 1 + SWITCH_TYPE_MATH_LENGTH
+assert hMathBuffer == hProduct + 5
+
+WithPreservedSwitchTypeScratch:
+	push hl
+	push af
+	add sp, -SWITCH_TYPE_SCRATCH_LENGTH
+	ld hl, sp+0
+	ld a, [wTypeMatchup]
+	ld [hli], a
+	ld d, h
+	ld e, l
+	ld hl, hProduct
+	ld bc, SWITCH_TYPE_MATH_LENGTH
+	call CopyBytes
+
+	ld hl, sp+SWITCH_TYPE_SCRATCH_LENGTH+1
+	ld a, [hli]
+	ld e, [hl]
+	inc hl
+	ld h, [hl]
+	ld l, e
+	call _hl_
+
+	push af
+	ld hl, sp+2
+	ld a, [hli]
+	ld [wTypeMatchup], a
+	ld de, hProduct
+	ld bc, SWITCH_TYPE_MATH_LENGTH
+	call CopyBytes
+	pop bc
+	add sp, SWITCH_TYPE_SCRATCH_LENGTH + 4
+	push bc
+	pop af
+	ret
+
 SetAbilitySwitchIn:
 	call ChooseDefensiveSwitchIn
 	ret nc
@@ -75,18 +116,8 @@ SetAbilitySwitchIn:
 	ret
 
 ChooseDefensiveSwitchIn:
-	ld b, a
-	ld a, [wTypeMatchup]
-	push af
-	ld a, b
-	call .choose
-	ld d, a
-	pop bc
-	ld a, b
-	ld [wTypeMatchup], a
-	ld a, d
-	ret
-
+	ld hl, .choose
+	jr WithPreservedSwitchTypeScratch
 .choose
 	ld e, a
 	ld a, [wBattleMode]
@@ -565,7 +596,7 @@ GetSwitchHazardDamage:
 	call HasSpikesImmunity
 	pop bc
 	jr c, .no_damage
-	jr GetSpikesHazardHP
+	jr DivideHPByEight
 
 .stealth_rock
 	ld a, [wEnemyScreens]
@@ -594,11 +625,11 @@ GetStealthRockHazardHP:
 	cp EFFECTIVE + 1
 	jr nc, DivideHazardHPByFour
 	cp EFFECTIVE - 1
-	jr nc, GetSpikesHazardHP
+	jr nc, DivideHPByEight
 	srl b
 	rr c
 
-GetSpikesHazardHP:
+DivideHPByEight:
 	srl b
 	rr c
 

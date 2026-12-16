@@ -170,8 +170,8 @@ AddForecastWeatherChip:
 	ld a, [wEnemyMonSpecies]
 	newfarcall HasCoreMagicGuard
 	jr c, .immune
-	call SetEnemyTurn
-	newfarcall GetSixteenthMaxHP
+	ld hl, wEnemyMonMaxHP
+	call GetForecastSixteenthMaxHP
 	pop hl
 	add hl, bc
 	ld d, h
@@ -187,3 +187,11 @@ AddForecastWeatherChip:
 	ret z
 	cp STEEL
 	ret
+
+GetForecastSixteenthMaxHP:
+	ld a, [hli]
+	ld b, a
+	ld c, [hl]
+	srl b
+	rr c
+	jp DivideHPByEight

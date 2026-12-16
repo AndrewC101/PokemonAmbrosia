@@ -406,8 +406,8 @@ GetKORaceIncomingDamage:
 	ld a, b
 	cp HELD_LEFTOVERS
 	jr nz, .finish
-	call SetPlayerTurn
-	newfarcall GetSixteenthMaxHP
+	ld hl, wBattleMonMaxHP
+	call GetForecastSixteenthMaxHP
 	ld a, c
 	ld [wSwitchPlayerRecovery], a
 .finish

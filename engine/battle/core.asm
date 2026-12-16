@@ -4532,7 +4532,7 @@ SpikesDamage:
 .skipSpikesText
 
 	call GetMaxHP
-	newfarcall GetSpikesHazardHP
+	newfarcall DivideHPByEight
 	call SubtractHPFromTarget
 	call WaitBGMap
 	jp .pop

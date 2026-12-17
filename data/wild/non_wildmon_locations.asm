@@ -119,7 +119,7 @@ EventWildMons::
 	specialencounter HONEDGE, -1, SPROUT_TOWER_3F, OverworldEncounter50Description
 	specialencounter DOUBLADE, -1, SPROUT_TOWER_B1F, OverworldEncounterDescription
 	specialencounter AEGISLASH, -1, TIN_TOWER_8F, OverworldEncounterDescription
-	specialencounter JOLTIK, -1, ROUTE_29, OverworldEncounterDayDescription
+	specialencounter JOLTIK, -1, ROUTE_31, OverworldEncounterDescription
 	specialencounter GALVANTULA, -1, ROUTE_26, OverworldEncounterDescription
 	specialencounter GEODUDE, -1, ROUTE_46, OverworldEncounterDescription
 	specialencounter GRAVELER, -1, UNION_CAVE_1F, OverworldEncounterDescription

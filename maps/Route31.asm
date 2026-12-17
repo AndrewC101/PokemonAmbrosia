@@ -11,6 +11,7 @@
 	const ROUTE31_FIELDMON_2
 	const ROUTE31_FIELDMON_3
 	const ROUTE31_FIELDMON_4
+	const ROUTE31_FIELDMON_5
 
 Route31_MapScripts:
 	def_scene_scripts
@@ -33,6 +34,7 @@ Route31FieldMon:
     appear ROUTE31_FIELDMON_1
     appear ROUTE31_FIELDMON_3
     appear ROUTE31_FIELDMON_4
+    appear ROUTE31_FIELDMON_5
 
 .checkNight
 ; Pokemon that only appear at night
@@ -424,6 +426,17 @@ Route31FieldMon4Script:
 	disappear ROUTE31_FIELDMON_4
     end
 
+Route31FieldMon5Script:
+	faceplayer
+	cry JOLTIK
+	pause 15
+	loadwildmon JOLTIK, 9
+	startbattle
+	reloadmapafterbattle
+	setevent EVENT_FIELD_MON_5
+	disappear ROUTE31_FIELDMON_5
+	end
+
 InvaderWarningScript:
     applymovement ROUTE31_YOUNGSTER, Route31Movement_YoungsterApproaches
     opentext
@@ -498,3 +511,4 @@ Route31_MapEvents:
 	object_event 31, 0, SPRITE_DYNAMIC_POKEMON, SPRITEMOVEDATA_MON_RELENTLESS_CHASE, 2, 2, HOUNDOOM, NITE, PAL_NPC_DEEP_RED, OBJECTTYPE_SCRIPT, 0, Route31FieldMon2Script, EVENT_FIELD_MON_2
 	object_event  7, 13, SPRITE_DYNAMIC_POKEMON, SPRITEMOVEDATA_MON_TERRITORIAL, 2, 2, MAREEP, -1, PAL_NPC_BROWN, OBJECTTYPE_SCRIPT, 0, Route31FieldMon3Script, EVENT_FIELD_MON_3
 	object_event 18, 9, SPRITE_DYNAMIC_POKEMON, SPRITEMOVEDATA_MON_CURIOUS, 2, 2, TIMBURR, -1, PAL_NPC_BROWN, OBJECTTYPE_SCRIPT, 0, Route31FieldMon4Script, EVENT_FIELD_MON_4
+	object_event 28,  8, SPRITE_DYNAMIC_POKEMON, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, JOLTIK, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, Route31FieldMon5Script, EVENT_FIELD_MON_5

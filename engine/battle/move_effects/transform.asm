@@ -72,8 +72,7 @@ TransformIntoOpponent:
 	ld a, [hli]
 	ld [de], a
 	inc de
-; move pointer to stats
-	ld bc, wBattleMonStats - wBattleMonPP
+	ld bc, wBattleMonType - wBattleMonPP
 	add hl, bc
 	push hl
 	ld h, d
@@ -82,7 +81,7 @@ TransformIntoOpponent:
 	ld d, h
 	ld e, l
 	pop hl
-	ld bc, wBattleMonStructEnd - wBattleMonStats
+	ld bc, wBattleMonStructEnd - wBattleMonType
 	call CopyBytes
 ; init the power points
 	ld bc, wBattleMonMoves - wBattleMonStructEnd
@@ -113,12 +112,20 @@ TransformIntoOpponent:
 	call GetPokemonName
 	ld hl, wEnemyStats
 	ld de, wPlayerStats
-	ld bc, 2 * 5
+	ld bc, 2 * NUM_BATTLE_STATS
 	call BattleSideCopy
 	ld hl, wEnemyStatLevels
 	ld de, wPlayerStatLevels
 	ld bc, 8
 	call BattleSideCopy
+	ldh a, [hBattleTurn]
+	and a
+	jr nz, .enemy_stats
+	call CalcPlayerStats
+	jr .check_animation
+.enemy_stats
+	call CalcEnemyStats
+.check_animation
 	call _CheckBattleScene
 	jr c, .mimic_anims
 	pop af

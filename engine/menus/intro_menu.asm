@@ -470,7 +470,7 @@ Continue:
 	jr c, .FailToLoad
 	farcall _LoadData
 	newfarcall ResetFollowerState
-    newfarcall GetFollowerSelection
+    newfarcall RestoreSavedFollowerSelection
 	call LoadStandardMenuHeader
 	call DisplaySaveInfoOnContinue
 	ld a, $1

@@ -1460,11 +1460,12 @@ IncrementMovesToCurrentMon:
 
 OverridePlayerParty:
     call ReadTrainerParty
-    call ReadCopyOfTrainerParty
-    ret
+    newfarcall SuspendBorrowedTeamFollower
+    jr ReadCopyOfTrainerParty.copy
 
 ReadCopyOfTrainerParty:
-    newfarcall SuspendBorrowedTeamFollower
+    newfarcall ClearReplacedPartyFollowerSelection
+.copy
     xor a
     ld [wPartyCount], a
 

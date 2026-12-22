@@ -159,6 +159,20 @@ ClearFollowerSelection::
     ld [wFollowerSelection], a
     jp SealFollowerSelection
 
+ClearReplacedPartyFollowerSelection::
+    call GetFollowerSelection
+.clear
+    ld hl, wFollowerSelectionSuspended
+    res FOLLOWER_SUSPEND_TEAM_F, [hl]
+    jr ClearFollowerSelection
+
+RestoreSavedFollowerSelection::
+    call GetFollowerSelection
+    ld a, [wFollowerSelectionSuspended]
+    bit FOLLOWER_SUSPEND_TEAM_F, a
+    jr nz, ClearReplacedPartyFollowerSelection.clear
+    ret
+
 GetFollowerSelectionPreservingBC:
     push bc
     call GetFollowerSelection

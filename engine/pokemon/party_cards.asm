@@ -611,14 +611,15 @@ PartyCards_GatherMode:
 .tmhm
 	predef CanLearnTMHMMove
 	ld a, c
-	and a
 	jr .able_not_able
 
 .evo_stone
-	ld a, [wCurPartyMon]
-	ld hl, wPartyMon1Species
-	ld bc, PARTYMON_STRUCT_LENGTH
-	call AddNTimes
+	ld a, MON_ITEM
+	call GetPartyParamLocation
+	ld a, [hld]
+	cp EVIOLITE
+	ld de, .not_able
+	jr z, .got_string
 	ld a, [hl]
 	dec a
 	ld e, a
@@ -628,6 +629,7 @@ PartyCards_GatherMode:
 	add hl, de
 	call PartyCards_EvolutionItemCompatible
 .able_not_able
+	and a
 	ld de, .not_able
 	jr z, .got_string
 	ld de, .able

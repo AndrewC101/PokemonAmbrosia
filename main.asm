@@ -153,6 +153,8 @@ SECTION "Battle Core", ROMX
 
 INCLUDE "engine/battle/core.asm"
 
+INCLUDE "engine/pokemon/species.asm"
+
 
 SECTION "Battle Core 2", ROMX
 

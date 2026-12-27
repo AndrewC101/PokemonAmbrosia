@@ -288,8 +288,17 @@ GetUsefulDefensiveEffects:
 ScoreDefensiveSwitchIn:
 	ld hl, wOTPartyMon1
 	call GetPartyLocation
-	ld a, [hl]
+	push de
+	newfarcall GetMonSpeciesWord
+	pop de
+	bit 0, b
+	ld a, c
+	jr nz, .expanded
 	call GetDefensiveSwitchInEffects
+	jr .effect
+.expanded
+	newfarcall GetExtendedSwitchEffects
+.effect
 	and e
 	ret z
 	call CheckSwitchReserveHP
@@ -323,12 +332,22 @@ ScoreDefensiveSwitchIn:
 
 GetSwitchReserveTypes:
 	push hl
-	ld a, [hl]
+	newfarcall GetMonSpeciesWord
+	ld a, c
+	bit 0, b
+	jr nz, .expanded
 	ld hl, BaseData + BASE_TYPES
 	ld bc, BASE_DATA_SIZE
 	dec a
 	call AddNTimes
 	ld a, BANK(BaseData)
+	jr .read
+.expanded
+	ld e, EXT_BASE_DATA
+	newfarcall GetExtendedPointer
+	ld hl, BASE_TYPES
+	add hl, de
+.read
 	call GetFarWord
 	ld d, h
 	ld e, l

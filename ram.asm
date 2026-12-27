@@ -1,5 +1,8 @@
 INCLUDE "macros/ram.asm"
 
+SECTION "Species pilot encounter", WRAM0[$c2ff]
+wScriptedWildSpeciesHigh:: db
+
 
 INCLUDE "ram/vram.asm"
 INCLUDE "ram/wram.asm"

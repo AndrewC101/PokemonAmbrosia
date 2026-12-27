@@ -5,9 +5,6 @@ CopyMonToTempMon:
 	ld a, [wCurPartyMon]
 	ld e, a
 	call GetMonSpecies
-	ld a, [wCurPartySpecies]
-	ld [wCurSpecies], a
-	call GetBaseData
 
 	ld a, [wMonType]
 	ld hl, wPartyMon1Species
@@ -30,7 +27,14 @@ CopyMonToTempMon:
 	ld bc, PARTYMON_STRUCT_LENGTH
 	call CopyBytes
 .done
-	ret
+	ld a, [wCurPartySpecies]
+	cp EGG
+	jr nz, .not_egg
+	ld [wCurSpecies], a
+	jp GetBaseData
+.not_egg
+	ld hl, wTempMon
+	newfarjp GetRecordBaseData
 
 CopyOTMonToTempMon:
 ; gets the BaseData of a mon
@@ -39,9 +43,6 @@ CopyOTMonToTempMon:
 	ld a, [wCurOTMon]
 	ld e, a
 	call GetMonSpecies
-	ld a, [wCurPartySpecies]
-	ld [wCurSpecies], a
-	call GetBaseData
 
 	ld a, [wMonType]
 	ld hl, wOTPartyMon1Species
@@ -64,7 +65,14 @@ CopyOTMonToTempMon:
 	ld bc, PARTYMON_STRUCT_LENGTH
 	call CopyBytes
 .done
-	ret
+	ld a, [wCurPartySpecies]
+	cp EGG
+	jr nz, .not_egg
+	ld [wCurSpecies], a
+	jp GetBaseData
+.not_egg
+	ld hl, wTempMon
+	newfarjp GetRecordBaseData
 
 CalcBufferMonStats:
 	ld bc, wBufferMon
@@ -113,7 +121,6 @@ _TempMonStatsCalculation:
 	add hl, bc
 	xor a
 	ld [hli], a
-	ld [hl], a
 	ret
 
 GetMonSpecies:

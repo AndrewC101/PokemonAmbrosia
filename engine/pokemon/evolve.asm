@@ -34,6 +34,9 @@ EvolveAfterBattle_MasterLoop:
 	jp EvolveAfterBattle_MasterLoop
 
 TryEvolveCurPartyMon::
+	xor a
+	ld [wEvolutionSpeciesHigh], a
+	ld [wEvolutionTargetHigh], a
 	ld a, [wCurPartyMon]
 	ld e, a
 	ld d, 0
@@ -47,6 +50,13 @@ TryEvolveCurPartyMon::
 	ret z
 	cp NUM_POKEMON + 1
 	ret nc
+	ld a, [wCurPartyMon]
+	ld hl, wPartyMon1SpeciesHigh
+	call GetPartyLocation
+	ld a, [hl]
+	and a
+	jp nz, TryEvolveExtendedMon
+	ld a, [wEvolutionOldSpecies]
 	dec a
 	ld b, 0
 	ld c, a
@@ -196,15 +206,15 @@ TryEvolveCurPartyMon::
 	jp z, .dont_evolve_3
 
 .proceed
+	ld a, [hl]
+	ld [wEvolutionNewSpecies], a
+.start_species_evolution:
 	ld a, [wTempMonLevel]
 	ld [wCurPartyLevel], a
 	ld a, $1
 	ld [wMonTriedToEvolve], a
 
 	push hl
-
-	ld a, [hl]
-	ld [wEvolutionNewSpecies], a
 	ld a, [wCurPartyMon]
 	ld hl, wPartyMonNicknames
 	call GetNickname
@@ -236,13 +246,12 @@ TryEvolveCurPartyMon::
 	call PrintText
 
 	pop hl
-
-	ld a, [hl]
+	ld a, [wEvolutionTargetHigh]
+	ld [wTempMonSpeciesHigh], a
+	ld a, [wEvolutionNewSpecies]
 	ld [wCurSpecies], a
 	ld [wTempMonSpecies], a
-	ld [wEvolutionNewSpecies], a
-	ld [wNamedObjectIndex], a
-	call GetPokemonName
+	call GetEvolutionTargetName
 
 	ld hl, EvolvedIntoText
 	call PrintTextboxText
@@ -258,8 +267,17 @@ TryEvolveCurPartyMon::
 	call DelayFrames
 
 	call ClearTilemap
-	call UpdateSpeciesNameIfNotNicknamed
-	call GetBaseData
+	ld a, [wEvolutionSpeciesHigh]
+	and a
+	call nz, UpdateExpandedSpeciesNickname
+	ld a, [wEvolutionSpeciesHigh]
+	and a
+	call z, UpdateSpeciesNameIfNotNicknamed
+	ld a, [wEvolutionNewSpecies]
+	ld c, a
+	ld a, [wEvolutionTargetHigh]
+	ld b, a
+	newfarcall GetSpeciesBaseData
 
 	ld hl, wTempMonExp + 2
 	ld de, wTempMonMaxHP
@@ -304,10 +322,17 @@ TryEvolveCurPartyMon::
 	; Move-learning UI touches generic species state; register the cached evo target.
 	ld a, [wEvolutionNewSpecies]
 	ld [wTempSpecies], a
+	ld a, [wEvolutionTargetHigh]
+	and a
+	jr z, .register_native
+	ld a, [wEvolutionNewSpecies]
+	newfarcall SetExpandedSeenAndCaughtMon
+	jr .skip_unown
+.register_native
+	ld a, [wEvolutionNewSpecies]
 	dec a
 	call SetSeenAndCaughtMon
-
-	ld a, [wTempSpecies]
+	ld a, [wEvolutionNewSpecies]
 	cp UNOWN
 	jr nz, .skip_unown
 
@@ -422,7 +447,92 @@ EvolvingText:
 	text_far _EvolvingText
 	text_end
 
+TryEvolveExtendedMon:
+	ld [wEvolutionSpeciesHigh], a
+	ld a, [wForceEvolution]
+	ld hl, wLinkMode
+	or [hl]
+	ret nz
+
+	xor a
+	ld [wMonType], a
+	predef CopyMonToTempMon
+
+	ld a, [wEvolutionOldSpecies]
+	newfarcall GetExtendedEvolution
+	and a
+	ret z
+	ld d, a
+	ld a, [wTempMonLevel]
+	cp d
+	ret c
+	ld a, b
+	ld [wEvolutionTargetHigh], a
+	ld a, c
+	ld [wEvolutionNewSpecies], a
+	call IsMonHoldingEverstone
+	ret z
+	jp TryEvolveCurPartyMon.start_species_evolution
+
+GetEvolutionTargetName:
+	ld a, [wEvolutionTargetHigh]
+	and a
+	ld a, [wEvolutionNewSpecies]
+	jr nz, .expanded
+	ld [wNamedObjectIndex], a
+	jp GetPokemonName
+.expanded
+	newfarjp GetExtendedSpeciesName
+
+UpdateExpandedSpeciesNickname:
+	ld a, [wEvolutionOldSpecies]
+	newfarcall GetExtendedSpeciesName
+	ld a, [wCurPartyMon]
+	ld bc, MON_NAME_LENGTH
+	ld hl, wPartyMonNicknames
+	call AddNTimes
+	ld de, wStringBuffer1
+	push hl
+.compare
+	ld a, [de]
+	inc de
+	ld b, a
+	ld a, [hli]
+	cp b
+	jr z, .matched
+	add "a" - "A"
+	cp b
+	jr nz, .custom
+.matched
+	ld a, b
+	cp "@"
+	jr nz, .compare
+	call GetEvolutionTargetName
+	pop de
+	ld hl, wStringBuffer1
+	ld bc, MON_NAME_LENGTH
+	jp CopyBytes
+.custom
+	pop hl
+	ret
+
 LearnLevelMoves:
+	ld a, [wCurPartyMon]
+	ld hl, wPartyMon1SpeciesHigh
+	call GetPartyLocation
+	ld a, [hl]
+	and a
+	jr z, .native_learnset
+	ld a, [wCurPartyMon]
+	ld hl, wPartyMon1Species
+	call GetPartyLocation
+	ld a, [hl]
+	ld [wCurPartySpecies], a
+	newfarcall GetExtendedLearnset
+	jr .skip_evos
+.native_learnset
+	ld a, BANK(EvosAttacksPointers)
+	ld [wLearnsetBank], a
 	ld a, [wTempSpecies]
 	ld [wCurPartySpecies], a
 	dec a
@@ -436,20 +546,28 @@ LearnLevelMoves:
 	ld l, a
 
 .skip_evos
-	ld a, [hli]
+	call ReadLevelMoveByte
+	inc hl
 	and a
 	jr nz, .skip_evos
 
 .find_move
-	ld a, [hli]
+	call ReadLevelMoveByte
+	inc hl
 	and a
 	jr z, .done
 
 	ld b, a
 	ld a, [wCurPartyLevel]
 	cp b
-	ld a, [hli]
-	jr nz, .find_move
+	jr nz, .skip_move
+	call ReadLevelMoveByte
+	inc hl
+	jr .try_move
+.skip_move
+	inc hl
+	jr .find_move
+.try_move
 
 	push hl
 	ld d, a
@@ -493,9 +611,19 @@ LearnLevelMoves:
 FillMoves:
 ; Fill in moves at de for wCurPartySpecies at wCurPartyLevel
 
+	newfarcall GetIncomingSpeciesHigh
+FillMovesForSpecies::
 	push hl
 	push de
 	push bc
+	and a
+	jr z, .native_learnset
+	ld a, [wCurPartySpecies]
+	newfarcall GetExtendedLearnset
+	jr .GoToAttacks
+.native_learnset
+	ld a, BANK(EvosAttacksPointers)
+	ld [wLearnsetBank], a
 	ld hl, EvosAttacksPointers
 	ld b, 0
 	ld a, [wCurPartySpecies]
@@ -508,7 +636,8 @@ FillMoves:
 	ld h, [hl]
 	ld l, a
 .GoToAttacks:
-	ld a, [hli]
+	call ReadLevelMoveByte
+	inc hl
 	and a
 	jr nz, .GoToAttacks
 	jr .GetLevel
@@ -518,7 +647,8 @@ FillMoves:
 .GetMove:
 	inc hl
 .GetLevel:
-	ld a, [hli]
+	call ReadLevelMoveByte
+	inc hl
 	and a
 	jp z, .done
 	ld b, a
@@ -533,12 +663,14 @@ FillMoves:
 	jr nc, .GetMove
 
 .CheckMove:
+	call ReadLevelMoveByte
+	ld b, a
 	push de
 	ld c, NUM_MOVES
 .CheckRepeat:
 	ld a, [de]
 	inc de
-	cp [hl]
+	cp b
 	jr z, .NextMove
 	dec c
 	jr nz, .CheckRepeat
@@ -573,13 +705,13 @@ FillMoves:
 	pop hl
 
 .LearnMove:
-	ld a, [hl]
+	call ReadLevelMoveByte
 	ld [de], a
 	ld a, [wEvolutionOldSpecies]
 	and a
 	jr z, .NextMove
 	push hl
-	ld a, [hl]
+	call ReadLevelMoveByte
 	ld hl, MON_PP - MON_MOVES
 	add hl, de
 	push hl
@@ -599,6 +731,10 @@ FillMoves:
 	pop de
 	pop hl
 	ret
+
+ReadLevelMoveByte:
+	ld a, [wLearnsetBank]
+	jp GetFarByte
 
 ShiftMoves:
 	ld c, NUM_MOVES - 1

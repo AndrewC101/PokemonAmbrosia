@@ -83,6 +83,10 @@ SelectPartyFollower::
     cp NUM_POKEMON + 1
     jr nc, .invalid
     ld [wFollowerCandidateSpecies], a
+    ld hl, MON_SPECIES_HIGH
+    add hl, de
+    ld a, [hl]
+    ld [wFollowerCandidateSpeciesHigh], a
     ld a, c
     ld [wFollowerCandidateIndex], a
     ld hl, MON_DVS
@@ -364,14 +368,20 @@ ReconcilePartyFollower::
     ld a, [wFollowerFlags]
     bit FOLLOWER_READY_F, a
     jr z, .prepare_art
+    ld a, [wFollowerCandidateSpeciesHigh]
+    ld hl, wFollowerSpeciesHigh
+    cp [hl]
+    jr nz, .prepare_art
     ld a, [wFollowerCandidateSpecies]
     ld hl, wFollowerSpecies
     cp [hl]
     jr z, .check_colors
 .prepare_art
     call RemovePartyFollower
+    ld a, [wFollowerCandidateSpeciesHigh]
+    ld b, a
     ld a, [wFollowerCandidateSpecies]
-    call PrepareFollowerGraphics
+    call PrepareFollowerGraphicsBySpecies
     jr .new_colors
 .check_colors
     ld a, [wFollowerCandidateDVs]

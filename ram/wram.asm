@@ -114,7 +114,7 @@ SECTION "WRAM", WRAM0
 wLZAddress:: dw
 wLZBank::    db
 
-	ds 1
+wExpandedDex:: db
 
 wBoxAlignment:: db
 
@@ -151,7 +151,8 @@ wScriptVar:: db
 wPlayerNextMovement:: db
 wPlayerMovement:: db
 
-	ds 2
+wEvolutionSpeciesHigh:: db
+wEvolutionTargetHigh:: db
 
 wMovementObject::
 	db
@@ -159,7 +160,8 @@ wMovementDataBank:: db
 wMovementDataAddress:: dw
 wIndexedMovement2Pointer:: dw
 
-	ds 2
+wHOFSpeciesWriteMask:: db
+wHOFSpeciesWriteBit:: db
 
 wContinueReadingMovement:: db
 
@@ -180,7 +182,7 @@ wTempObjectCopyY:: db
 wTempObjectCopyRadius:: db
 ENDU
 
-	ds 1
+wLearnsetBank:: db
 
 wTileDown::  db
 wTileUp::    db
@@ -744,16 +746,14 @@ ENDU
 UNION
 ; pokedex
 wPokedexDataStart::
-wPokedexOrder:: ds $100 ; >= NUM_POKEMON
-wPokedexOrderEnd::
-wDexListingScrollOffset:: db ; offset of the first displayed entry from the start
+wDexListingScrollOffset:: dw ; offset of the first displayed entry from the start
 wDexListingCursor:: db ; Dex cursor
-wDexListingEnd:: db ; Last mon to display
+wDexListingEnd:: dw ; number of visible entries
 wDexListingHeight:: db ; number of entries displayed at once in the dex listing
 wCurDexMode:: db ; Pokedex Mode
 wDexSearchMonType1:: db ; first type to search
 wDexSearchMonType2:: db ; second type to search
-wDexSearchResultCount:: db
+wDexSearchResultCount:: dw
 wDexArrowCursorPosIndex:: db
 wDexArrowCursorDelayCounter:: db
 wDexArrowCursorBlinkCounter:: db
@@ -762,10 +762,9 @@ wUnlockedUnownMode:: db
 wDexCurUnownIndex:: db
 wDexUnownCount:: db
 wDexConvertedMonType:: db ; mon type converted from dex search mon type
-wDexListingScrollOffsetBackup:: db
+wDexListingScrollOffsetBackup:: dw
 wDexListingCursorBackup:: db
-wBackupDexListingCursor:: db
-wBackupDexListingPage:: db
+wDexPrevEntryHighBackup:: db
 wDexCurLocation:: db
 if DEF(_CRYSTAL11)
 wPokedexStatus:: db
@@ -1685,7 +1684,9 @@ wBattleTransitionSpinQuadrant:: db
 
 NEXTU
 ; bill's pc
-wUnusedBillsPCData:: ds 3
+wIconSpeciesHigh:: db
+wTempBattleMonSpeciesHigh:: db
+wGiftSpeciesHigh:: db
 
 NEXTU
 ; debug mon color picker
@@ -3310,7 +3311,12 @@ wPersistentBattleMusicOverride:: ds 2
 wDeferredSwitchHit:: db
 wVioletPokecenter2FSceneID:: db ; allocated from the existing free block
 wPersistentOverworldMusicOverride:: ds 2
-	ds 133
+wExpandedDexFlagsStart::
+wExpandedDexFlagsSignature:: ds 2
+wExpandedDexCaught:: flag_array MAX_EXTENDED_SPECIES
+wExpandedDexSeen:: flag_array MAX_EXTENDED_SPECIES
+wExpandedDexFlagsEnd::
+	ds 133 - (wExpandedDexFlagsEnd - wExpandedDexFlagsStart)
 
 wPassword:: ds NAME_LENGTH
 wGiftOfGod:: db
@@ -3320,7 +3326,8 @@ wEventFlags:: flag_array NUM_EVENTS
 
 wCurBox:: db
 
-	ds 128
+wPrevDexEntryHigh:: db
+	ds 127
 
 wCelebiEvent::
 ; bit 2: forest is restless
@@ -3500,7 +3507,10 @@ wFollowerSelectionSuspended:: db ; Bug Contest / borrowed team
 wFollowerSelectionSuspendedInverse:: db
 wFollowerSelectionRecordEnd::
     assert wFollowerSelectionRecordEnd - wFollowerSelectionRecord == 6
-	ds 22 - (wFollowerSelectionRecordEnd - wFollowerSelectionRecord)
+wBreedMon1SpeciesHigh:: db
+wBreedMon2SpeciesHigh:: db
+wEggMonSpeciesHigh:: db
+	ds 19 - (wFollowerSelectionRecordEnd - wFollowerSelectionRecord)
 
 wPokedexCaught:: flag_array NUM_POKEMON
     assert wPokedexCaught - wPartyMonNicknamesEnd == 22
@@ -3848,10 +3858,11 @@ ENDU
 
 wDexGridIcons:: ds 15 * 4 tiles
 
-wDexGridIndex:: db
+wDexGridIndex:: dw
 wDexGridTopRow:: db
 wDexGridPrevTopRow:: db
 wDexGridSpecies:: db
+wDexGridSpeciesHigh:: db
 wDexGridReloadIcons:: db
 wDexGridColor:: db
 wDexGridCanvas:: dw
@@ -3885,3 +3896,9 @@ wDexGridTopPending:: db
 wDexGridPushOld:: db
 wDexGridPushNew:: db
 wDexGridPicSource:: dw
+
+SECTION "Pokedex order species", WRAMX, BANK[5]
+wPokedexOrder:: ds MAX_DEX_SPECIES
+
+SECTION "Pokedex order species high", WRAMX, BANK[5]
+wPokedexOrderHigh:: ds MAX_DEX_SPECIES

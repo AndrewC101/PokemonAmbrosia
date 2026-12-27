@@ -68,6 +68,7 @@ NewGame:
 	xor a
 	ldh [hBGMapMode], a
     call ResetWRAM
+	newfarcall InitExpandedDexFlags
     ; fallthrough
 
 NewGameCommon:
@@ -382,8 +383,12 @@ RestorePokedexCompletionForNewGamePlus:
 	ld de, wPokedexCaught
 	ld bc, wEndPokedexSeen - wPokedexCaught
 	call CopyBytes
+	ld hl, sPlayerData + (wExpandedDexFlagsStart - wPlayerData)
+	ld de, wExpandedDexFlagsStart
+	ld bc, wExpandedDexFlagsEnd - wExpandedDexFlagsStart
+	call CopyBytes
 	call CloseSRAM
-	ret
+	newfarjp InitExpandedDexFlags
 
 ResetWRAM_InitList:
 ; Loads 0 in the count and -1 in the first item or mon slot.

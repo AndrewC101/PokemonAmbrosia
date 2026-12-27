@@ -124,7 +124,11 @@ MACRO object_event
 ;\<12>: script pointer
 ;\<13>: event flag: an EVENT_* constant, or -1 to always appear
 	if \3 == SPRITE_DYNAMIC_POKEMON
-		assert \7 >= 1 && \7 <= NUM_POKEMON, "Invalid dynamic Pokemon species"
+		if HIGH(\7)
+			assert HIGH(\7) == 1 && LOW(\7) >= 1 && LOW(\7) <= NUM_EXTENDED_SPECIES, "Invalid dynamic Pokemon species"
+		else
+			assert \7 >= 1 && \7 <= NUM_POKEMON, "Invalid dynamic Pokemon species"
+		endc
 		assert (\8) == -1 || ((\8) & ~(MORN | DAY | NITE | EVE)) == 0, "Invalid dynamic Pokemon time mask"
 	endc
 	assert ((\<11>) & (MAPOBJECT_DARK_SKIN | MAPOBJECT_GOLD)) != (MAPOBJECT_DARK_SKIN | MAPOBJECT_GOLD), "Cannot combine MAPOBJECT_DARK_SKIN and MAPOBJECT_GOLD"
@@ -133,7 +137,16 @@ MACRO object_event
 	endc
 	db \3, \2 + 4, \1 + 4, \4
 	dn \6, \5
-	db \7, \8
+	if \3 == SPRITE_DYNAMIC_POKEMON && HIGH(\7)
+		db LOW(\7)
+		if \8 == -1
+			db (1 << MAPOBJECT_EXTENDED_SPECIES_F) | MORN | DAY | NITE | EVE
+		else
+			db (1 << MAPOBJECT_EXTENDED_SPECIES_F) | (\8)
+		endc
+	else
+		db \7, \8
+	endc
 	dn \9, \<10>
 	db \<11>
 	dw \<12>, \<13>

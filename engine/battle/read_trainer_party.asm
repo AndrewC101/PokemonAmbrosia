@@ -301,10 +301,20 @@ ReadTrainerPartyPieces:
 .notZero
 
 ; species
+	xor a
+	ld [wGiftSpeciesHigh], a
 	call GetNextTrainerDataByte
+	cp EGG
+	jr nz, .species
+	ld a, 1
+	ld [wGiftSpeciesHigh], a
+	call GetNextTrainerDataByte
+.species
 	ld [wCurPartySpecies], a
 	push hl
-	call MaybeUpgradeScaledTrainerSpecies
+	ld a, [wGiftSpeciesHigh]
+	and a
+	call z, MaybeUpgradeScaledTrainerSpecies
 	call ApplyHardModeBossLevelBonus
 	pop hl
 	pop bc
@@ -314,6 +324,8 @@ ReadTrainerPartyPieces:
 	ld [wMonType], a
 	push hl
 	predef TryAddMonToParty
+	xor a
+	ld [wGiftSpeciesHigh], a
 	pop hl
 
 ; nickname?
@@ -2057,6 +2069,10 @@ ReadCopyOfTrainerParty:
     ld [wPartyMon5Status], a
     ld a, [wOTPartyMon6Status]
     ld [wPartyMon6Status], a
+    for n, 1, PARTY_LENGTH + 1
+        ld a, [wOTPartyMon{d:n}SpeciesHigh]
+        ld [wPartyMon{d:n}SpeciesHigh], a
+    endr
 
     ; nickname
     ld a, [wOtherTrainerType]

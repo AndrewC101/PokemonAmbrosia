@@ -2,6 +2,8 @@ EvolutionAnimation:
 	push hl
 	push de
 	push bc
+	ld a, [wExpandedDex]
+	push af
 	ld a, [wCurSpecies]
 	push af
 	ldh a, [rOBP0]
@@ -17,6 +19,8 @@ EvolutionAnimation:
 	ldh [rOBP0], a
 	pop af
 	ld [wCurSpecies], a
+	pop af
+	ld [wExpandedDex], a
 	pop bc
 	pop de
 	pop hl
@@ -29,6 +33,8 @@ EvolutionAnimation:
 	ret
 
 .EvolutionAnimation:
+	ld a, [wEvolutionSpeciesHigh]
+	ld [wExpandedDex], a
 	ld a, %11100100
 	ldh [rOBP0], a
 
@@ -67,11 +73,15 @@ EvolutionAnimation:
 	ld a, 7 * 7
 	ld [wEvolutionPicOffset], a
 	call .ReplaceFrontpic
+	ld a, [wEvolutionTargetHigh]
+	ld [wExpandedDex], a
 	ld a, [wEvolutionNewSpecies]
 	ld [wCurPartySpecies], a
 	ld [wCurSpecies], a
 	call .LoadFrontpic
 
+	ld a, [wEvolutionSpeciesHigh]
+	ld [wExpandedDex], a
 	ld a, [wEvolutionOldSpecies]
 	ld [wCurPartySpecies], a
 	ld [wCurSpecies], a
@@ -82,7 +92,8 @@ EvolutionAnimation:
 	call .check_statused
 	jr c, .skip_cry
 	ld a, [wEvolutionOldSpecies]
-	call PlayMonCry
+	newfarcall PlayDexMonCry
+	call WaitSFX
 .skip_cry
 
 	ld de, MUSIC_EVOLUTION
@@ -103,6 +114,8 @@ EvolutionAnimation:
 
 	xor a
 	ld [wEvolutionCanceled], a
+	ld a, [wEvolutionTargetHigh]
+	ld [wExpandedDex], a
 
 	ld a, [wEvolutionNewSpecies]
 	ld [wPlayerHPPal], a
@@ -124,7 +137,7 @@ EvolutionAnimation:
 
 	ld a, [wPlayerHPPal]
 	ld [wCurPartySpecies], a
-    call PlayMonCry2
+    newfarcall PlayDexMonCry
 
 	pop af
 	ld [wCurPartySpecies], a
@@ -151,7 +164,8 @@ EvolutionAnimation:
 	ret c
 
 	ld a, [wPlayerHPPal]
-	call PlayMonCry
+	newfarcall PlayDexMonCry
+	call WaitSFX
 	ret
 
 .GetSGBLayout:
@@ -159,16 +173,24 @@ EvolutionAnimation:
 	jp GetSGBLayout
 
 .PlaceFrontpic:
-	call GetBaseData
+	ld a, 1
+	ld [wBoxAlignment], a
 	hlcoord 7, 2
-	jp PrepMonFrontpic
+	newfarjp PrepDexMonFrontpic
 
 .LoadFrontpic:
-	call GetBaseData
+	newfarcall GetDexBaseData
 	ld a, $1
 	ld [wBoxAlignment], a
 	ld de, vTiles2
+	ld a, [wExpandedDex]
+	and a
+	jr nz, .expanded
 	predef GetAnimatedFrontpic
+	jr .loaded
+.expanded
+	newfarcall GetDexMonFrontpic
+.loaded
 	xor a
 	ld [wBoxAlignment], a
 	ret

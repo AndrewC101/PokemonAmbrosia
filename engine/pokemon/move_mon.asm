@@ -55,7 +55,7 @@ TryAddMonToParty:
 	jr nz, .skipnickname
 	ld a, [wCurPartySpecies]
 	ld [wNamedObjectIndex], a
-	call GetPokemonName
+	newfarcall GetIncomingSpeciesName
 	ld hl, wPartyMonNicknames
 	ldh a, [hMoveMon]
 	dec a
@@ -90,8 +90,7 @@ GeneratePartyMonStats:
 
 	; Initialize the species
 	ld a, [wCurPartySpecies]
-	ld [wCurSpecies], a
-	call GetBaseData
+	newfarcall GetIncomingSpeciesBaseData
 	ld a, [wBaseDexNo]
 	ld [de], a
 	inc de
@@ -186,6 +185,11 @@ endr
 	jr .initializeDVs
 
 .registerpokedex
+	newfarcall GetIncomingSpeciesHigh
+	jr z, .register_native
+	newfarcall RecordIncomingExtendedCaught
+	jr .registered
+.register_native
 	ld a, [wCurPartySpecies]
 	ld [wTempSpecies], a
 	dec a
@@ -195,6 +199,7 @@ endr
 	dec a
 	call SetSeenAndCaughtMon
 	pop de
+.registered
 
 	pop hl
 	push hl
@@ -295,7 +300,7 @@ endr
 	; Status
 	ld [de], a
 	inc de
-	; Unused
+	ld a, [wGiftSpeciesHigh]
 	ld [de], a
 	inc de
 
@@ -359,8 +364,8 @@ endr
 	ld a, [hli]
 	ld [de], a
 	inc de
-	; Copy EnemyMonUnused
-	ld a, [hli]
+	inc hl
+	ld a, [wEnemyMonSpeciesHigh]
 	ld [de], a
 	inc de
 	; Copy wEnemyMonHP
@@ -601,7 +606,18 @@ RetrieveBreedmon:
 	pop hl
 	ld bc, BOXMON_STRUCT_LENGTH
 	call CopyBytes
-	call GetBaseData
+	xor a
+	ld [de], a
+	inc de
+	ld a, [wPokemonWithdrawDepositParameter]
+	and a
+	ld a, [wBreedMon1SpeciesHigh]
+	jr z, .got_high
+	ld a, [wBreedMon2SpeciesHigh]
+.got_high
+	ld [de], a
+	call GetLastPartyMon
+	newfarcall GetRecordBaseData
 	call GetLastPartyMon
 	ld b, d
 	ld c, e
@@ -627,7 +643,13 @@ RetrieveBreedmon:
 	ld e, l
 	ld a, TRUE
 	ld [wSkipMovesBeforeLevelUp], a
-	predef FillMoves
+	ld a, [wPokemonWithdrawDepositParameter]
+	and a
+	ld a, [wBreedMon1SpeciesHigh]
+	jr z, .fill_moves
+	ld a, [wBreedMon2SpeciesHigh]
+.fill_moves
+	newfarcall FillMovesForSpecies
 ; BUG: Pokémon deposited in the Day-Care might lose experience (see docs/bugs_and_glitches.md)
 	ld a, [wPartyCount]
 	dec a
@@ -673,6 +695,7 @@ GetLastPartyMon:
 
 DepositMonWithDayCareMan:
 	ld de, wBreedMon1Nickname
+	ld bc, wBreedMon1SpeciesHigh
 	call DepositBreedmon
 	xor a ; REMOVE_PARTY
 	ld [wPokemonWithdrawDepositParameter], a
@@ -680,12 +703,14 @@ DepositMonWithDayCareMan:
 
 DepositMonWithDayCareLady:
 	ld de, wBreedMon2Nickname
+	ld bc, wBreedMon2SpeciesHigh
 	call DepositBreedmon
 	xor a ; REMOVE_PARTY
 	ld [wPokemonWithdrawDepositParameter], a
 	jp RemoveMonFromParty
 
 DepositBreedmon:
+	push bc
 	ld a, [wCurPartyMon]
 	ld hl, wPartyMonNicknames
 	call SkipNames
@@ -698,6 +723,15 @@ DepositBreedmon:
 	ld hl, wPartyMon1Species
 	ld bc, PARTYMON_STRUCT_LENGTH
 	call AddNTimes
+	pop bc
+	push hl
+	push de
+	ld de, MON_SPECIES_HIGH
+	add hl, de
+	ld a, [hl]
+	ld [bc], a
+	pop de
+	pop hl
 	ld bc, BOXMON_STRUCT_LENGTH
 	jp CopyBytes
 
@@ -715,7 +749,7 @@ SendMonIntoBox:
 	ld a, [wCurPartySpecies]
 	ld [wCurSpecies], a
 
-	call GetBaseData
+	newfarcall GetIncomingSpeciesBaseData
 
 	ld hl, wPlayerName
 	ld de, wBufferMonOT
@@ -724,7 +758,7 @@ SendMonIntoBox:
 
 	ld a, [wCurPartySpecies]
 	ld [wNamedObjectIndex], a
-	call GetPokemonName
+	newfarcall GetIncomingSpeciesName
 
 	ld hl, wStringBuffer1
 	ld de, wBufferMonNickname
@@ -808,6 +842,13 @@ SendMonIntoBox:
 	inc de
 	ld a, [wCurPartyLevel]
 	ld [de], a
+	ld a, [wScriptedWildSpeciesHigh]
+	ld [wBufferMonSpeciesHigh], a
+	and a
+	jr z, .register_native
+	newfarcall RecordIncomingExtendedCaught
+	jr .not_unown
+.register_native
 	ld a, [wCurPartySpecies]
 	dec a
 	call SetSeenAndCaughtMon
@@ -1320,7 +1361,7 @@ GivePoke::
 	ld a, [wCurPartySpecies]
 	ld [wNamedObjectIndex], a
 	ld [wTempEnemyMonSpecies], a
-	call GetPokemonName
+	newfarcall GetIncomingSpeciesName
 	ld hl, wStringBuffer1
 	ld de, wMonOrItemNameBuffer
 	ld bc, MON_NAME_LENGTH

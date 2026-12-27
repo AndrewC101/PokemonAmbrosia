@@ -125,17 +125,21 @@ GetMapPokemonAliasSpecies::
     cp c
     jr z, .found
     inc hl
+    inc hl
     dec b
     jr nz, .loop
 .missing
-    xor a
+    ld bc, 0
     jr .done
 .found
-    ld a, [hl]
+    ld c, [hl]
+    inc hl
+    ld b, [hl]
 .done
-    ld c, a
     pop af
     ldh [rWBK], a
+    ld a, b
+    rra
     ld a, c
     pop hl
     pop bc
@@ -150,7 +154,12 @@ BindMapPokemonAlias:
     jr z, .free
     ld a, [hli]
     cp d
+    jr nz, .next
+    ld a, [hl]
+    cp e
     jr z, .found
+.next
+    inc hl
     dec b
     jr nz, .existing
     xor a
@@ -177,9 +186,32 @@ BindMapPokemonAlias:
 .assign
     pop hl
     ld [hl], d
+    inc hl
+    ld [hl], e
+    dec hl
     dec hl
     ld [hl], c
     ld a, c
+    ret
+
+BindExtendedMapPokemon:
+    push bc
+    push hl
+    push de
+    ld d, a
+    ld e, 1
+    ldh a, [rWBK]
+    push af
+    ld a, BANK(wMapPokemonAliases)
+    ldh [rWBK], a
+    call BindMapPokemonAlias
+    ld e, a
+    pop af
+    ldh [rWBK], a
+    ld a, e
+    pop de
+    pop hl
+    pop bc
     ret
 
 IsMapPokemonIdentityReserved:
@@ -194,6 +226,7 @@ IsMapPokemonIdentityReserved:
     ld a, [hli]
     cp c
     jr z, .reserved
+    inc hl
     inc hl
     dec b
     jr nz, .aliases
@@ -306,6 +339,7 @@ BindDynamicPokemonSpecies::
     inc c
     dec b
     jr nz, .free
+    ld e, 0
     call BindMapPokemonAlias
     jr .restore_bank
 .reuse_previous
@@ -354,7 +388,7 @@ RebindDynamicMapObjects::
     dec b
     jr nz, .bindings
     ld hl, wMapPokemonAliases
-    ld bc, NUM_MAP_POKEMON_ALIASES * 2
+    ld bc, NUM_MAP_POKEMON_ALIASES * MAP_POKEMON_ALIAS_LENGTH
     xor a
     call ByteFill
     ld a, 1
@@ -385,14 +419,31 @@ RebindDynamicMapObjects::
     ld a, [wMapScriptsBank]
     call GetFarByte
     ld d, a
+    inc hl
+    ld a, [wMapScriptsBank]
+    call GetFarByte
+    ld e, a
     ld hl, MAPOBJECT_SPECIES
     add hl, bc
     ld [hl], d
     ld hl, MAPOBJECT_HOUR_1
     add hl, bc
     ld [hl], -1
+    inc hl
+    ld a, e
+    cp -1
+    jr z, .native
+    bit MAPOBJECT_EXTENDED_SPECIES_F, a
+    jr z, .native
+    res MAPOBJECT_EXTENDED_SPECIES_F, a
+    ld [hl], a
+    ld a, d
+    call BindExtendedMapPokemon
+    jr .bound
+.native
     ld a, d
     call BindDynamicPokemonSpecies
+.bound
     ld hl, MAPOBJECT_SPRITE
     add hl, bc
     ld [hl], a
@@ -1008,9 +1059,14 @@ InvalidateDynamicSpriteCache::
 GetDynamicRecordSpecies:
     push af
     call GetMapPokemonAliasSpecies
+    jr c, .extended_alias
     and a
     jr z, .not_alias
     pop hl
+    ret
+.extended_alias
+    pop hl
+    xor a
     ret
 .not_alias
     pop af

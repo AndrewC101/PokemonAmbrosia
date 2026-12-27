@@ -177,6 +177,7 @@ gfx/pokemon/%/front.2bpp: gfx/pokemon/%/front.png gfx/pokemon/%/normal.gbcpal
 	$(RGBGFX) $(RGBGFXFLAGS) --colors gbc:$(word 2,$^) -o $@ $<
 gfx/pokemon/%/normal.gbcpal: gfx/pokemon/%/front.gbcpal gfx/pokemon/%/back.gbcpal
 	tools/gbcpal $(tools/gbcpal) $@ $^
+gfx/pokemon/chikorita/normal.gbcpal: gfx/pokemon/chikorita/front.gbcpal gfx/pokemon/chikorita/back.gbcpal
 
 gfx/trainers/%.2bpp: RGBGFXFLAGS += --columns
 gfx/trainers/%.2bpp: gfx/trainers/%.png gfx/trainers/%.gbcpal

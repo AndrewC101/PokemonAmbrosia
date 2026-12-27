@@ -5653,7 +5653,7 @@ Function11ad1b:
 	ld a, BANK(LoadMenuMonIcon)
 	ld e, MONICON_MOBILE2
 	rst FarCall
-	ld hl, wPokedexOrder
+	ld hl, wc6d0
 	ld bc, $0115
 	xor a
 	call ByteFill
@@ -5666,7 +5666,34 @@ Function11ad1b:
 	ld a, DEXMODE_ABC
 	ld [wCurDexMode], a
 	farcall Pokedex_OrderMonsByMode
-	ret
+	ld a, [wDexListingEnd]
+	ld c, a
+	ld a, [wDexListingEnd + 1]
+	ld b, a
+	push bc
+	ld hl, wc6d0
+	ld bc, $100
+	xor a
+	ld [wExpandedDex], a
+	call ByteFill
+	pop bc
+	ld hl, 0
+	ld de, wc6d0
+.copy_order
+	ld a, b
+	or c
+	ret z
+	dec bc
+	push bc
+	newfarcall DexReadOrderEntry
+	inc hl
+	bit 0, b
+	jr nz, .next_entry
+	ld [de], a
+	inc de
+.next_entry
+	pop bc
+	jr .copy_order
 
 Function11ad6e:
 	ld a, [wJumptableIndex]
@@ -6141,7 +6168,7 @@ Function11b099:
 	ld a, [wc7d0]
 	ld e, a
 	ld d, 0
-	ld hl, wPokedexOrder
+	ld hl, wc6d0
 	add hl, de
 	ld e, l
 	ld d, h

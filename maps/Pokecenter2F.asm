@@ -49,6 +49,8 @@ Script_BattleRoomClosed:
 	end
 
 LinkReceptionistScript_Trade::
+	callasm CheckPartyForExpandedSpecies
+	iftrue Script_ExpandedSpeciesLink
 	checkevent EVENT_GAVE_MYSTERY_EGG_TO_ELM
 	iffalse Script_TradeCenterClosed
 	opentext
@@ -151,6 +153,8 @@ BattleTradeMobile_WalkIn:
 	end
 
 LinkReceptionistScript_Battle::
+	callasm CheckPartyForExpandedSpecies
+	iftrue Script_ExpandedSpeciesLink
 	checkevent EVENT_GAVE_MYSTERY_EGG_TO_ELM
 	iffalse Script_BattleRoomClosed
 	opentext
@@ -679,3 +683,16 @@ Pokecenter2F_MapEvents:
 	def_object_events
 	object_event  9,  2, SPRITE_LINK_RECEPTIONIST, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, LinkReceptionistScript_Trade, -1
 	object_event 13,  2, SPRITE_LINK_RECEPTIONIST, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, LinkReceptionistScript_Battle, -1
+
+Script_ExpandedSpeciesLink:
+	faceplayer
+	opentext
+	writetext .Text
+	waitbutton
+	closetext
+	end
+.Text:
+	text "Please leave your"
+	line "CHIKORITA in the"
+	cont "PC before linking."
+	done

@@ -90,6 +90,7 @@ _PrepareFrontpic:
 	ld b, a
 	push bc
 	call GetFrontpicPointer
+DecompressFrontpic:
 	ld a, BANK(wDecompressEnemyFrontpic)
 	ldh [rWBK], a
 	ld a, b
@@ -106,6 +107,46 @@ _PrepareFrontpic:
 	ldh a, [hROMBank]
 	pop hl
 	ret
+
+PrepareExtendedFrontpic::
+	ld c, a
+	ldh a, [rWBK]
+	push af
+	call PrepareExtendedFrontpicInScratch
+	pop af
+	ldh [rWBK], a
+	ret
+
+GetExtendedFrontpic::
+	ld c, a
+	ldh a, [rWBK]
+	push af
+	call PrepareExtendedFrontpicInScratch
+	call Get2bpp_NoGDMA
+	pop af
+	ldh [rWBK], a
+	ret
+
+PrepareExtendedFrontpicInScratch:
+	push de
+	push bc
+	ld a, c
+	ld e, EXT_BASE_DATA
+	newfarcall GetExtendedPointer
+	ld hl, BASE_PIC_SIZE
+	add hl, de
+	call GetFarByte
+	and $f
+	pop bc
+	ld b, a
+	push bc
+	ld a, c
+	ld e, EXT_FRONT_PIC
+	newfarcall GetExtendedPointer
+	ld b, a
+	ld h, d
+	ld l, e
+	jr DecompressFrontpic
 
 _GetFrontpic:
 	call _PrepareFrontpic
@@ -178,8 +219,9 @@ GetMonBackpic:
 	inc hl
 	ld a, d
 	call GetFarWord
-	ld de, wDecompressScratch
 	pop af
+DecompressBackpic:
+	ld de, wDecompressScratch
 	call FarDecompress
 	ld hl, wDecompressScratch
 	ld c, 6 * 6
@@ -192,6 +234,20 @@ GetMonBackpic:
 	pop af
 	ldh [rWBK], a
 	ret
+
+GetExtendedBackpic::
+	ld c, a
+	ldh a, [rWBK]
+	push af
+	ld a, BANK(wDecompressScratch)
+	ldh [rWBK], a
+	push de
+	ld a, c
+	ld e, EXT_BACK_PIC
+	newfarcall GetExtendedPointer
+	ld h, d
+	ld l, e
+	jr DecompressBackpic
 
 FixPicBank:
 ; This is a thing for some reason.

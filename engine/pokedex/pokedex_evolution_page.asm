@@ -13,6 +13,9 @@ DisplayDexMonEvos:
 	call ClearBox
 	call EVO_Draw_border
 
+	ld a, [wExpandedDex]
+	and a
+	jp nz, DisplayExtendedEvolution
 	ld a, [wTempSpecies]
 	ld [wCurDamage + 2], a
 	callfar GetPreEvolution
@@ -39,7 +42,7 @@ DisplayDexMonEvos:
 	call EVO_sethlcoord
 
 	; will be overwritten if we havent seen mon, and the option is enabled
-	call GetPokemonName ; uses wNamedObjectIndex
+	newfarcall GetDexPokemonName ; uses wNamedObjectIndex
 IF EVO_HIDE_UNSEEN == TRUE
 	call EVO_CheckSeenMon
 	jr nz, .seen_1
@@ -148,7 +151,7 @@ ENDC
 	ld [wNamedObjectIndex], a
 
 	; will be overwritten if we havent seen mon, and the option is enabled
-	call GetPokemonName ; uses wNamedObjectIndex
+	newfarcall GetDexPokemonName ; uses wNamedObjectIndex
 IF EVO_HIDE_UNSEEN == TRUE
 	call EVO_CheckSeenMon
 	jr nz, .seen_2
@@ -603,7 +606,7 @@ EVO_place_Mon_Types:
 	ld a, [wCurPartySpecies]
 	ld a, [wTempSpecies]
 	ld [wCurSpecies], a	
-	call GetBaseData
+	newfarcall GetDexBaseData
 
 IF EVO_HIDE_UNSEEN == TRUE
 	call EVO_CheckSeenMon
@@ -875,7 +878,7 @@ EVO_place_Mon_Icon:
 	ldh [hObjectStructIndex], a
 	ld hl, LoadMenuMonIcon
 	ld a, BANK(LoadMenuMonIcon)
-	ld e, MONICON_UNUSED
+	ld e, MONICON_DEX_EVOLUTION
 	rst FarCall
 	
 	pop hl
@@ -1059,9 +1062,7 @@ EVO_place_CaughtIcon:
 	push de
 	push bc
 	push af
-	ld a, [wTempSpecies]
-	dec a
-	call CheckCaughtMon
+	newfarcall Pokedex_CheckCaught
 	and a
 	jr z, .done
 	call EVO_gethlcoord
@@ -1233,9 +1234,7 @@ IF EVO_HIDE_UNSEEN == TRUE
 EVO_CheckSeenMon:
 	push de
 	push hl
-	ld a, [wNamedObjectIndex]
-	dec a
-	call CheckSeenMon
+	newfarcall Pokedex_CheckSeen
 	pop hl
 	pop de
 	and a ; 0 means unseen, 1 is seen
@@ -1249,3 +1248,108 @@ EVO_Unseen_Mon_text:
 ENDC
 
 
+
+DisplayExtendedEvolution:
+	ld a, [wTempSpecies]
+	ld [wCurDamage + 2], a
+	push af
+	newfarcall GetExtendedHatchSpecies
+	lb de, -1, 0
+.stage
+	push de
+	push bc
+	ld a, b
+	ld [wExpandedDex], a
+	ld a, c
+	ld [wCurPartySpecies], a
+	ld [wTempSpecies], a
+	ld a, d
+	ld [wStatsScreenFlags], a
+	inc a
+	hlcoord 6, 1
+	ld bc, 4 * SCREEN_WIDTH
+	call AddNTimes
+	push hl
+	ld de, .stage_label
+	call PlaceString
+	ld h, b
+	ld l, c
+	ld a, [wStatsScreenFlags]
+	add CHARVAL("2")
+	ld [hl], a
+	pop hl
+	ld bc, SCREEN_WIDTH
+	add hl, bc
+	call EVO_sethlcoord
+
+	newfarcall GetDexPokemonName
+IF EVO_HIDE_UNSEEN == TRUE
+	call EVO_CheckSeenMon
+	jr nz, .name
+	ld de, EVO_Unseen_Mon_text
+.name
+ENDC
+	call EVO_gethlcoord
+	call PlaceString
+	ld a, [wExpandedDex]
+	and a
+	jr z, .box
+	ld a, [wTempSpecies]
+	ld hl, wCurDamage + 2
+	cp [hl]
+	jr nz, .box
+	call EVO_gethlcoord
+	dec hl
+	ld [hl], "<DEX_→>"
+.box
+	call EVO_DrawSpriteBox
+	call EVO_place_Mon_Types
+IF EVO_HIDE_UNSEEN == TRUE
+	call EVO_CheckSeenMon
+	jr z, .advance
+ENDC
+	call EVO_place_CaughtIcon
+	call EVO_place_Mon_Icon
+
+.advance
+	pop bc
+	pop de
+	ld a, e
+	and a
+	jr z, .next
+	push bc
+	push de
+	ld [wStringBuffer5], a
+	call EVO_gethlcoord
+	ld bc, SCREEN_WIDTH
+	add hl, bc
+	ld a, CHARVAL("<DEX_LV_VRAM1>")
+	ld [hli], a
+	ld de, wStringBuffer5
+	lb bc, PRINTNUM_LEFTALIGN | 1, 3
+	call PrintNum
+	pop de
+	pop bc
+.next
+	inc d
+	ld a, d
+	cp 2
+	jr nc, .done
+	bit 0, b
+	jr z, .done
+	ld a, c
+	newfarcall GetExtendedEvolution
+	and a
+	jr z, .done
+	ld e, a
+	jp .stage
+.done
+	pop af
+	ld [wTempSpecies], a
+	ld a, 1
+	ld [wExpandedDex], a
+	xor a
+	ld [wStatsScreenFlags], a
+	ret
+.stage_label
+	db $6b, $6c, $6d, "@"

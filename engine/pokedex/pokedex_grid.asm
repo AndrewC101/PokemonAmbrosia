@@ -27,6 +27,7 @@ DEF DEXGRID_REDRAW_UP     EQU 3
 
 DEF DEXGRID_SEEN_F       EQU 0
 DEF DEXGRID_CAUGHT_F     EQU 1
+DEF DEXGRID_EXTENDED_F   EQU 2
 DEF DEXGRID_OBJ_PALS     EQU 7
 DEF DEXGRID_PIC_OBJ_PAL  EQU 7
 
@@ -90,11 +91,9 @@ Pokedex_InitGridScreen::
 	ld a, $90
 	ldh [hWY], a
 
-	ld a, [wDexListingScrollOffset]
-	ld hl, wDexListingCursor
-	add [hl]
-	call DexGrid_ClampIndex
-	ld [wDexGridIndex], a
+	newfarcall DexListingIndex
+	newfarcall DexClampIndex
+	call DexGrid_StoreIndex
 	call DexGrid_ScrollToIndex
 
 	call DexGrid_LoadStaticGFX
@@ -225,15 +224,18 @@ DexGrid_Leave:
 	call ClearSprites
 	newfarjp Pokedex_LoadInversedFont
 
-DexGrid_ClampIndex:
-	ld b, a
-	ld a, [wDexListingEnd]
-	and a
-	ret z
-	dec a
-	cp b
-	ret c
-	ld a, b
+DexGrid_LoadIndex:
+	ld a, [wDexGridIndex]
+	ld l, a
+	ld a, [wDexGridIndex + 1]
+	ld h, a
+	ret
+
+DexGrid_StoreIndex:
+	ld a, l
+	ld [wDexGridIndex], a
+	ld a, h
+	ld [wDexGridIndex + 1], a
 	ret
 
 DexGrid_DivMod5:
@@ -245,18 +247,35 @@ DexGrid_DivMod5:
 	add DEXGRID_COLS
 	ret
 
+DexGrid_DivModIndex:
+	push hl
+	push de
+	ld de, -DEXGRID_COLS
+	ld c, -1
+.loop
+	inc c
+	add hl, de
+	jr c, .loop
+	ld a, l
+	add DEXGRID_COLS
+	pop de
+	pop hl
+	ret
+
 DexGrid_NumRows:
 	ld a, [wDexListingEnd]
-	add DEXGRID_COLS - 1
-	jr c, .big
-	call DexGrid_DivMod5
+	ld l, a
+	ld a, [wDexListingEnd + 1]
+	ld h, a
+	or l
+	jr z, .none
+	dec hl
+	call DexGrid_DivModIndex
 	ld a, c
-	and a
-	ret nz
 	inc a
 	ret
-.big
-	ld a, (255 + DEXGRID_COLS - 1) / DEXGRID_COLS
+.none
+	inc a
 	ret
 
 DexGrid_MaxTopRow:
@@ -267,8 +286,8 @@ DexGrid_MaxTopRow:
 	ret
 
 DexGrid_ScrollToIndex:
-	ld a, [wDexGridIndex]
-	call DexGrid_DivMod5
+	call DexGrid_LoadIndex
+	call DexGrid_DivModIndex
 	ld hl, wDexGridTopRow
 	ld a, c
 	cp [hl]
@@ -291,25 +310,20 @@ DexGrid_ScrollToIndex:
 
 DexGrid_HandleDPad:
 	ld a, [wDexListingEnd]
-	and a
+	ld hl, wDexListingEnd + 1
+	or [hl]
 	ret z
-	ld a, [wDexGridIndex]
-	ld d, a
-	call DexGrid_DivMod5
+	call DexGrid_LoadIndex
+	call DexGrid_DivModIndex
 	ld e, a
-	ld b, c
-	ld hl, hJoyLast
-	ld a, [hl]
-	and PAD_RIGHT
+	ldh a, [hJoyLast]
+	bit B_PAD_RIGHT, a
 	jr nz, .right
-	ld a, [hl]
-	and PAD_LEFT
+	bit B_PAD_LEFT, a
 	jr nz, .left
-	ld a, [hl]
-	and PAD_UP
+	bit B_PAD_UP, a
 	jr nz, .up
-	ld a, [hl]
-	and PAD_DOWN
+	bit B_PAD_DOWN, a
 	jr nz, .down
 	and a
 	ret
@@ -318,129 +332,92 @@ DexGrid_HandleDPad:
 	ld a, e
 	cp DEXGRID_COLS - 1
 	jr nc, .no
-	ld a, d
-	inc a
-	ld hl, wDexListingEnd
-	cp [hl]
+	inc hl
+	newfarcall DexIndexInRange
 	jr nc, .no
 	jr .moved
-
 .left
 	ld a, e
 	and a
-	jr z, .no
-	ld a, d
-	dec a
+	ret z
+	dec hl
 	jr .moved
-
 .up
-	ld a, d
-	sub DEXGRID_COLS
-	jr c, .no
+	ld de, -DEXGRID_COLS
+	add hl, de
+	jr nc, .no
 	jr .moved
-
 .down
+	push hl
+	push bc
 	call DexGrid_NumRows
+	pop bc
+	pop hl
 	dec a
-	cp b
+	cp c
 	jr z, .no
 	jr c, .no
-	ld a, d
-	add DEXGRID_COLS
-	call DexGrid_ClampIndex
-
+	ld de, DEXGRID_COLS
+	add hl, de
+	newfarcall DexClampIndex
 .moved
-	ld [wDexGridIndex], a
+	call DexGrid_StoreIndex
 	call DexGrid_ScrollToIndex
 	scf
 	ret
-
 .no
 	and a
 	ret
 
 DexGrid_SetListingFromIndex:
-	ld a, [wDexListingEnd]
-	ld c, a
-	ld a, [wDexGridIndex]
-	ld b, a
-	ld a, c
-	cp 8
-	jr c, .one_page
-	sub 7
-	cp b
-	jr c, .near_end
-	ld a, b
-	ld [wDexListingScrollOffset], a
-	xor a
-	ld [wDexListingCursor], a
-	ret
-
-.near_end
-	ld [wDexListingScrollOffset], a
-	ld c, a
-	ld a, b
-	sub c
-	ld [wDexListingCursor], a
-	ret
-
-.one_page
-	xor a
-	ld [wDexListingScrollOffset], a
-	ld a, b
-	ld [wDexListingCursor], a
-	ret
+	call DexGrid_LoadIndex
+	newfarjp DexSetListingIndex
 
 DexGrid_GetIndexSpecies:
-	ld a, [wDexGridIndex]
-
-DexGrid_GetListSpecies:
-	ld hl, wDexListingEnd
-	cp [hl]
-	jr nc, .none
-	ld e, a
-	ld d, 0
-	ld hl, wPokedexOrder
-	add hl, de
-	ld a, [hl]
-	ret
-
-.none
-	xor a
-	ret
+	call DexGrid_LoadIndex
+	jr DexGrid_GetListSpecies
 
 DexGrid_GetCellSpecies:
-	ld c, a
-	ld a, [wDexGridTopRow]
 	ld e, a
-	add a
-	add a
-	add e
-	add c
-	jr nc, DexGrid_GetListSpecies
-	xor a
+	ld d, 0
+	ld a, [wDexGridTopRow]
+	ld l, a
+	ld h, 0
+	ld c, a
+	ld b, 0
+	add hl, hl
+	add hl, hl
+	add hl, bc
+	add hl, de
+DexGrid_GetListSpecies:
+	newfarcall DexReadVisibleEntry
+	push af
+	ld a, b
+	ld [wExpandedDex], a
+	pop af
 	ret
 
 DexGrid_IsSeen:
 	push hl
-	ld hl, CheckSeenMon
+	ld hl, Pokedex_CheckSeen
 	jr DexGrid_CheckFlag
 
 DexGrid_IsCaught:
 	push hl
-	ld hl, CheckCaughtMon
+	ld hl, Pokedex_CheckCaught
 DexGrid_CheckFlag:
 	push de
 	push bc
-	dec a
 	ld c, a
 	ldh a, [rSVBK]
 	ld b, a
 	ld a, BANK(wPokedexSeen)
 	ldh [rSVBK], a
 	ld a, c
+	ld [wTempSpecies], a
 	push bc
-	call _hl_
+	ld a, BANK(Pokedex_CheckSeen)
+	rst FarCall
 	pop bc
 	ld a, b
 	ldh [rSVBK], a
@@ -461,6 +438,22 @@ DexGrid_CountFlags:
 	ld a, b
 	ret
 
+DexGrid_CountBothFlags:
+	push de
+	ld b, wEndPokedexSeen - wPokedexSeen
+	call DexGrid_CountFlags
+	pop hl
+	push af
+	ld b, (MAX_EXTENDED_SPECIES + 7) / 8
+	call DexGrid_CountFlags
+	pop bc
+	add b
+	ld l, a
+	ld a, 0
+	adc a
+	ld h, a
+	ret
+
 DexGrid_GetName:
 	ld b, a
 	ldh a, [rSVBK]
@@ -469,7 +462,7 @@ DexGrid_GetName:
 	ldh [rSVBK], a
 	ld a, b
 	ld [wNamedObjectIndex], a
-	call GetPokemonName
+	newfarcall GetDexPokemonName
 	ld hl, wDexGridName
 	ld c, MON_NAME_LENGTH
 .loop
@@ -495,7 +488,7 @@ DexGrid_GetTypeIndexes:
 	push af
 	ld a, BANK(wBaseType1)
 	ldh [rSVBK], a
-	call GetBaseData
+	newfarcall GetDexBaseData
 	ld a, [wBaseType1]
 	ld d, a
 	ld a, [wBaseType2]
@@ -698,6 +691,8 @@ DexGrid_DrawTopHalf:
 	ld [wDexGridTopPending], a
 	call DexGrid_GetIndexSpecies
 	ld [wDexGridSpecies], a
+	ld a, b
+	ld [wDexGridSpeciesHigh], a
 	call DexGrid_PrepareFrontpic
 	call DexGrid_ShiftPic
 	call DexGrid_SetMonPalettes
@@ -799,6 +794,8 @@ DexGrid_PrepareEntryPic::
 	ldh [rSVBK], a
 	call DexGrid_GetIndexSpecies
 	ld [wDexGridSpecies], a
+	ld a, b
+	ld [wDexGridSpeciesHigh], a
 	call DexGrid_PrepareFrontpic
 	ld a, [wDexGridPicSource]
 	ld e, a
@@ -831,7 +828,15 @@ DexGrid_PrepareFrontpic:
 	ld [wCurPartySpecies], a
 	ld a, [wFirstUnownSeen]
 	ld [wUnownLetter], a
+	ld a, [wExpandedDex]
+	and a
+	jr z, .native
+	ld a, [wCurPartySpecies]
+	newfarcall PrepareExtendedFrontpic
+	jr .copy_picture
+.native
 	newfarcall PrepareFrontpic
+.copy_picture
 	ld h, d
 	ld l, e
 	ld a, BANK(wDecompressScratch)
@@ -1020,6 +1025,12 @@ DexGrid_BuildCellCache:
 	call DexGrid_GetCellSpecies
 	ld b, a
 	ld c, 0
+	ld a, [wExpandedDex]
+	and a
+	jr z, .native
+	set DEXGRID_EXTENDED_F, c
+.native
+	ld a, b
 	and a
 	jr z, .store
 	call DexGrid_IsSeen
@@ -1053,6 +1064,12 @@ DexGrid_CellInfo:
 	ld hl, wDexGridCellFlags
 	add hl, de
 	ld c, [hl]
+	xor a
+	bit DEXGRID_EXTENDED_F, c
+	jr z, .set_high
+	inc a
+.set_high
+	ld [wExpandedDex], a
 	ld hl, wDexGridCellMon
 	add hl, de
 	ld a, [hl]
@@ -1413,25 +1430,16 @@ DexGrid_DrawFontString:
 	ret
 
 DexGrid_NumberString:
+	ld a, h
+	ld [wDexGridTmp], a
+	ld a, l
+	ld [wDexGridTmp + 1], a
 	ld hl, wDexGridNumBuf
-	ld c, 100
-	call .digit
-	ld c, 10
-	call .digit
-	add '0'
-	ld [hli], a
-	ld [hl], '@'
-	ret
-
-.digit
-	ld b, '0' - 1
-.digit_loop
-	inc b
-	sub c
-	jr nc, .digit_loop
-	add c
-	ld [hl], b
-	inc hl
+	ld de, wDexGridTmp
+	lb bc, PRINTNUM_LEADINGZEROS | 2, 3
+	call PrintNum
+	ld a, '@'
+	ld [wDexGridNumBuf + 3], a
 	ret
 
 DexGrid_DrawTop:
@@ -1485,13 +1493,13 @@ DexGrid_DrawCounts:
 	ld a, DEXGRID_TOP_W
 	call DexGrid_SetCanvas
 	ld hl, wPokedexSeen
-	ld b, wEndPokedexSeen - wPokedexSeen
-	call DexGrid_CountFlags
+	ld de, wExpandedDexSeen
+	call DexGrid_CountBothFlags
 	ld d, 84 - DEXGRID_TOP_X
 	call .count
 	ld hl, wPokedexCaught
-	ld b, wEndPokedexCaught - wPokedexCaught
-	call DexGrid_CountFlags
+	ld de, wExpandedDexCaught
+	call DexGrid_CountBothFlags
 	ld d, 134 - DEXGRID_TOP_X
 	call .count
 	ld de, wDexGridTopB
@@ -1523,6 +1531,8 @@ DexGrid_UnseenName:
 	db "?????@"
 
 DexGrid_IsCursorSeen:
+	ld a, [wDexGridSpeciesHigh]
+	ld [wExpandedDex], a
 	ld a, [wDexGridSpecies]
 	and a
 	ret z
@@ -2171,7 +2181,7 @@ DexGrid_LoadIcons:
 	jr z, .next
 	ld [wDexGridCellSpecies], a
 	ld a, [wDexGridCellSpecies]
-	newfarcall GetSharedMonSprite
+	newfarcall GetDexIconPointer
 	ld a, b
 	ld [wDexGridTmp], a
 	push de
@@ -2242,14 +2252,23 @@ DexGrid_UpdateOAM:
 	call DexGrid_CellInfo
 	bit DEXGRID_SEEN_F, c
 	jr z, .hide
+	push hl
+	ld c, a
+	ld a, [wExpandedDex]
+	and a
+	ld a, c
+	jr nz, .expanded_palette
 	dec a
 	ld c, a
 	ld b, 0
-	push hl
 	ld hl, MonMenuIconPals
 	add hl, bc
 	ld a, BANK(MonMenuIconPals)
 	call GetFarByte
+	jr .palette
+.expanded_palette
+	newfarcall GetExtendedIconPalettes
+.palette
 	swap a
 	and $f
 	ld b, a

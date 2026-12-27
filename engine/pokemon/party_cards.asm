@@ -609,7 +609,7 @@ PartyCards_GatherMode:
 	db "Not chosen@"
 
 .tmhm
-	predef CanLearnTMHMMove
+	newfarcall CanSelectedPartyLearnTMHM
 	ld a, c
 	jr .able_not_able
 

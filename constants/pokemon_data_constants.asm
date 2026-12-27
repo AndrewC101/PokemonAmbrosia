@@ -97,7 +97,7 @@ DEF MON_CAUGHTLOCATION EQU MON_CAUGHTGENDER
 DEF MON_LEVEL              rb
 DEF BOXMON_STRUCT_LENGTH EQU _RS
 DEF MON_STATUS             rb
-                       rb_skip
+DEF MON_SPECIES_HIGH       rb
 DEF MON_HP                 rw
 DEF MON_MAXHP              rw
 DEF MON_STATS              rw NUM_BATTLE_STATS

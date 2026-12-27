@@ -36,12 +36,14 @@ wFollowerRetry:: db
 wFollowerCandidateSpecies:: db
 wFollowerCandidateIndex:: db
 wFollowerCandidateDVs:: ds 2
-wFollowerTestIndex:: db
+wFollowerTestIndex::
+wFollowerCandidateSpeciesHigh:: db
 wFollowerSpawnX:: db
 wFollowerSpawnY:: db
 wFollowerMenuContext:: db ; normal Start -> Pokémon list only; never saved
 wFollowerScriptFlags:: db ; explicit hide / automatic scene hold; never saved
-wFollowerTestPaletteMode:: db
+wFollowerTestPaletteMode::
+wFollowerSpeciesHigh:: db
 wFollowerLifecycleEnd::
 assert wFollowerLifecycleEnd <= $d000
 

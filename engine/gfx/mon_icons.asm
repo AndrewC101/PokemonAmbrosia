@@ -32,7 +32,7 @@ SetDexMonIconColor_NoShiny:
 	ld a, [wTempIconSpecies]
 	ld [wCurPartySpecies], a
 	and a
-	call GetMenuMonIconPalette_PredeterminedShininess
+	call GetDexMenuMonIconPalette
 	ld hl, wShadowOAMSprite00Attributes
 	push af
 	ldh a, [hObjectStructIndex]
@@ -56,7 +56,7 @@ SetDexMonIconColor_SpritePage:
 	jr z, .not_shiny
 	scf
 .not_shiny
-	call GetMenuMonIconPalette_PredeterminedShininess
+	call GetDexMenuMonIconPalette
 	ld hl, wShadowOAMSprite00Attributes
 	push af
 	ldh a, [hObjectStructIndex]
@@ -155,13 +155,27 @@ GetMenuMonIconPalette:
 	farcall CheckShininess
 GetMenuMonIconPalette_PredeterminedShininess:
 	push af
+	ld a, [wIconSpeciesHigh]
+	jr ReadMonIconPalettes
+
+GetDexMenuMonIconPalette:
+	push af
+	ld a, [wExpandedDex]
+ReadMonIconPalettes:
+	and a
 	ld a, [wCurPartySpecies]
+	jr nz, .expanded
 	dec a
 	ld c, a
 	ld b, 0
 	ld hl, MonMenuIconPals
 	add hl, bc
 	ld e, [hl]
+	jr .ready
+.expanded
+	newfarcall GetExtendedIconPalettes
+	ld e, a
+.ready
 	pop af
 	jr c, .shiny
 	ld a, e
@@ -203,7 +217,8 @@ LoadMenuMonIcon:
 	dw Trade_LoadMonIconGFX             ; MONICON_TRADE
 	dw Mobile_InitAnimatedMonIcon       ; MONICON_MOBILE1
 	dw Mobile_InitPartyMenuBGPal71      ; MONICON_MOBILE2
-	dw Pokedex_InitAnimatedMonIcon       ; MONICON_UNUSED
+	dw DexEvolution_InitAnimatedMonIcon
+	dw DexPics_InitAnimatedMonIcon
 
 Unused_GetPartyMenuMonIcon:
 	call InitPartyMenuIcon
@@ -342,7 +357,14 @@ InitPartyMenuIcon:
 	add hl, de
 	ld a, [hl]
 	ld [wCurIcon], a
+	ldh a, [hObjectStructIndex]
+	ld hl, wPartyMon1SpeciesHigh
+	call GetPartyLocation
+	ld a, [hl]
+	ld [wIconSpeciesHigh], a
 	call GetMemIconGFX
+	xor a
+	ld [wIconSpeciesHigh], a
 	ldh a, [hObjectStructIndex]
 	and 1
 	ld e, 19
@@ -417,6 +439,10 @@ NamingScreen_InitAnimatedMonIcon:
 	ret
 
 MoveList_InitAnimatedMonIcon:
+	ld a, MON_SPECIES_HIGH
+	call GetPartyParamLocation
+	ld a, [hl]
+	ld [wIconSpeciesHigh], a
 	ld a, MON_DVS
 	call GetPartyParamLocation
 	call SetMenuMonIconColor
@@ -424,6 +450,8 @@ MoveList_InitAnimatedMonIcon:
 	ld [wCurIcon], a
 	xor a
 	call GetIconGFX
+	xor a
+	ld [wIconSpeciesHigh], a
 	ld d, 3 * TILE_WIDTH + 2 ; depixel 3, 4, 2, 4
 	ld e, 4 * TILE_WIDTH + 4
 	ld a, SPRITE_ANIM_OBJ_PARTY_MON
@@ -433,37 +461,34 @@ MoveList_InitAnimatedMonIcon:
 	ld [hl], SPRITE_ANIM_FUNC_NULL
 	ret
 
-Pokedex_InitAnimatedMonIcon:
+DexEvolution_InitAnimatedMonIcon:
+	ld a, [wStatsScreenFlags]
+	inc a
+	ld c, 32
+	call SimpleMultiply
+	add $28
+	ld d, a
+	ld e, $19
+	jr InitPositionedDexMonIcon
+
+DexPics_InitAnimatedMonIcon:
+	ld de, $8820
+InitPositionedDexMonIcon:
 	ld a, [wCurPartySpecies]
 	push af
+	push de
 	ld a, [wTempSpecies]
 	ld [wCurPartySpecies], a
 	call SetDexMonIconColor_NoShiny
 	
 	ld a, [wTempIconSpecies]
 	ld [wCurIcon], a
+	ld a, [wExpandedDex]
+	ld [wIconSpeciesHigh], a
 	call GetMemIconGFX
-
-	ld a, [wStatsScreenFlags]
-	cp 11
-	jr nz, .evo_page
-	ld a, -1
-	ld [wStatsScreenFlags], a
-	ld d, $88
-	ld e, $20
-	jr .setxdone
-.evo_page
-	ld a, [wStatsScreenFlags]
-	inc a
-; y coord
-	ld c, 32
-	call SimpleMultiply
-	add $28 ;$20
-	ld d, a
-; x coord
-	ld e, $19 ; $20
-.setxdone
-; type is partymon icon
+	xor a
+	ld [wIconSpeciesHigh], a
+	pop de
 	ld a, SPRITE_ANIM_OBJ_PARTY_MON
 	call _InitSpriteAnimStruct
 
@@ -582,6 +607,14 @@ endr
 GetMenuMonIconPointer:
 	cp ICON_EGG
 	jr z, .egg
+	push af
+	ld a, [wIconSpeciesHigh]
+	and a
+	jr z, .native_icon
+	pop af
+	newfarjp GetExtendedIconPointer
+.native_icon
+	pop af
 	and a
 	jr z, .fallback
 	cp NUM_POKEMON + 1
@@ -616,8 +649,12 @@ endr
 	; fallthrough
 GetStorageIcon:
 	push hl
+	ld a, [wBufferMonSpeciesHigh]
+	ld [wIconSpeciesHigh], a
 	ld a, [wCurIcon]
 	call GetMenuMonIconPointer
+	xor a
+	ld [wIconSpeciesHigh], a
 	ld c, 4
 	pop hl
 	newfarjp BillsPC_SafeGet2bpp

@@ -4,6 +4,8 @@ CheckBreedmonCompatibility:
 	jp nc, .done
 	ld a, [wBreedMon1Species]
 	ld [wCurPartySpecies], a
+	ld a, [wBreedMon1SpeciesHigh]
+	ld [wTempMonSpeciesHigh], a
 	ld a, [wBreedMon1DVs]
 	ld [wTempMonDVs], a
 	ld a, [wBreedMon1DVs + 1]
@@ -20,6 +22,8 @@ CheckBreedmonCompatibility:
 	push bc
 	ld a, [wBreedMon2Species]
 	ld [wCurPartySpecies], a
+	ld a, [wBreedMon2SpeciesHigh]
+	ld [wTempMonSpeciesHigh], a
 	ld a, [wBreedMon2DVs]
 	ld [wTempMonDVs], a
 	ld a, [wBreedMon2DVs + 1]
@@ -83,8 +87,14 @@ CheckBreedmonCompatibility:
 	ld b, a
 	ld a, [wBreedMon1Species]
 	cp b
+	jr nz, .different_species
+	ld a, [wBreedMon1SpeciesHigh]
+	ld b, a
+	ld a, [wBreedMon2SpeciesHigh]
+	cp b
 	ld c, 254
 	jr z, .compare_ids
+.different_species
 	ld c, 128
 .compare_ids
 	; Speed up
@@ -128,16 +138,12 @@ CheckBreedmonCompatibility:
 .CheckBreedingGroupCompatibility:
 ; If either mon is in the No Eggs group,
 ; they are not compatible.
-	ld a, [wBreedMon2Species]
-	ld [wCurSpecies], a
-	call GetBaseData
+	newfarcall GetBreedMon2BaseData
 	ld a, [wBaseEggGroups]
 	cp EGG_NONE * $11
 	jr z, .Incompatible
 
-	ld a, [wBreedMon1Species]
-	ld [wCurSpecies], a
-	call GetBaseData
+	newfarcall GetBreedMon1BaseData
 	ld a, [wBaseEggGroups]
 	cp EGG_NONE * $11
 	jr z, .Incompatible
@@ -147,8 +153,7 @@ CheckBreedmonCompatibility:
 	ld a, [wBreedMon2Species]
 	cp DITTO
 	jr z, .Compatible
-	ld [wCurSpecies], a
-	call GetBaseData
+	newfarcall GetBreedMon2BaseData
 	ld a, [wBaseEggGroups]
 	push af
 	and $f
@@ -161,9 +166,8 @@ CheckBreedmonCompatibility:
 	ld a, [wBreedMon1Species]
 	cp DITTO
 	jr z, .Compatible
-	ld [wCurSpecies], a
 	push bc
-	call GetBaseData
+	newfarcall GetBreedMon1BaseData
 	pop bc
 	ld a, [wBaseEggGroups]
 	push af
@@ -254,10 +258,20 @@ HatchEggs:
 	ld hl, wPartyMon1Species
 	ld bc, PARTYMON_STRUCT_LENGTH
 	call AddNTimes
-	ld a, [hl]
+	newfarcall GetMonSpeciesWord
+	ld a, b
+	ld [wTempMonSpeciesHigh], a
+	ld a, c
 	ld [wCurPartySpecies], a
 	dec a
+	bit 0, b
+	jr z, .mark_caught
+	ld a, c
+	newfarcall SetExpandedSeenAndCaughtMon
+	jr .registered
+.mark_caught
 	call SetSeenAndCaughtMon
+.registered
 
 	ld a, [wCurPartySpecies]
 	cp TOGEPI
@@ -275,14 +289,22 @@ HatchEggs:
 	ld [de], a
 	ld [wNamedObjectIndex], a
 	ld [wCurSpecies], a
+	ld a, [wTempMonSpeciesHigh]
+	and a
+	jr z, .native_name
+	ld a, [wTempMonSpecies]
+	newfarcall GetExtendedSpeciesName
+	jr .got_name
+.native_name
 	call GetPokemonName
+.got_name
 	xor a
 	ld [wUnusedEggHatchFlag], a
-	call GetBaseData
 	ld a, [wCurPartyMon]
 	ld hl, wPartyMon1
 	ld bc, PARTYMON_STRUCT_LENGTH
 	call AddNTimes
+	newfarcall GetRecordBaseData
 	push hl
 	ld bc, MON_MAXHP
 	add hl, bc
@@ -300,7 +322,6 @@ HatchEggs:
 	add hl, bc
 	xor a
 	ld [hli], a
-	ld [hl], a
 	pop hl
 	push hl
 	ld bc, MON_STAT_EXP - 1
@@ -477,6 +498,15 @@ GetEggMove:
 	jr .loop2
 
 .found_eggmove
+	ld a, [wEggMonSpeciesHigh]
+	and a
+	jr z, .native
+	ld a, [wEggMonSpecies]
+	newfarcall GetExtendedLearnset
+	jr .loop3
+.native
+	ld a, BANK(EvosAttacksPointers)
+	ld [wLearnsetBank], a
 	ld a, [wEggMonSpecies]
 	dec a
 	ld c, a
@@ -487,18 +517,18 @@ GetEggMove:
 	ld a, BANK(EvosAttacksPointers)
 	call GetFarWord
 .loop3
-	ld a, BANK("Evolutions and Attacks")
+	ld a, [wLearnsetBank]
 	call GetFarByte
 	inc hl
 	and a
 	jr nz, .loop3
 .loop4
-	ld a, BANK("Evolutions and Attacks")
+	ld a, [wLearnsetBank]
 	call GetFarByte
 	and a
 	jr z, .inherit_tmhm
 	inc hl
-	ld a, BANK("Evolutions and Attacks")
+	ld a, [wLearnsetBank]
 	call GetFarByte
 	ld b, a
 	ld a, [de]
@@ -520,7 +550,8 @@ GetEggMove:
 	cp b
 	jr nz, .loop5
 	ld [wPutativeTMHMMove], a
-	predef CanLearnTMHMMove
+	newfarcall GetEggBaseData
+	newfarcall CanLearnTMHMMoveWithBaseData
 	ld a, c
 	and a
 	jr z, .done
@@ -588,6 +619,8 @@ GetHeritableMoves:
 	push af
 	ld a, [wBreedMon2Species]
 	ld [wCurPartySpecies], a
+	ld a, [wBreedMon2SpeciesHigh]
+	ld [wTempMonSpeciesHigh], a
 	ld a, [wBreedMon2DVs]
 	ld [wTempMonDVs], a
 	ld a, [wBreedMon2DVs + 1]
@@ -604,6 +637,8 @@ GetHeritableMoves:
 	push af
 	ld a, [wBreedMon1Species]
 	ld [wCurPartySpecies], a
+	ld a, [wBreedMon1SpeciesHigh]
+	ld [wTempMonSpeciesHigh], a
 	ld a, [wBreedMon1DVs]
 	ld [wTempMonDVs], a
 	ld a, [wBreedMon1DVs + 1]
@@ -655,6 +690,14 @@ GetEggFrontpic:
 	predef_jump GetMonFrontpic
 
 GetHatchlingFrontpic:
+	ld [wCurPartySpecies], a
+	ld a, [wTempMonSpeciesHigh]
+	and a
+	jr z, .native
+	ld a, [wCurPartySpecies]
+	newfarjp GetExtendedFrontpic
+.native
+	ld a, [wCurPartySpecies]
 	push de
 	ld [wCurPartySpecies], a
 	ld [wCurSpecies], a

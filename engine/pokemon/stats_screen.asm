@@ -288,9 +288,8 @@ StatsScreen_CopyToTempMon:
 	ld a, [wMonType]
 	cp BUFFERMON
 	jr nz, .not_tempmon
-	ld a, [wBufferMonSpecies]
-	ld [wCurSpecies], a
-	call GetBaseData
+	ld hl, wBufferMon
+	newfarcall GetRecordBaseData
 	ld hl, wBufferMon
 	ld de, wTempMon
 	ld bc, PARTYMON_STRUCT_LENGTH
@@ -455,16 +454,26 @@ StatsScreen_InitUpperHalf:
 	xor a
 	ldh [hBGMapMode], a
 	ld a, [wBaseDexNo]
-	ld [wTextDecimalByte], a
 	ld [wCurSpecies], a
+	ld c, a
+	ld b, 0
+	ld a, [wTempMonSpeciesHigh]
+	and a
+	jr z, .got_number
+	newfarcall ExtendedNumberForDisplay
+.got_number
+	ld a, b
+	ld [wStringBuffer5], a
+	ld a, c
+	ld [wStringBuffer5 + 1], a
 	hlcoord 8, 0
 	ld [hl], '№'
 	inc hl
 	ld [hl], '.'
 	inc hl
 	hlcoord 10, 0
-	lb bc, PRINTNUM_LEADINGZEROS | 1, 3
-	ld de, wTextDecimalByte
+	lb bc, PRINTNUM_LEADINGZEROS | 2, 3
+	ld de, wStringBuffer5
 	call PrintNum
 	hlcoord 14, 0
 	call PrintLevel
@@ -480,7 +489,15 @@ StatsScreen_InitUpperHalf:
 	ld [hli], a
 	ld a, [wBaseDexNo]
 	ld [wNamedObjectIndex], a
+	ld a, [wTempMonSpeciesHigh]
+	and a
+	jr z, .native_name
+	ld a, [wTempMonSpecies]
+	newfarcall GetExtendedSpeciesName
+	jr .place_name
+.native_name
 	call GetPokemonName
+.place_name
 	call PlaceString
 	call StatsScreen_PlaceHorizontalDivider
 	call StatsScreen_PlacePageSwitchArrows
@@ -1057,6 +1074,23 @@ BluePageHappinessText:
 	db "Happiness@"
 
 StatsScreen_PlaceFrontpic:
+	ld a, [wCurPartySpecies]
+	cp EGG
+	jr z, .native_art
+	ld a, [wTempMonSpeciesHigh]
+	and a
+	jr z, .native_art
+	ld a, [wTempMonSpecies]
+	newfarcall LoadExtendedFrontpic
+	call SetDefaultBGPAndOBP
+	xor a
+	ld [wBoxAlignment], a
+	ldh [hGraphicStartTile], a
+	hlcoord 0, 0
+	lb bc, 7, 7
+	predef PlaceGraphic
+	ret
+.native_art
 	ld hl, wTempMonDVs
 	predef GetUnownLetter
 	call StatsScreen_GetAnimationParam

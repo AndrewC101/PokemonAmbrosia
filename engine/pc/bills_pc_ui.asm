@@ -708,20 +708,18 @@ BillsPC_GetStorageBoxMonIconData:
 	inc hl
 	assert SAVEMON_ALTSPECIES == SAVEMON_PKRUS + MON_PALETTE_RECORD_SIZE + 1
 	ld a, [hl]
-	and a
-	jr nz, .got_species
+	ld b, a
 	ld a, [wBufferMonSpecies]
-.got_species
-	; Icon rendering only needs a safe species id for icon/palette lookup.
-	; Treat malformed payload species like an Egg until the full decode path
-	; gets a chance to surface a Bad Egg on selection.
-	cp EGG
-	jr z, .store_species
-	cp NUM_POKEMON + 1
-	jr c, .store_species
+	ld c, a
+	ld a, b
+	newfarcall DecodeBoxSpecies
+	jr nc, .store_species
 	ld a, EGG
+	ld b, 0
 .store_species
 	ld [wBufferMonAltSpecies], a
+	ld a, b
+	ld [wBufferMonSpeciesHigh], a
 	call CloseSRAM
 
 	pop bc

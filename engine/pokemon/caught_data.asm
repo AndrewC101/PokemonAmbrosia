@@ -148,10 +148,11 @@ BuildGiftMonIntoStorage::
 	push bc
 
 	ld a, [wCurPartySpecies]
-	ld [wCurSpecies], a
-	call GetBaseData
+	newfarcall GetIncomingSpeciesBaseData
 	ld a, [wCurPartySpecies]
 	ld [wBufferMonSpecies], a
+	ld a, [wGiftSpeciesHigh]
+	ld [wBufferMonSpeciesHigh], a
 
 	ld a, [wCurItem]
 	ld [wBufferMonItem], a
@@ -253,7 +254,7 @@ BuildGiftMonIntoStorage::
 
 	ld a, [wCurPartySpecies]
 	ld [wNamedObjectIndex], a
-	call GetPokemonName
+	newfarcall GetIncomingSpeciesName
 	ld hl, wStringBuffer1
 	ld de, wBufferMonNickname
 	ld bc, MON_NAME_LENGTH
@@ -272,6 +273,13 @@ BuildGiftMonIntoStorage::
 	call SetBoxmonOrEggmonCaughtData
 
 	newfarcall UpdateStorageBoxMonFromTemp
+	ld a, [wGiftSpeciesHigh]
+	and a
+	jr z, .register_native
+	newfarcall RecordIncomingExtendedCaught
+	scf
+	ret
+.register_native
 	ld a, [wCurPartySpecies]
 	ld [wTempSpecies], a
 	dec a

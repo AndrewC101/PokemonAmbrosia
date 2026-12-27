@@ -163,6 +163,7 @@ TryWildEncounter::
 .no_battle
 	xor a ; BATTLETYPE_NORMAL
 	ld [wTempWildMonSpecies], a
+	ld [wScriptedWildSpeciesHigh], a
 	ld [wBattleType], a
 	ld a, 1
 	and a
@@ -270,8 +271,20 @@ ChooseWildEncounter:
 ; Store the level
 ;.ok
 	ld a, b
+	and $7f
 	ld [wCurPartyLevel], a
+	ld a, b
+	rlca
+	and 1
+	ld [wScriptedWildSpeciesHigh], a
 	ld b, [hl]
+	jr z, .native_slot
+	ld a, b
+	dec a
+	cp NUM_EXTENDED_SPECIES
+	jr c, .loadwildmon
+	jr .nowildbattle
+.native_slot
 	ld a, b
 	call ValidateTempWildMonSpecies
 	jr c, .nowildbattle
@@ -491,6 +504,8 @@ RandomUnseenWildMon:
 	add hl, bc
 	add hl, bc
 ; We now have the pointer to one of the last (rarest) three wild Pokemon found in that area.
+	bit 7, [hl]
+	jr nz, .expanded_rumor
 	inc hl
 	ld c, [hl] ; Contains the species index of this rare Pokemon
 	pop hl
@@ -499,9 +514,15 @@ RandomUnseenWildMon:
 	inc hl ; Species index of the most common Pokemon on that route
 	ld b, 4
 .loop2
-	ld a, [hli]
+	dec hl
+	bit 7, [hl]
+	inc hl
+	jr nz, .next_common
+	ld a, [hl]
 	cp c ; Compare this most common Pokemon with the rare one stored in c.
 	jr z, .done
+.next_common
+	inc hl
 	inc hl
 	dec b
 	jr nz, .loop2
@@ -524,6 +545,26 @@ RandomUnseenWildMon:
 	ld [wScriptVar], a
 	ret
 
+.expanded_rumor
+	inc hl
+	ld a, [hl]
+	pop hl
+	push af
+	newfarcall CheckExpandedSeenMon
+	jr nz, .known_expanded
+	pop af
+	push af
+	ld de, wStringBuffer1
+	call CopyName1
+	pop af
+	newfarcall GetExtendedSpeciesName
+	ld hl, .JustSawSomeRareMonText
+	call PrintText
+	xor a
+	ld [wScriptVar], a
+	ret
+.known_expanded
+	pop af
 .done
 	ld a, $1
 	ld [wScriptVar], a

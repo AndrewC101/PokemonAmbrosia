@@ -1,7 +1,6 @@
 CalcLevel:
-	ld a, [wTempMonSpecies]
-	ld [wCurSpecies], a
-	call GetBaseData
+	ld hl, wTempMon
+	newfarcall GetRecordBaseData
 	ld d, 1
 .next_level
 	inc d

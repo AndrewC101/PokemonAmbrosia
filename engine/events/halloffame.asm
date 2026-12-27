@@ -30,6 +30,8 @@ HallOfFame::
 	xor a
 	ld [wGameLogicPaused], a
 	call AnimateHallOfFame
+	xor a
+	ld [wExpandedDex], a
 	pop af
 	ld b, a
 	farcall Credits
@@ -145,6 +147,11 @@ GetHallOfFamePartyAtDE:
 	xor a
 	call ByteFill
 	pop de
+	push de
+	ld a, $40
+	ld [wHOFSpeciesWriteMask], a
+	ld a, 1
+	ld [wHOFSpeciesWriteBit], a
 	ld a, [wHallOfFameCount]
 	ld [de], a
 	inc de
@@ -171,9 +178,19 @@ GetHallOfFamePartyAtDE:
 	ld c, l
 	ld b, h
 
-	ld hl, MON_SPECIES
+	ld hl, MON_SPECIES_HIGH
 	add hl, bc
 	ld a, [hl]
+	and a
+	jr z, .save_species
+	ld hl, wHOFSpeciesWriteMask
+	ld a, [wHOFSpeciesWriteBit]
+	or [hl]
+	ld [hl], a
+.save_species
+	ld hl, wHOFSpeciesWriteBit
+	sla [hl]
+	ld a, [bc]
 	ld [de], a
 	inc de
 
@@ -223,6 +240,54 @@ GetHallOfFamePartyAtDE:
 .done
 	ld a, -1
 	ld [de], a
+	pop hl
+	ld bc, HOF_LENGTH - 1
+	add hl, bc
+	ld a, [wHOFSpeciesWriteMask]
+	ld [hl], a
+	ret
+
+ReadHallOfFameSpecies::
+	push hl
+	push bc
+	push de
+	push af
+	xor a
+	ld [wExpandedDex], a
+	ld [wTempMonSpeciesHigh], a
+	ld a, [wHallOfFameTempEnd]
+	and $c0
+	cp $40
+	jr nz, .legacy
+	ld hl, wHallOfFameTempEnd
+	ld a, [wHallOfFameMonCounter]
+	ld c, a
+	ld b, CHECK_FLAG
+	ld d, 0
+	predef SmallFarFlagAction
+	ld a, c
+	and a
+	jr z, .unflagged
+	pop af
+	jr .expanded
+.unflagged
+	pop af
+	jr .done
+.legacy
+	pop af
+	cp $fe
+	jr nz, .done
+	ld a, LOW(CHIKORITA)
+.expanded
+	ld b, 1
+	ld hl, wExpandedDex
+	ld [hl], b
+	ld hl, wTempMonSpeciesHigh
+	ld [hl], b
+.done
+	pop de
+	pop bc
+	pop hl
 	ret
 
 AnimateHOFMonEntrance:
@@ -231,6 +296,7 @@ AnimateHOFMonEntrance:
 	farcall ResetDisplayBetweenHallOfFameMons
 	pop hl
 	ld a, [hli]
+	call ReadHallOfFameSpecies
 	ld [wTempMonSpecies], a
 	ld [wCurPartySpecies], a
 	inc hl
@@ -246,7 +312,7 @@ AnimateHOFMonEntrance:
 	ld a, ' '
 	call ByteFill
 	ld de, vTiles2 tile $31
-	predef GetMonBackpic
+	newfarcall GetDexMonBackpic
 	ld a, $31
 	ldh [hGraphicStartTile], a
 	hlcoord 6, 6
@@ -270,7 +336,7 @@ AnimateHOFMonEntrance:
 	ld a, ' '
 	call ByteFill
 	hlcoord 6, 5
-	call _PrepMonFrontpic
+	newfarcall PrepDexMonFrontpic
 	call WaitBGMap
 	xor a
 	ldh [hBGMapMode], a
@@ -305,12 +371,16 @@ _HallOfFamePC:
 	ld [wJumptableIndex], a
 .MasterLoop:
 	call LoadHOFTeam
-	ret c
+	jr c, .pc_done
 	call .DisplayTeam
-	ret c
+	jr c, .pc_done
 	ld hl, wJumptableIndex
 	inc [hl]
 	jr .MasterLoop
+.pc_done
+	xor a
+	ld [wExpandedDex], a
+	ret
 
 .DisplayTeam:
 	xor a
@@ -409,13 +479,15 @@ _HallOfFamePC:
 	db "    -Time Famer@"
 
 HOF_PlayCry::
+	ld a, [wExpandedDex]
+	and a
+	jr nz, .cry
 	ld a, [wCurPartySpecies]
-	cp EGG
-	jr z, .fail
 	call IsAPokemon
 	jr c, .fail
+.cry
 	ld a, [wCurPartySpecies]
-	call PlayMonCry2
+	newfarcall PlayDexMonCry
 	ret
 
 .fail
@@ -453,6 +525,7 @@ DisplayHOFMon:
 	xor a
 	ldh [hBGMapMode], a
 	ld a, [hli]
+	call ReadHallOfFameSpecies
 	ld [wTempMonSpecies], a
 	ld a, [hli]
 	ld [wTempMonID], a
@@ -481,25 +554,28 @@ DisplayHOFMon:
 	call Textbox
 	ld a, [wTempMonSpecies]
 	ld [wCurPartySpecies], a
-	ld [wTextDecimalByte], a
+	newfarcall DexNumberForDisplay
+	ld a, b
+	ld [wStringBuffer5], a
+	ld a, c
+	ld [wStringBuffer5 + 1], a
 	ld hl, wTempMonDVs
 	predef GetUnownLetter
 	xor a
 	ld [wBoxAlignment], a
 	hlcoord 6, 5
-	call _PrepMonFrontpic
-	ld a, [wCurPartySpecies]
-	cp EGG
-	jr z, .print_id_no
+	newfarcall PrepDexMonFrontpic
 	hlcoord 1, 13
 	ld a, '№'
 	ld [hli], a
 	ld [hl], '<DOT>'
 	hlcoord 3, 13
-	ld de, wTextDecimalByte
-	lb bc, PRINTNUM_LEADINGZEROS | 1, 3
+	ld de, wStringBuffer5
+	lb bc, PRINTNUM_LEADINGZEROS | 2, 3
 	call PrintNum
-	call GetBasePokemonName
+	ld a, [wCurPartySpecies]
+	ld [wNamedObjectIndex], a
+	newfarcall GetDexPokemonName
 	hlcoord 7, 13
 	call PlaceString
 	ld a, TEMPMON

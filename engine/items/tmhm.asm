@@ -117,7 +117,7 @@ ChooseMonToLearnTMHM_NoRefresh:
 	jr .loopback
 
 TeachTMHM:
-	predef CanLearnTMHMMove
+	newfarcall CanSelectedPartyLearnTMHM
 
 	push bc
 	ld a, [wCurPartyMon]

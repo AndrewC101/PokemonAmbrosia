@@ -41,7 +41,7 @@ CheckCanLearnMoveTutorMove:
 	ld hl, .MenuHeader
 	call LoadMenuHeader
 
-	predef CanLearnTMHMMove
+	newfarcall CanSelectedPartyLearnTMHM
 
 	push bc
 	ld a, [wCurPartyMon]

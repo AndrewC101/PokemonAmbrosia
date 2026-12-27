@@ -255,4 +255,8 @@ NewPokedexOrder:
 	db ZYGARDE
 	db MEWTWO
 	db ARCEUS
-	assert_table_length NUM_POKEMON
+	species_id CHIKORITA
+	species_id BAYLEEF
+	species_id MEGANIUM
+	assert_table_length NUM_POKEMON + 2 * NUM_EXTENDED_SPECIES
+NewPokedexOrderEnd:

@@ -17,6 +17,18 @@ LoadMonRecordPalette::
 	push de
 	ld de, wMonResolvedPalette
 	call CopyMonRecordMiddleColors
+	jr FinishMonRecordPalette
+
+LoadExtendedDefaultPalette::
+	push de
+	ld de, wMonResolvedPalette
+	call CopyExtendedMiddleColors
+	jr FinishMonRecordPalette
+
+LoadExtendedRecordPalette::
+	push de
+	ld de, wMonResolvedPalette
+	call CopyExtendedRecordMiddleColors
 FinishMonRecordPalette:
 	pop de
 	ld hl, wMonResolvedPalette
@@ -31,6 +43,32 @@ CopyMonRecordMiddleColors::
 	push de
 	call CopyMonDefaultMiddleColors
 	jr ApplyMonRecordMiddleColors
+
+CopyExtendedRecordMiddleColors::
+	push hl
+	push de
+	call CopyExtendedMiddleColors
+	jr ApplyMonRecordMiddleColors
+
+CopyExtendedMiddleColors:
+	push de
+	push bc
+	newfarcall GetExtendedPalettePointer
+	ld h, d
+	ld l, e
+	pop bc
+	push af
+	push hl
+	newfarcall CheckShininess
+	pop hl
+	jr nc, .color
+	ld bc, 2 * COLOR_SIZE
+	add hl, bc
+.color
+	pop af
+	pop de
+	ld bc, 2 * COLOR_SIZE
+	jp FarCopyBytes
 
 CopyMonDefaultMiddleColors:
 	newfarcall GetPlayerOrMonPalettePointer
@@ -92,6 +130,15 @@ LoadBattleMonNormalShinyOrCustomPalette::
 	ld c, l
 	ld b, h
 	pop hl
+	ld a, [wBattleMonSpeciesHigh]
+	and a
+	jr z, .native
+	push de
+	ld de, wMonResolvedPalette
+	ld a, [wBattleMonSpecies]
+	call CopyExtendedRecordMiddleColors
+	jp FinishMonRecordPalette
+.native
 	ld a, [wTempBattleMonSpecies]
 	jp LoadMonRecordPalette
 
@@ -127,6 +174,15 @@ LoadEnemyMonNormalShinyOrCustomPalette::
 	call CopyEnemyMonRecordMiddleColors
 	jp FinishMonRecordPalette
 .wild
+	ld a, [wEnemyMonSpeciesHigh]
+	and a
+	jr z, .native_wild
+	push de
+	ld de, wMonResolvedPalette
+	ld a, [wEnemyMonSpecies]
+	call CopyExtendedMiddleColors
+	jp FinishMonRecordPalette
+.native_wild
 	ld a, [wTempEnemyMonSpecies]
 	newfarcall GetEnemyMonNormalOrShinyPalettePointer
 	newfarjp LoadPalette_White_Col1_Col2_Black
@@ -135,6 +191,10 @@ LoadEnemyMonNormalShinyOrCustomPalette::
 	jp LoadMonDefaultPalette
 
 CopyEnemyMonRecordMiddleColors:
+	ld a, [wEnemyMonSpeciesHigh]
+	and a
+	ld a, [wEnemyMonSpecies]
+	jp nz, CopyExtendedRecordMiddleColors
 	push hl
 	push de
 	ld a, [wTempEnemyMonSpecies]
@@ -304,6 +364,10 @@ LoadHallOfFameMonPalette::
 	ld a, [wCurPartySpecies]
 	ld bc, wTempMonDVs
 	ld de, wBGPals1
+	ld a, [wExpandedDex]
+	and a
+	ld a, [wCurPartySpecies]
+	jp nz, LoadExtendedRecordPalette
 	jp LoadMonRecordPalette
 .default
 	ld a, [wCurPartySpecies]

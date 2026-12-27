@@ -265,3 +265,12 @@ CelebiPokedexEntry::     INCLUDE "data/pokemon/dex_entries/celebi.asm"
 RayquazaPokedexEntry::     INCLUDE "data/pokemon/dex_entries/rayquaza.asm"
 MewtwoPokedexEntry::   INCLUDE "data/pokemon/dex_entries/mewtwo.asm"
 ArceusPokedexEntry::     INCLUDE "data/pokemon/dex_entries/arceus.asm"
+
+SECTION "Chikorita Pokedex entry", ROMX
+ChikoritaPokedexEntry:: INCLUDE "data/pokemon/dex_entries/chikorita.asm"
+
+SECTION "Bayleef Pokedex entry", ROMX
+BayleefPokedexEntry:: INCLUDE "data/pokemon/dex_entries/bayleef.asm"
+
+SECTION "Meganium Pokedex entry", ROMX
+MeganiumPokedexEntry:: INCLUDE "data/pokemon/dex_entries/meganium.asm"

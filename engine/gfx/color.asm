@@ -366,9 +366,7 @@ GetStatusConditionIndex_Colour:
 	inc a ; 1
 	ret
 .poison
-	inc de
-	ld a, [de]
-	bit 0, a
+	bit MON_TOXIC_F, b
 	ld a, 1
 	ret z
 	ld a, 7 ; Toxic
@@ -1085,7 +1083,7 @@ GetTrainerPalettePointer:
 	ret
 
 LoadDexGridMonPalette::
-	call _GetMonPalettePointer
+	call GetDexMonPalettePointer
 	ld a, [wBattleTimeOfDay]
 	push af
 	xor a
@@ -1097,6 +1095,26 @@ LoadDexGridMonPalette::
 
 GetMonPalettePointer:
 	call _GetMonPalettePointer
+	ret
+
+GetDexMonPalettePointer:
+	ld b, a
+	ld a, [wExpandedDex]
+	and a
+	ld a, b
+	jr z, .native
+	and a
+	jr z, .native
+	cp NUM_EXTENDED_SPECIES + 1
+	jr nc, .native
+	newfarjp GetExtendedDexPalette
+.native
+	call _GetMonPalettePointer
+	ld a, [wPokedexShinyToggle]
+	rrca
+	ret nc
+	ld bc, 2 * COLOR_SIZE
+	add hl, bc
 	ret
 
 BattleObjectPals:
@@ -1769,11 +1787,16 @@ INCLUDE "gfx/diploma/diploma.pal"
 PartyMenuOBPals:
 INCLUDE "gfx/stats/party_menu_ob.pal"
 
+PUSHS
+SECTION "Unused title palettes", ROMX
+
 UnusedGSTitleBGPals:
 INCLUDE "gfx/title/unused_gs_bg.pal"
 
 UnusedGSTitleOBPals:
 INCLUDE "gfx/title/unused_gs_fg.pal"
+
+POPS
 
 MalePokegearPals:
 INCLUDE "gfx/pokegear/pokegear.pal"

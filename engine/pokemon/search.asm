@@ -76,6 +76,9 @@ CheckOwnMonAnywhere:
 .loop
 	newfarcall GetStorageBoxMon
 	jr z, .next
+	ld a, [wBufferMonSpeciesHigh]
+	and a
+	jr nz, .next
 
 	; Check if the species is correct
 	ld hl, wBufferMonAltSpecies

@@ -280,9 +280,19 @@ String_pokemon:
 ; these give a first byte of 16 in the 16 bit weight register
 
 DisplayAbility:
+	ld a, [wTempMonSpeciesHigh]
+	and a
+	jr z, .native
+	ld a, [wTempMonSpecies]
+	ld e, EXT_DEX_ENTRY
+	newfarcall GetExtendedPointer
+	ld b, a
+	jr .entry
+.native
 	ld a, [wTempSpecies]
 	ld b, a
-	call GetDexEntryPointer
+	call GetDexEntryPointer.native
+.entry
 	ld a, b
 	push af
 
@@ -392,7 +402,7 @@ DisplayFoeNameAndAbility:
 
 	ld a, [wCurSpecies]
 	ld [wNamedObjectIndex], a
-	call GetPokemonName
+	newfarcall GetDexPokemonName
 	hlcoord 2, 2
 	call PlaceFarString ; mon species
 	ret
@@ -402,6 +412,15 @@ POKeString: ; unreferenced
 
 GetDexEntryPointer:
 ; return dex entry pointer b:de
+	ld a, [wExpandedDex]
+	and a
+	jr z, .native
+	ld a, b
+	ld e, EXT_DEX_ENTRY
+	newfarcall GetExtendedPointer
+	ld b, a
+	ret
+.native
 	push hl
 	ld hl, PokedexDataPointerTable
 	ld a, b
@@ -466,7 +485,7 @@ endr
 	ret
 
 DisplayDexMonType_CustomGFX:
-	call GetBaseData
+	newfarcall GetDexBaseData
 	ld a, [wBaseType1]
 
 	ld c, a ; farcall will clobber a for the bank

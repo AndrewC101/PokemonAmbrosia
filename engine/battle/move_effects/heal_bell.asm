@@ -17,14 +17,12 @@ BattleCommand_HealBell:
 	call GetBattleVarAddr
 	xor a
 	ld [hli], a
-	ld [hl], a
 	ld h, d
 	ld l, e
 	ld bc, PARTYMON_STRUCT_LENGTH - 1
 	ld d, PARTY_LENGTH
 .loop
 	ld [hli], a
-	ld [hl], a
 	add hl, bc
 	dec d
 	jr nz, .loop

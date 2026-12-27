@@ -2512,8 +2512,7 @@ FaintYourPokemon:
 
 	ld a, $f0
 	ld [wCryTracks], a
-	ld a, [wBattleMonSpecies]
-	call PlayStereoCry
+	newfarcall PlayPlayerBattleCry
 	ld de, SFX_KINESIS
 	call PlaySFX
 .skipPlayerFaintCry
@@ -2540,8 +2539,7 @@ FaintEnemyPokemon:
 
 	ld a, $f
 	ld [wCryTracks], a
-	ld a, [wTempEnemyMonSpecies]
-	call PlayStereoCry
+	newfarcall PlayEnemyBattleCry
 	ld de, SFX_KINESIS
 	call PlaySFX
 .skipEnemyFaintCry
@@ -4010,9 +4008,16 @@ OfferSwitch:
 	ld a, [wCurPartyMon]
 	push af
 	callfar Battle_GetTrainerName
+	ld a, [wEnemyMonSpeciesHigh]
+	and a
 	ld a, [wEnemyMonSpecies]
+	jr nz, .expanded_name
 	ld [wNamedObjectIndex], a
 	call GetPokemonName
+	jr .got_name
+.expanded_name
+	newfarcall GetExtendedSpeciesName
+.got_name
 	ld hl, wStringBuffer1
 	ld de, wStringBuffer2
 	ld bc, MON_NAME_LENGTH
@@ -4110,8 +4115,7 @@ ShowSetEnemyMonAndSendOutAnimation:
 
 	ld a, $f
 	ld [wCryTracks], a
-	ld a, [wTempEnemyMonSpecies]
-	call PlayStereoCry
+	newfarcall PlayEnemyBattleCry
 
 .skip_cry
 	call UpdateEnemyHUD
@@ -4222,8 +4226,9 @@ InitBattleMon:
 	ld a, [wBattleMonSpecies]
 	ld [wTempBattleMonSpecies], a
 	ld [wCurPartySpecies], a
-	ld [wCurSpecies], a
-	call GetBaseData
+	ld a, [wBattleMonSpeciesHigh]
+	ld [wTempBattleMonSpeciesHigh], a
+	newfarcall GetBattleMonBaseData
 	ld a, [wBaseType1]
 	ld [wBattleMonType1], a
 	ld a, [wBaseType2]
@@ -4299,9 +4304,7 @@ ResetPlayerStatLevels:
 
 InitEnemyMon:
 	newfarcall CopyEnemyPartyBattleFields
-	ld a, [wEnemyMonSpecies]
-	ld [wCurSpecies], a
-	call GetBaseData
+	newfarcall GetEnemyMonBaseData
 	ld hl, wOTPartyMonNicknames
 	ld a, [wCurPartyMon]
 	call SkipNames
@@ -4402,6 +4405,13 @@ SendOutPlayerMon:
 	jr nz, .statused
 	ld a, $f0
 	ld [wCryTracks], a
+	ld a, [wTempBattleMonSpeciesHigh]
+	and a
+	jr z, .native_cry
+	ld a, [wTempBattleMonSpecies]
+	newfarcall PlayExtendedSpeciesCry
+	jr .statused
+.native_cry
 	ld a, [wCurPartySpecies]
 	call PlayStereoCry
 
@@ -4445,13 +4455,10 @@ endr
 
 RestorePersistedToxicSubstatus:
 	; hl = active mon status byte, de = side's substatus5, bc = toxic counter.
-	; The battle struct's second status byte mirrors the party struct's
-	; otherwise-unused byte and persists whether the poison is Toxic or normal.
 	ld a, [hl]
 	bit PSN, a
 	ret z
-	inc hl
-	bit 0, [hl]
+	bit MON_TOXIC_F, [hl]
 	ret z
 	ld h, d
 	ld l, e
@@ -4633,8 +4640,7 @@ SpikesDamage:
 
 ; Apply Toxic poison and persist that this poison should stay toxic on later switch-ins.
 	set PSN, [hl]
-	inc hl
-	set 0, [hl]
+	set MON_TOXIC_F, [hl]
 	ld a, BATTLE_VARS_SUBSTATUS5
 	call GetBattleVarAddr
 	set SUBSTATUS_TOXIC, [hl]
@@ -4782,6 +4788,16 @@ SwitchInEffects:
 
 	farcall BattleCommand_FlameOrb
 
+	ldh a, [hBattleTurn]
+	and a
+	jr nz, .enemy_species
+	newfarcall GetPlayerSpecies
+	jr .check_expanded
+.enemy_species
+	newfarcall GetEnemySpecies
+.check_expanded
+	bit 0, b
+	jp nz, .expanded_switch
     call GetCurrentMonCore
 	ld c, a
 	ld de, 1
@@ -5025,6 +5041,20 @@ SwitchInEffects:
 .lightScreen
     farcall LightScreenSwitch
     ret
+.expanded_switch
+	ld a, c
+	newfarcall GetExtendedSwitchEffects
+	bit 0, a
+	jp nz, .atkDown
+	bit 1, a
+	jp nz, .spAtkDown
+	and SWITCH_IN_REFLECT | SWITCH_IN_LIGHT_SCREEN
+	ret z
+	cp SWITCH_IN_REFLECT
+	jr z, .reflect
+	cp SWITCH_IN_LIGHT_SCREEN
+	jr z, .lightScreen
+	jr .bothScreens
 .safeguard
     farcall SafeguardSwitch
     ret
@@ -5414,7 +5444,6 @@ UseHeldStatusHealingItem:
 	ret z
 	xor a
 	ld [hli], a
-	ld [hl], a
 	push bc
 	call UpdateOpponentInParty
 	pop bc
@@ -5715,8 +5744,7 @@ PrintPlayerHUD:
 	call GetPartyLocation
 	ld a, [hl]
 	ld [wCurPartySpecies], a
-	ld [wCurSpecies], a
-	call GetBaseData
+	newfarcall GetRecordBaseData
 
 	pop hl
 	dec hl
@@ -5777,7 +5805,7 @@ DrawEnemyHUD:
 	ld a, [wTempEnemyMonSpecies]
 	ld [wCurSpecies], a
 	ld [wCurPartySpecies], a
-	call GetBaseData
+	newfarcall GetEnemyMonBaseData
 	ld de, wEnemyMonNickname
 	hlcoord 1, 0
 	call Battle_DummyFunction
@@ -5815,9 +5843,7 @@ DrawEnemyHUD:
 	ld a, [wBattleMode]
 	dec a
 	jr nz, .skip_caught_icon
-	ld a, [wTempEnemyMonSpecies]
-	dec a
-	call CheckCaughtMon
+	newfarcall CheckEnemyCaught
 	jr z, .skip_caught_icon
 	hlcoord 1, 1
 	ld [hl], $5d
@@ -7085,7 +7111,19 @@ LoadEnemyMon:
 	ld [wCurPartySpecies], a
 
 ; Grab the BaseData for this species
-	call GetBaseData
+	ld a, [wBattleMode]
+	cp TRAINER_BATTLE
+	jr nz, .wild_species
+	ld a, [wCurPartyMon]
+	ld hl, wOTPartyMon1SpeciesHigh
+	call GetPartyLocation
+	ld a, [hl]
+	jr .got_species
+.wild_species
+	ld a, [wScriptedWildSpeciesHigh]
+.got_species
+	ld [wEnemyMonSpeciesHigh], a
+	newfarcall GetEnemyMonBaseData
 
 ; Let's get the item:
 
@@ -7262,9 +7300,7 @@ LoadEnemyMon:
 	ld hl, wEnemyMonStatus
 	ld [hli], a
 
-; Unused byte
-	xor a
-	ld [hli], a
+	inc hl
 
 ; Full HP..
 	ld a, [wEnemyMonMaxHP]
@@ -7398,7 +7434,7 @@ LoadEnemyMon:
 	call AddNTimes
 	jr .got_nickname
 .no_nickname
-	call GetPokemonName
+	newfarcall GetIncomingSpeciesName
 	ld hl, wStringBuffer1
 .got_nickname
 	ld de, wEnemyMonNickname
@@ -7410,6 +7446,13 @@ LoadEnemyMon:
     cp BATTLETYPE_BATTLE_FRONTIER
     jr z, .skipSeen
 
+	ld a, [wEnemyMonSpeciesHigh]
+	and a
+	jr z, .nativeSeen
+	ld a, [wEnemyMonSpecies]
+	newfarcall SetExpandedSeenMon
+	jr .skipSeen
+.nativeSeen
 	ld a, [wTempEnemyMonSpecies]
 	dec a
 	ld c, a
@@ -8225,14 +8268,9 @@ GiveExperiencePoints:
 	ld [hl], a
 
 .no_exp_overflow
-	ld a, [wCurPartyMon]
-	ld e, a
-	ld d, 0
-	ld hl, wPartySpecies
-	add hl, de
-	ld a, [hl]
-	ld [wCurSpecies], a
-	call GetBaseData
+	ld h, b
+	ld l, c
+	newfarcall GetRecordBaseData
 	push bc
 	ld a, [wLevelCap]
     ld d, a
@@ -8291,7 +8329,7 @@ GiveExperiencePoints:
 	ld a, [hl]
 	ld [wCurSpecies], a
 	ld [wTempSpecies], a ; unused?
-	call GetBaseData
+	newfarcall GetRecordBaseData
 	ld hl, MON_MAXHP + 1
 	add hl, bc
 	ld a, [hld]
@@ -8974,6 +9012,12 @@ DropPlayerSub:
 	and a
 	ld hl, BattleAnimCmd_MinimizeOpp
 	jr nz, GetBattleMonBackpic_DoAnim
+	ld a, [wBattleMonSpeciesHigh]
+	and a
+	jr z, .native_pic
+	ld a, [wBattleMonSpecies]
+	newfarjp LoadExtendedBackpic
+.native_pic
 	ld a, [wCurPartySpecies]
 	push af
 	ld a, [wBattleMonSpecies]
@@ -9008,6 +9052,12 @@ DropEnemySub:
 	and a
 	ld hl, BattleAnimCmd_MinimizeOpp
 	jr nz, GetEnemyMonFrontpic_DoAnim
+	ld a, [wEnemyMonSpeciesHigh]
+	and a
+	jr z, .native_pic
+	ld a, [wEnemyMonSpecies]
+	newfarjp LoadExtendedFrontpic
+.native_pic
 
 	; This redraw helper needs enemy species context to rebuild the frontpic,
 	; but callers do not expect it to leak that species into generic globals.
@@ -9255,8 +9305,7 @@ InitEnemyWildmon:
 	ld a, [wUnownLetter]
 	ld [wFirstUnownSeen], a
 .skip_unown
-	ld de, vTiles2
-	predef GetAnimatedFrontpic
+	call GetEnemyMonFrontpic
 	xor a
 	ld [wTrainerClass], a
 	ldh [hGraphicStartTile], a
@@ -9469,8 +9518,7 @@ BattleStartMessage:
 
 	ld a, $f
 	ld [wCryTracks], a
-	ld a, [wTempEnemyMonSpecies]
-	call PlayStereoCry
+	newfarcall PlayEnemyBattleCry
 
 ;.skip_cry
 	; Skip PokemonAttacked text when minimum battle text is on.

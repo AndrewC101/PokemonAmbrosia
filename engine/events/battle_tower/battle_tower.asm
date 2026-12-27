@@ -398,15 +398,12 @@ ReadBTTrainerParty:
 	ld a, -1
 	ld [bc], a
 
-	; Battle Tower teams must always enter with a clean major status. Clear the
-	; toxic-persistence shadow byte too, after all serialized data is copied.
 	ld hl, wOTPartyMon1Status
-	ld de, PARTYMON_STRUCT_LENGTH - 1 ; from this mon's unused byte to the next status
+	ld de, PARTYMON_STRUCT_LENGTH - 1
 	ld b, PARTY_LENGTH
 	xor a
 .clear_status_loop
-	ld [hli], a ; status; hl advances to the toxic-persistence shadow byte
-	ld [hl], a
+	ld [hli], a
 	add hl, de
 	dec b
 	jr nz, .clear_status_loop

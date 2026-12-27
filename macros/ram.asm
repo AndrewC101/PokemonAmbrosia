@@ -1,5 +1,6 @@
 ; Structures in RAM
 
+
 MACRO? flag_array
 	ds ((\1) + 7) / 8
 ENDM
@@ -77,6 +78,7 @@ ENDM
 MACRO party_struct
 	box_struct \1
 \1Status::         db
+\1SpeciesHigh::
 \1Unused::         db
 \1HP::             dw
 \1MaxHP::          dw
@@ -130,7 +132,8 @@ MACRO battle_struct
 \1PP::        ds NUM_MOVES
 \1Happiness:: db
 \1Level::     db
-\1Status::    ds 2
+\1Status::    db
+\1SpeciesHigh:: db
 \1HP::        dw
 \1MaxHP::     dw
 \1Stats:: ; big endian

@@ -29,6 +29,20 @@ MACRO? assert_power_of_2
 	assert (\1) & ((\1) - 1) == 0, "\1 must be a power of 2"
 ENDM
 
+MACRO species_id
+	if HIGH(\1)
+		assert HIGH(\1) == 1 && LOW(\1) > 0 && LOW(\1) <= NUM_EXTENDED_SPECIES
+		db EGG
+	endc
+	db LOW(\1)
+ENDM
+
+MACRO wildmon
+	assert \1 > 0 && \1 < $80
+	assert HIGH(\2) == 0 || (HIGH(\2) == 1 && LOW(\2) > 0 && LOW(\2) <= NUM_EXTENDED_SPECIES)
+	db \1 | (HIGH(\2) << 7), LOW(\2)
+ENDM
+
 ; Constant data (db, dw, dl) macros
 
 MACRO? dwb
@@ -131,5 +145,28 @@ MACRO? sine_table
 ; \1 samples of sin(x) from x=0 to x<0.5 turns (pi radians)
 	for? x, \1
 		dw sin(x * 0.5 / (\1))
+	endr
+ENDM
+
+; used in data/pokemon/base_stats/*.asm
+MACRO tmhm
+	; initialize bytes to 0
+	for n, (NUM_TM_HM_TUTOR + 7) / 8
+		DEF _tm{d:n} = 0
+	endr
+	; set bits of bytes
+	rept _NARG
+		if DEF(\1_TMNUM)
+			DEF n = (\1_TMNUM - 1) / 8
+			DEF i = (\1_TMNUM - 1) % 8
+			DEF _tm{d:n} |= 1 << i
+		else
+			fail "\1 is not a TM, HM, or tutor move"
+		endc
+		shift
+	endr
+	; output bytes
+	for n, (NUM_TM_HM_TUTOR + 7) / 8
+		db _tm{d:n}
 	endr
 ENDM

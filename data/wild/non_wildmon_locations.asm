@@ -193,7 +193,6 @@ EventWildMons::
 	specialencounter ARCANINE, -1, ROUTE_39, OverworldEncounterDescription
 	specialencounter SHROOMISH, -1, ROUTE_33, OverworldEncounterDescription
 	specialencounter BRELOOM, -1, ROUTE_43, OverworldEncounterDescription
-	specialencounter MEOWTH, -1, ROUTE_29, OverworldEncounterDescription
 	specialencounter MEOWTH, -1, VIOLET_CITY, OverworldEncounterShiny50Description
 	specialencounter PERSIAN, -1, ROUTE_30, OverworldEncounter50Description
 	specialencounter SNOVER, -1, ROUTE_33, OverworldEncounterDescription
@@ -391,6 +390,13 @@ GiftMons::
 DefaultGiftDescription:
 	db "Awaiting a good"
 	next "trainer.@"
+
+ExpandedEventWildMons:
+	specialencounter LOW(CHIKORITA), -1, ROUTE_29, OverworldEncounterDescription
+	db -1
+
+ExpandedGiftMons:
+	db -1
 
 SkarmGiftDescription:
 	db "Egg given to those"

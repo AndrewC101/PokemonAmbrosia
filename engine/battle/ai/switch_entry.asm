@@ -1,4 +1,11 @@
 PreviewReserveEntry:
+	ld a, [wEnemyMonSpeciesHigh]
+	and a
+	jr z, .native
+	ld a, [wEnemyMonSpecies]
+	newfarcall GetExtendedSwitchEffects
+	jr .defensive_effects
+.native
 	ld a, [wEnemyMonSpecies]
 	ld hl, ReserveEntryWeather
 	ld de, 2
@@ -34,6 +41,7 @@ PreviewReserveEntry:
 	jr c, .boost
 	ld a, [wEnemyMonSpecies]
 	call GetDefensiveSwitchInEffects
+.defensive_effects
 	ld b, a
 	and SWITCH_IN_ATTACK_DOWN | SWITCH_IN_SPECIAL_ATTACK_DOWN
 	jr nz, .drop

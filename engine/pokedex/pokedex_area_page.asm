@@ -196,7 +196,7 @@ Dex_FindFirstList:
 	ld a, BANK(KantoGrassWildMons)
 	call Dex_Check_Grass
 	and a
-	jr z, .grass_kanto
+	jp z, .grass_kanto
 	ld hl, SwarmGrassWildMons
 	ld a, BANK(SwarmGrassWildMons)
 	call Dex_Check_Grass
@@ -221,6 +221,9 @@ Dex_FindFirstList:
 	and a
 	jr z, .surf_swarm
 
+	ld a, [wExpandedDex]
+	and a
+	jr nz, .scripted_encounters
 	xor a
 	ld [wPokedexStatus], a
 	ld hl, FishGroups ; we want to start at the beginning
@@ -256,12 +259,13 @@ Dex_FindFirstList:
 	and a
 	jr z, .npctrades
 
-	ld hl, EventWildMons
+.scripted_encounters
+	call Dex_GetEventWildMons
 	call Dex_Check_eventmons
 	and a
 	jr z, .eventwildmons
 
-	ld hl, GiftMons
+	call Dex_GetGiftMons
 	call Dex_Check_eventmons
 	and a
 	jr z, .giftmons			
@@ -562,7 +566,8 @@ Pokedex_Parse_grass:
 	push bc ; % and NUM_GRASSMON
 .map_loop
 	ld a, BANK(JohtoGrassWildMons)
-	call GetFarByte ; bkup hl and change to getfarword for pk16?
+	dec hl
+	call DexSpeciesForWildSlot
 	; a is species
 	inc hl ; pointing to next mon lvl
 	inc hl ; pointing to next mon species
@@ -803,7 +808,8 @@ Pokedex_Parse_surf:
 	push bc ; % and NUM_WATERMON
 .map_loop
 	ld a, BANK(JohtoWaterWildMons)
-	call GetFarByte ; bkup hl and change to getfarword for pk16?
+	dec hl
+	call DexSpeciesForWildSlot
 	; a is species
 	inc hl ; pointing to next mon lvl
 	inc hl ; pointing to next mon species
@@ -958,7 +964,8 @@ Pokedex_LookCheck_grass:
 	pop af
 	push af
 	push bc
-	call GetFarByte ; bkup hl and change to getfarword for pk16?
+	dec hl
+	call DexSpeciesForWildSlot
 	; a is species
 	inc hl ; pointing to next mon lvl
 	inc hl ; pointing to next mon species
@@ -1032,7 +1039,8 @@ Pokedex_LookCheck_surf:
 	pop af
 	push af
 	push bc
-	call GetFarByte ; bkup hl and change to getfarword for pk16?
+	dec hl
+	call DexSpeciesForWildSlot
 	; a is species
 	inc hl ; pointing to next mon lvl
 	inc hl ; pointing to next mon species
@@ -1716,7 +1724,7 @@ Dex_Print_TradeMon_Info:
 	call GetFarByte
 	ld [wCurSpecies], a
 	ld [wTempSpecies], a
-	call GetPokemonName
+	newfarcall GetDexPokemonName
 	hlcoord 8, 14
 	call PlaceString
 	pop af ; real species
@@ -1919,7 +1927,7 @@ Dex_Print_EventMon_Info:
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;; EVENT WILD MONS ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 Pokedex_DetailedArea_eventwildmons:
-	ld hl, EventWildMons
+	call Dex_GetEventWildMons
 	call Dex_Check_eventmons
 	and a
 	jp nz, Pokedex_Skip_Empty_Area_Category
@@ -1933,7 +1941,7 @@ Pokedex_DetailedArea_eventwildmons:
 	ld hl, .eventwildmon_text2
 	call Print_Category_text	
 
-	ld hl, EventWildMons
+	call Dex_GetEventWildMons
 	jp Pokedex_DetailedArea_eventmons
 	
 .eventwildmon_text:
@@ -1945,7 +1953,7 @@ Pokedex_DetailedArea_eventwildmons:
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;; GIFT MONS ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 Pokedex_DetailedArea_giftmons:
-	ld hl, GiftMons
+	call Dex_GetGiftMons
 	call Dex_Check_eventmons
 	and a
 	jp nz, Pokedex_Skip_Empty_Area_Category
@@ -1959,7 +1967,7 @@ Pokedex_DetailedArea_giftmons:
 	ld hl, String_pokemon
 	call Print_Category_text	
 
-	ld hl, GiftMons
+	call Dex_GetGiftMons
 	jp Pokedex_DetailedArea_eventmons
 
 .giftmon_text:
@@ -1969,3 +1977,37 @@ Pokedex_DetailedArea_giftmons:
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;; GIFT MONS END ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;; EVENT MONS END ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+Dex_GetEventWildMons:
+	ld hl, EventWildMons
+	ld a, [wExpandedDex]
+	and a
+	ret z
+	ld hl, ExpandedEventWildMons
+	ret
+
+Dex_GetGiftMons:
+	ld hl, GiftMons
+	ld a, [wExpandedDex]
+	and a
+	ret z
+	ld hl, ExpandedGiftMons
+	ret
+
+DexSpeciesForWildSlot::
+	push bc
+	ld c, a
+	call GetFarByte
+	inc hl
+	rlca
+	and 1
+	ld b, a
+	ld a, [wExpandedDex]
+	cp b
+	ld a, 0
+	jr nz, .done
+	ld a, c
+	call GetFarByte
+.done
+	pop bc
+	ret

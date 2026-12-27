@@ -2,6 +2,25 @@ CanLearnTMHMMove:
 	ld a, [wCurPartySpecies]
 	ld [wCurSpecies], a
 	call GetBaseData
+	jr CanLearnTMHMMoveWithBaseData
+
+CanSelectedPartyLearnTMHM::
+	ld a, MON_SPECIES_HIGH
+	call GetPartyParamLocation
+	ld a, [hl]
+	and a
+	jr z, CanLearnTMHMMove
+	ld a, MON_SPECIES
+	call GetPartyParamLocation
+	newfarcall GetRecordBaseData
+	jr CanLearnTMHMMoveWithBaseData
+
+CanDexMonLearnTMHM::
+	ld a, [wCurPartySpecies]
+	ld [wCurSpecies], a
+	newfarcall GetDexBaseData
+
+CanLearnTMHMMoveWithBaseData::
 	ld hl, wBaseTMHM
 	push hl
 

@@ -5,7 +5,7 @@ Pokedex_PlaceAnimatedFrontpic:
 	ld [wTempMonSpecies], a
 	ld [wCurPartySpecies], a
 	farcall Pokedex_GetSelectedMon
-	call GetBaseData
+	newfarcall GetDexBaseData
 	ld hl, wTempMonDVs
 	predef GetUnownLetter
 	ld a, [wTempSpecies]
@@ -14,7 +14,7 @@ Pokedex_PlaceAnimatedFrontpic:
 
 	ld a, $1
 	ldh [rVBK], a
-	predef GetMonFrontpic
+	newfarcall GetDexMonFrontpic
 	xor a
 	ldh [hGraphicStartTile], a
 	lb bc, 7, 7
@@ -31,11 +31,11 @@ Pokedex_PlaceBackPic:
 	ld [wCurPartySpecies], a
 	ld [wTempSpecies], a
 	ld [wTempMonSpecies], a
-	call GetBaseData
+	newfarcall GetDexBaseData
 	ld hl, wTempMonDVs
 	predef GetUnownLetter
 	ld de, vTiles0 tile $80
-	predef GetMonBackpic
+	newfarcall GetDexMonBackpic
 	ld a, $80
 	ldh [hGraphicStartTile], a
 	lb bc, 6, 6
@@ -80,13 +80,11 @@ IF USING_INCREASED_SPRITE_ANIMATION == FALSE
 ENDC
 
 ; load the icon sprite
-	ld a, 11
-	ld [wStatsScreenFlags], a
 	xor a
 	ldh [hObjectStructIndex], a
 	ld hl, LoadMenuMonIcon
 	ld a, BANK(LoadMenuMonIcon)
-	ld e, MONICON_UNUSED
+	ld e, MONICON_DEX_PICS
 	rst FarCall
 	farcall SetDexMonIconColor_SpritePage
 	pop hl
@@ -156,9 +154,7 @@ ENDC
 	ld a, $34 ; $39 ; $32 ; color block
 	ld [hl], a
 
-	ld a, [wTempSpecies]
-	dec a
-	call CheckCaughtMon
+	newfarcall Pokedex_CheckCaught
 	jr z, .caught_ball_done
 	hlcoord 5, 11
 	ld [hl], $4f ; pokeball icon

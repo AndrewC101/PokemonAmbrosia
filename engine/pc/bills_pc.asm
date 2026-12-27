@@ -826,6 +826,11 @@ EncodeBufferMon:
 	call CopyBytes
 
 	ld a, [wBufferMonAltSpecies]
+	cp EGG
+	ld a, [wBufferMonSpeciesHigh]
+	jr nz, .save_species
+	set 7, a
+.save_species
 	ld [wEncodedBufferMonAltSpecies], a
 
 	; Move name-related bytes.
@@ -937,7 +942,7 @@ ChecksumBufferMon:
 DecodeBufferMon:
 ; Decodes BufferMon. Returns nz. Sets carry in case of invalid checksum.
 	call ChecksumBufferMon
-	jr nz, .bad_egg
+	jp nz, .bad_egg
 
 	; Reverse the 7bit character encoding back to its original state.
 	ld hl, wEncodedBufferMonNickname
@@ -992,7 +997,15 @@ DecodeBufferMon:
 	ld hl, wEncodedBufferMonAltSpecies
 	ld de, wBufferMonAltSpecies
 	ld a, [hld]
+	ld b, a
+	ld a, [wBufferMonSpecies]
+	ld c, a
+	ld a, b
+	newfarcall DecodeBoxSpecies
+	jr c, .bad_egg
 	ld [de], a
+	ld a, b
+	ld [wBufferMonSpeciesHigh], a
 	ld de, wBufferMonLevel
 	lb bc, NUM_MOVES, wEncodedBufferMonLevel - wEncodedBufferMonPPUps
 .reverse_copybytes_loop
@@ -1022,6 +1035,8 @@ DecodeBufferMon:
 	ld de, wBufferMon
 	ld bc, BadEggEnd - BadEgg
 	call CopyBytes
+	xor a
+	ld [wBufferMonSpeciesHigh], a
 	call SetTempPartyMonData
 	scf
 	ret
@@ -1030,9 +1045,8 @@ INCLUDE "data/pc/bad_egg.asm"
 
 SetTempPartyMonData:
 	; Calculate stats
-	ld a, [wBufferMonSpecies]
-	ld [wCurSpecies], a
-	call GetBaseData
+	ld hl, wBufferMon
+	newfarcall GetRecordBaseData
 	ld b, TRUE
 	ld hl, wBufferMonStatExp - 1
 	ld de, wBufferMonMaxHP

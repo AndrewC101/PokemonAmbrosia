@@ -1,17 +1,28 @@
 GetMapSharedOverworldMonSprite::
+    call GetMapPokemonAliasSprite
+    ret c
+    jp GetSharedOverworldMonSprite
+
+GetMapPokemonAliasSprite::
     push af
     newfarcall GetMapPokemonAliasSpecies
+    jr c, .extended
     and a
-    jr z, .ordinary
+    jr z, .missing
     call GetSharedMonSprite
+    jr .ready
+.extended
+    newfarcall GetExtendedFollowerPointer
+.ready
     pop af
     ld c, 12
     ld hl, WALKING_SPRITE
     scf
     ret
-.ordinary
+.missing
     pop af
-    jp GetSharedOverworldMonSprite
+    and a
+    ret
 
 GetSharedOverworldMonSprite::
     push af

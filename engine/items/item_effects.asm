@@ -549,15 +549,9 @@ PokeBallEffect:
 
     farcall GiveExpOnCapture
 
-	ld a, [wTempSpecies]
-	dec a
-	call CheckCaughtMon
-
-	ld a, c
+	newfarcall CheckEnemyCaught
 	push af
-	ld a, [wTempSpecies]
-	dec a
-	call SetSeenAndCaughtMon
+	newfarcall MarkEnemyCaught
 	pop af
 	and a
 	jr nz, .skip_pokedex
@@ -570,11 +564,19 @@ PokeBallEffect:
 
 	call ClearSprites
 
-	ld a, [wEnemyMonSpecies]
+	newfarcall GetEnemySpecies
+	ld a, b
+	ld [wExpandedDex], a
+	ld a, c
 	ld [wTempSpecies], a
 	predef NewPokedexEntry
+	xor a
+	ld [wExpandedDex], a
 
 .skip_pokedex
+	ld a, [wEnemyMonSpecies]
+	ld [wCurPartySpecies], a
+	ld [wTempSpecies], a
 	ld a, [wBattleType]
 	cp BATTLETYPE_CONTEST
 	jp z, .catch_bug_contest_mon
@@ -615,7 +617,7 @@ PokeBallEffect:
 
 	ld a, [wCurPartySpecies]
 	ld [wNamedObjectIndex], a
-	call GetPokemonName
+	newfarcall GetIncomingSpeciesName
 
 	call YesNoBox
 	jp c, .return_from_capture
@@ -669,7 +671,7 @@ PokeBallEffect:
 
 	ld a, [wCurPartySpecies]
 	ld [wNamedObjectIndex], a
-	call GetPokemonName
+	newfarcall GetIncomingSpeciesName
 
 	call YesNoBox
 	jr c, .SkipBoxMonNickname
@@ -1801,7 +1803,7 @@ UseStatusHealer:
 	ld b, PARTYMENUTEXT_HEAL_CONFUSION
 .good
 	xor a
-	ld [hl], a
+	ld [hli], a
 	ld a, b
 	ld [wPartyMenuActionText], a
 	call HealStatus
@@ -1841,9 +1843,9 @@ BattlemonRestoreHealth:
 HealStatus:
 	call IsItemUsedOnBattleMon
 	ret nc
+	ld hl, wBattleMonStatus
 	xor a
-	ld [wBattleMonStatus], a
-	ld [wBattleMonStatus + 1], a
+	ld [hli], a
 	ld hl, wPlayerSubStatus5
 	res SUBSTATUS_TOXIC, [hl]
 	ld hl, wPlayerSubStatus1
@@ -1993,7 +1995,6 @@ FullRestoreEffect:
 	call GetPartyParamLocation
 	xor a
 	ld [hli], a
-	ld [hl], a
 	call HealStatus
 	call BattlemonRestoreHealth
 	call HealHP_SFX_GFX

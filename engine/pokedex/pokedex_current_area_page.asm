@@ -169,18 +169,33 @@ DexCurrentArea_PrintEncounterRow:
 
 	ld a, e
 	ld [wNamedObjectIndex], a
+	push bc
+	bit 7, d
+	jr nz, .expanded
 	call GetPokemonName
+	jr .name
+.expanded
+	newfarcall GetExtendedSpeciesName
+.name
+	pop bc
 	hlcoord 2, 9
 	call DexEntry_adjusthlcoord
 	ld de, wStringBuffer1
+	push bc
 	call PlaceString
+	pop bc
 
 	hlcoord 14, 9
 	call DexEntry_adjusthlcoord
 	ld de, String_lv_text
+	push bc
 	call PlaceString
+	pop bc
 
+	pop de
+	push de
 	ld a, d
+	and $7f
 	ld [wTextDecimalByte], a
 	ld de, wTextDecimalByte
 	hlcoord 17, 9

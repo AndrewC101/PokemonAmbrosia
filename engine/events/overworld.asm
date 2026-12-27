@@ -129,11 +129,13 @@ CheckPartyCanLearnMove:
 	ld a, MEW
 .not_ditto
 	ld [wCurPartySpecies], a
+	ld a, e
+	ld [wCurPartyMon], a
 	ld a, d
 ; Check the TM/HM/Move Tutor list
 	ld [wPutativeTMHMMove], a
 	push de
-	farcall CanLearnTMHMMove
+	newfarcall CanSelectedPartyLearnTMHM
 	pop de
 .check
 	ld a, c

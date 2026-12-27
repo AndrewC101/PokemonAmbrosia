@@ -792,15 +792,24 @@ Script_warpsound:
 
 Script_cry:
 	call GetScriptByte
-	push af
+	ld c, a
 	call GetScriptByte
-	pop af
+	and a
+	ld a, c
+	jr nz, .extended
 	and a
 	jr nz, .ok
 	ld a, [wScriptVar]
 .ok
 	call PlayMonCry
 	ret
+.extended
+	xor a
+	ld [wStereoPanningMask], a
+	ld [wCryTracks], a
+	ld a, c
+	newfarcall PlayExtendedSpeciesCry
+	jp WaitSFX
 
 GetScriptObject:
 	and a ; PLAYER?
@@ -1235,11 +1244,22 @@ PhoneRematchStrongestTrainerIDs:
 	db PICNICKER, TIFFANY3, TIFFANY4
 	db 0
 
+GetScriptSpecies:
+	call GetScriptByte
+	ld b, 0
+	cp EGG
+	ret nz
+	call GetScriptByte
+	ld b, 1
+	ret
+
 Script_loadwildmon:
 	ld a, (1 << 7)
 	ld [wBattleScriptFlags], a
-	call GetScriptByte
+	call GetScriptSpecies
 	ld [wTempWildMonSpecies], a
+	ld a, b
+	ld [wScriptedWildSpeciesHigh], a
 	call GetScriptByte
 	ld [wCurPartyLevel], a
 	ret
@@ -1259,6 +1279,8 @@ if !DEF(FOLLOWER_TEST)
 endc
 	call BufferScreen
 	predef StartBattle
+	xor a
+	ld [wScriptedWildSpeciesHigh], a
 	ld a, [wBattleResult]
 	and ~BATTLERESULT_BITMASK
 	ld [wScriptVar], a
@@ -2025,8 +2047,10 @@ Script_checkphonecall:
 	ret
 
 Script_givepoke:
-	call GetScriptByte
+	call GetScriptSpecies
 	ld [wCurPartySpecies], a
+	ld a, b
+	ld [wGiftSpeciesHigh], a
 	call GetScriptByte
 	ld [wCurPartyLevel], a
 	call GetScriptByte
@@ -2045,6 +2069,8 @@ Script_givepoke:
 	call GetScriptByte
 .ok
 	farcall GivePoke
+	xor a
+	ld [wGiftSpeciesHigh], a
 	ld a, b
 	ld [wScriptVar], a
 	ret

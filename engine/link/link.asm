@@ -440,6 +440,8 @@ Gen2ToGen2LinkComms:
 	ld de, wOTPartyMons
 	ld bc, wOTPartyDataEnd - wOTPartyMons
 	call CopyBytes
+	ld hl, wOTPartyMon1Status
+	newfarcall ImportLegacyLinkStatus
 	newfarcall ImportLinkPartyPalettes
 
 	ld a, LOW(wOTPartyMonOTs)
@@ -877,6 +879,9 @@ Link_PrepPartyData_Gen2:
 	ld hl, wPartyMon1Species
 	ld bc, PARTY_LENGTH * PARTYMON_STRUCT_LENGTH
 	call CopyBytes
+	ld hl, MON_STATUS - PARTY_LENGTH * PARTYMON_STRUCT_LENGTH
+	add hl, de
+	newfarcall ExportLegacyLinkStatus
 
 	ld hl, wPartyMonOTs
 	ld bc, PARTY_LENGTH * NAME_LENGTH
@@ -1062,7 +1067,8 @@ Link_ConvertPartyStruct1to2:
 	add hl, bc
 	ld a, [de]
 	inc de
-	ld [hl], a
+	ld [hli], a
+	ld [hl], 0
 	ld hl, wCurLinkOTPartyMonTypePointer
 	ld a, [hli]
 	ld h, [hl]

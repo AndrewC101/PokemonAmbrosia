@@ -48,6 +48,17 @@ TransformIntoOpponent:
 	ld [wCurMoveNum], a
 .got_mon_species
 	push hl
+	push de
+	ld bc, wBattleMonSpeciesHigh - wBattleMonSpecies
+	add hl, bc
+	ld a, [hl]
+	ld h, d
+	ld l, e
+	add hl, bc
+	ld [hl], a
+	pop de
+	pop hl
+	push hl
 	ld a, [hli]
 	ld [de], a
 	inc hl

@@ -3519,26 +3519,7 @@ BattleCommand_DamageCalc:
 ; ========= Thick Fat ==============
 ; ==================================
 ; half damage from fire and ice attacks
-    call GetOpposingMon
-    push de
-	push bc
-	ld hl, ThickFatPokemon
-	ld de, 1
-	call IsInArray
-	pop bc
-	pop de
-	jr nc, .finishThickFat
-
-	ld a, BATTLE_VARS_MOVE_TYPE
-	call GetBattleVarAddr
-	and TYPE_MASK
-	cp FIRE
-    jr z, .thickFatReduction
-    cp ICE
-    jr nz, .finishThickFat
-.thickFatReduction
-	call HalfDamage
-.finishThickFat
+	call ApplyThickFat
 
 ; ==================================
 ; ========= Groudon ==============
@@ -4328,15 +4309,13 @@ PoisonOpponent:
 	ld a, BATTLE_VARS_SUBSTATUS5_OPP
 	call GetBattleVar
 	pop hl
-	inc hl
-	; Persist whether this poison was Toxic in the battle/party status shadow byte.
 	bit SUBSTATUS_TOXIC, a
 	jr z, .clear_toxic_flag
-	set 0, [hl]
+	set MON_TOXIC_F, [hl]
 	jr .update_party
 
 .clear_toxic_flag
-	res 0, [hl]
+	res MON_TOXIC_F, [hl]
 
 .update_party
 	jp UpdateOpponentInParty
@@ -6734,9 +6713,7 @@ BattleCommand_Heal:
 	ld a, [hl]
 	and a
 	ld [hl], REST_SLEEP_TURNS + 1
-	inc hl
 	xor a
-	ld [hld], a
 	ld hl, WentToSleepText
 	jr z, .no_status_to_heal
 	ld hl, RestedText
@@ -7353,23 +7330,53 @@ AssaultVestSpDefBoost:
 	ld c, l
 	ret
 
-GetCurrentMon:
-    ldh a, [hBattleTurn]
+ApplyThickFat::
+	call OpponentHasThickFat
+	ret nc
+	ld a, BATTLE_VARS_MOVE_TYPE
+	call GetBattleVarAddr
+	and TYPE_MASK
+	cp FIRE
+	jr z, .reduce
+	cp ICE
+	ret nz
+.reduce
+	jp HalfDamage
+
+OpponentHasThickFat:
+	push bc
+	push de
+	ldh a, [hBattleTurn]
 	and a
-	ld a, [wBattleMonSpecies]
-	jr z, .done
-	ld a, [wEnemyMonSpecies]
+	jr z, .enemy
+	newfarcall GetPlayerSpecies
+	jr .check_ability
+.enemy
+	newfarcall GetEnemySpecies
+.check_ability
+	ld a, c
+	bit 0, b
+	jr nz, .expanded
+	ld hl, ThickFatPokemon
+	ld de, 1
+	call IsInArray
+	jr .done
+.expanded
+	newfarcall HasExtendedThickFat
 .done
-    ret
+	pop de
+	pop bc
+	ret
+
+GetCurrentMon:
+	ldh a, [hBattleTurn]
+	jr GetBattleSpeciesNumberForTurn
 
 GetOpposingMon:
-    ldh a, [hBattleTurn]
-	and a
-	ld a, [wBattleMonSpecies]
-	jr nz, .done
-	ld a, [wEnemyMonSpecies]
-.done
-    ret
+	ldh a, [hBattleTurn]
+	xor 1
+GetBattleSpeciesNumberForTurn:
+	newfarjp GetBattleSpeciesNumber
 
 GetUserItem:
 ; Return the effect of the user's item in bc, and its id at hl.

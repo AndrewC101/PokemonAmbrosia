@@ -3,7 +3,8 @@ PrintMonTypes:
 ; on the stats screen at hl.
 
 	push hl
-	call GetBaseData
+	ld hl, wTempMon
+	newfarcall GetRecordBaseData
 	pop hl
 
 	push hl

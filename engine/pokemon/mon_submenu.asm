@@ -343,7 +343,7 @@ CheckMonCanLearn_TM_HM:
 ; Check if wCurPartySpecies can learn move in 'a'
 	ld [wPutativeTMHMMove], a
 	ld a, [wCurPartySpecies]
-	farcall CanLearnTMHMMove
+	newfarcall CanSelectedPartyLearnTMHM
 .check
 	ld a, c
 	and a

@@ -101,8 +101,7 @@ UpdateBattleMon::
 	ld d, h
 	ld e, l
 	ld hl, wBattleMonLevel
-	ld bc, wBattleMonMaxHP - wBattleMonLevel
-	jp CopyBytes
+	jr CopyBattleMonVitals
 
 UpdateEnemyMonInParty::
 ; Update level, status, current HP
@@ -119,7 +118,17 @@ UpdateEnemyMonInParty::
 	ld d, h
 	ld e, l
 	ld hl, wEnemyMonLevel
-	ld bc, wEnemyMonMaxHP - wEnemyMonLevel
+CopyBattleMonVitals:
+	ld a, [hli]
+	ld [de], a
+	inc de
+CopyBattleMonStatusAndHP::
+	ld a, [hli]
+	ld [de], a
+	inc hl
+	inc de
+	inc de
+	ld bc, MON_MAXHP - MON_HP
 	jp CopyBytes
 
 RefreshBattleHuds::

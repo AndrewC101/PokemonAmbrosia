@@ -265,7 +265,8 @@ DEF NUM_ICONS EQU const_value - 1
 	const MONICON_TRADE
 	const MONICON_MOBILE1
 	const MONICON_MOBILE2
-	const MONICON_UNUSED
+	const MONICON_DEX_EVOLUTION
+	const MONICON_DEX_PICS
 
 ; party menu icon palettes
 	const_def

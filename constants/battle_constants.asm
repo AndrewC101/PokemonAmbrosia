@@ -180,6 +180,7 @@ DEF SLP EQU %111
 	const PAR
 
 DEF ALL_STATUS EQU (1 << PSN) | (1 << BRN) | (1 << FRZ) | (1 << PAR) | SLP
+DEF MON_TOXIC_F EQU 7
 
 ; wPlayerSubStatus1 or wEnemySubStatus1 bit flags
 	const_def

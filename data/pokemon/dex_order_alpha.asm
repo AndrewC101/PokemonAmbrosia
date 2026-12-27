@@ -17,6 +17,7 @@ AlphabeticalPokedexOrder:
     db AZUMARILL
     db BAGON
     db BAXCALIBUR
+    species_id BAYLEEF
     db BELDUM
     db BELLSPROUT
     db BISHARP
@@ -31,6 +32,7 @@ AlphabeticalPokedexOrder:
     db CHARIZARD
     db CHARMANDER
     db CHARMELEON
+    species_id CHIKORITA
     db CHIMCHAR
     db CLEFABLE
     db CLEFAIRY
@@ -135,6 +137,7 @@ AlphabeticalPokedexOrder:
     db MAWILE
     db MELMETAL
     db MELTAN
+    species_id MEGANIUM
     db MEOWTH
     db METAGROSS
     db METANG
@@ -255,4 +258,5 @@ AlphabeticalPokedexOrder:
     db ZUBAT
     db ZYGARDE
     db ZWEILOUS
-	assert_table_length NUM_POKEMON
+	assert_table_length NUM_POKEMON + 2 * NUM_EXTENDED_SPECIES
+AlphabeticalPokedexOrderEnd:

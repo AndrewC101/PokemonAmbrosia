@@ -24,6 +24,7 @@ GenericFollowerGFX::
     INCBIN "gfx/sprites/monster.2bpp",  8 tiles, 4 tiles
 assert @ - GenericFollowerGFX == FOLLOWER_GFX_SIZE
 
+
 BulbasaurFollowerGFX::
     INCBIN "gfx/followers/bulbasaur.2bpp"
 assert @ - BulbasaurFollowerGFX == FOLLOWER_GFX_SIZE
@@ -1282,5 +1283,20 @@ SECTION "Follower art GIRATINA", ROMX
 GiratinaFollowerGFX::
     follower_gfx "gfx/followers/giratina.2bpp", 0, 2, 4
 assert @ - GiratinaFollowerGFX == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art CHIKORITA", ROMX
+ChikoritaFollowerFrames::
+    follower_gfx "gfx/followers/chikorita.2bpp", 0, 2, 4
+assert @ - ChikoritaFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art BAYLEEF", ROMX
+BayleefFollowerFrames::
+    follower_gfx "gfx/followers/bayleef.2bpp", 0, 2, 4
+assert @ - BayleefFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art MEGANIUM", ROMX
+MeganiumFollowerFrames::
+    follower_gfx "gfx/followers/meganium.2bpp", 0, 2, 4
+assert @ - MeganiumFollowerFrames == FOLLOWER_GFX_SIZE
 
 PURGE follower_gfx

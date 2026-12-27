@@ -626,8 +626,7 @@ AI_Switch:
 	ld d, h
 	ld e, l
 	ld hl, wEnemyMonStatus
-	ld bc, MON_MAXHP - MON_STATUS
-	call CopyBytes
+	call CopyBattleMonStatusAndHP
 	pop af
 
 	jr c, .skiptext
@@ -677,9 +676,8 @@ AI_HealStatus:
 	call AddNTimes
 	xor a
 	ld [hli], a
-	ld [hl], a
-	ld [wEnemyMonStatus], a
-	ld [wEnemyMonStatus + 1], a
+	ld hl, wEnemyMonStatus
+	ld [hli], a
 	; Bug: this should reset SUBSTATUS_NIGHTMARE
 	; Uncomment the 2 lines below to fix
 	ld hl, wEnemySubStatus1

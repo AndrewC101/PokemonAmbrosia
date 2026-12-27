@@ -555,10 +555,17 @@ SetSavePhase:
 	jp CloseSRAM
 
 TryLoadSaveFile:
+	xor a
+	ld [wSaveFileExists], a
+	call CheckPrimarySaveFile
+	ld a, [wSaveFileExists]
+	and a
+	jr z, .backup
 	call VerifyChecksum
 	jr nz, .backup
 	call LoadPlayerData
 	call LoadPokemonData
+	newfarcall InitExpandedDexFlags
 	; If a mid-save was aborted but main save data is good, finish it.
 	call WasMidSaveAborted
 	call z, WriteBackupSave
@@ -573,10 +580,17 @@ TryLoadSaveFile:
 	ret
 
 .backup
+	xor a
+	ld [wSaveFileExists], a
+	call CheckBackupSaveFile
+	ld a, [wSaveFileExists]
+	and a
+	jr z, .corrupt
 	call VerifyBackupChecksum
 	jr nz, .corrupt
 	call LoadBackupPlayerData
 	call LoadBackupPokemonData
+	newfarcall InitExpandedDexFlags
 	farcall RestorePartyMonMail
 	farcall RestoreGSBallFlag
 	farcall RestoreMysteryGift

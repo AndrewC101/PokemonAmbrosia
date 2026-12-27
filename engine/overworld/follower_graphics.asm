@@ -40,8 +40,26 @@ GetSharedMonSprite::
 
 PrepareFollowerGraphics::
 ; a = native species. Carry = valid species prepared. No turn-time decompression.
+    ld b, 0
+PrepareFollowerGraphicsBySpecies:
+    ld c, a
+    ld a, b
+    ld [wFollowerSpeciesHigh], a
+    and a
+    ld a, c
+    jr z, .native
+    cp NUM_EXTENDED_SPECIES + 1
+    ret nc
+    and a
+    ret z
+    push af
+    newfarcall GetExtendedFollowerPointer
+    pop af
+    jr .prepare
+.native
     call GetSharedMonSprite
     ret nc
+.prepare
     ld [wFollowerSpecies], a
     ld hl, wFollowerFlags
     res FOLLOWER_READY_F, [hl]
@@ -104,6 +122,14 @@ PrepareFollowerColors::
     ld a, [wFollowerSpecies]
     ld bc, wFollowerDVs
     ld de, wFollowerMiddleColors
+    ld a, [wFollowerSpeciesHigh]
+    and a
+    jr z, .native
+    ld a, [wFollowerSpecies]
+    newfarcall CopyExtendedRecordMiddleColors
+    jp LoadFollowerOverworldPalette
+.native
+    ld a, [wFollowerSpecies]
     newfarcall CopyMonRecordMiddleColors
     ld a, [wFollowerSpecies]
     call ShouldReverseMonSpriteColors

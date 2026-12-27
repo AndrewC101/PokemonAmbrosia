@@ -482,8 +482,12 @@ DayCare_GiveEgg:
 	ld hl, wEggMon
 	ld bc, BOXMON_STRUCT_LENGTH
 	call CopyBytes
-
-	call GetBaseData
+	xor a
+	ld [de], a
+	inc de
+	ld a, [wEggMonSpeciesHigh]
+	ld [de], a
+	newfarcall GetEggBaseData
 	ld a, [wPartyCount]
 	dec a
 	ld hl, wPartyMon1
@@ -556,6 +560,8 @@ DayCare_InitBreeding:
 	ld hl, wEggMonOT
 	ld bc, NAME_LENGTH
 	call ByteFill
+	ld a, [wBreedMon1SpeciesHigh]
+	ld [wTempMonSpeciesHigh], a
 	ld a, [wBreedMon1DVs]
 	ld [wTempMonDVs], a
 	ld a, [wBreedMon1DVs + 1]
@@ -580,14 +586,31 @@ DayCare_InitBreeding:
 .LoadWhichBreedmonIsTheMother:
 	ld [wBreedMotherOrNonDitto], a
 	and a
+	ld a, [wBreedMon1SpeciesHigh]
+	ld c, a
 	ld a, [wBreedMon1Species]
 	jr z, .GotMother
+	ld a, [wBreedMon2SpeciesHigh]
+	ld c, a
 	ld a, [wBreedMon2Species]
 
 .GotMother:
 	ld [wCurPartySpecies], a
+	ld a, c
+	ld [wEggMonSpeciesHigh], a
+	and a
+	jr z, .NativePreEvolution
+	ld a, [wCurPartySpecies]
+	newfarcall GetExtendedHatchSpecies
+	ld a, b
+	ld [wEggMonSpeciesHigh], a
+	ld a, c
+	ld [wCurPartySpecies], a
+	jr .NoPreEvolution
+.NativePreEvolution:
 	callfar GetPreEvolution
 	callfar GetPreEvolution
+.NoPreEvolution:
 	ld a, EGG_LEVEL
 	ld [wCurPartyLevel], a
 
@@ -604,8 +627,7 @@ DayCare_InitBreeding:
 	ld [wCurPartySpecies], a
 	ld [wCurSpecies], a
 	ld [wEggMonSpecies], a
-
-	call GetBaseData
+	newfarcall GetEggBaseData
 	ld hl, wEggMonNickname
 	ld de, .String_EGG
 	call CopyName2
@@ -618,7 +640,8 @@ DayCare_InitBreeding:
 	ld de, wEggMonMoves
 	xor a ; FALSE
 	ld [wSkipMovesBeforeLevelUp], a
-	predef FillMoves
+	ld a, [wEggMonSpeciesHigh]
+	newfarcall FillMovesForSpecies
 	farcall InitEggMoves
 	ld hl, wEggMonID
 	ld a, [wPlayerID]
@@ -649,6 +672,8 @@ DayCare_InitBreeding:
 	call Random
 	ld [hld], a
 	ld [wTempMonDVs + 1], a
+	ld a, [wEggMonSpeciesHigh]
+	ld [wTempMonSpeciesHigh], a
 	ld de, wBreedMon1DVs
 	ld a, [wBreedMon1Species]
 	cp DITTO

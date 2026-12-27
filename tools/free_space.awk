@@ -1,6 +1,6 @@
-#!/usr/bin/gawk -f
+#!/usr/bin/awk -f
 
-# Usage:  tools/free_space.awk [BANK=<bank_spec>] pokecrystal.map
+# Usage:  awk -f tools/free_space.awk [BANK=<bank_spec>] pokecrystal.map
 
 BEGIN {
 	nb_banks = 0
@@ -14,7 +14,17 @@ toupper($0) ~ /^[ \t]*ROM[0X][ \t]+BANK[ \t]+#/ {
 	nb_banks++
 	rom_bank = 1
 	split($0, fields, /[ \t]/)
-	bank_num = strtonum(substr(fields[3], 2))
+	bank_num = substr(fields[3], 2) + 0
+}
+
+function hex_to_decimal(str,    value, i, digit) {
+	value = 0
+	str = toupper(str)
+	for (i = 1; i <= length(str); i++) {
+		digit = index("0123456789ABCDEF", substr(str, i, 1)) - 1
+		value = value * 16 + digit
+	}
+	return value
 }
 
 function register_bank(amount) {
@@ -25,7 +35,7 @@ function register_bank(amount) {
 
 function register_bank_str(str) {
     if (str ~ /\$[0-9A-F]+/) {
-        register_bank(strtonum("0x" substr(str, 2)))
+        register_bank(hex_to_decimal(substr(str, 2)))
     } else {
         printf "Malformed number? \"%s\" does not start with '$'\n", str
     }

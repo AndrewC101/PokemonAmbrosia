@@ -269,9 +269,20 @@ _CGB_StatsScreenHPPals:
 	add hl, bc
 	call LoadPalette_White_Col1_Col2_Black ; hp palette
 	ld hl, wTempMonPokerusStatus
-	ld a, [wCurPartySpecies]
 	ld bc, wTempMonDVs
-	newfarcall LoadMonRecordPalette ; mon palette
+	ld a, [wCurPartySpecies]
+	cp EGG
+	jr z, .native_species
+	ld a, [wTempMonSpeciesHigh]
+	and a
+	jr z, .native_species
+	ld a, [wTempMonSpecies]
+	newfarcall LoadExtendedRecordPalette
+	jr .mon_palette_ready
+.native_species
+	ld a, [wCurPartySpecies]
+	newfarcall LoadMonRecordPalette
+.mon_palette_ready
 	ld hl, ExpBarPalette
 	call LoadPalette_White_Col1_Col2_Black ; exp palette
 	ld hl, StatsScreenPagePals
@@ -337,15 +348,7 @@ _CGB_Pokedex:
 	jr .got_palette
 
 .is_pokemon
-	call GetMonPalettePointer
-	ld a, [wPokedexShinyToggle]
-	bit 0, a
-	jr z, .not_shiny
-	inc hl
-	inc hl
-	inc hl
-	inc hl
-.not_shiny
+	call GetDexMonPalettePointer
 	call LoadPalette_White_Col1_Col2_Black ; mon palette
 
 ; black background for Pal 7
@@ -529,15 +532,7 @@ _CGB_Pokedex_PicsPage:
 	call LoadHLPaletteIntoDE ; dex interface palette
 ; pokemon pals
 	ld a, [wCurPartySpecies]
-	call GetMonPalettePointer
-	ld a, [wPokedexShinyToggle]
-	bit 0, a
-	jr z, .not_shiny
-	inc hl
-	inc hl
-	inc hl
-	inc hl
-.not_shiny
+	call GetDexMonPalettePointer
 	call LoadPalette_White_Col1_Col2_Black ; mon palette
 ; secondary pokedex pal
 	ld de, wBGPals1 palette 6
@@ -948,8 +943,15 @@ _CGB_Evolution:
 	ld bc, MON_POKERUS - MON_DVS
 	add hl, bc
 	pop bc
+	ld a, [wExpandedDex]
+	and a
 	ld a, [wPlayerHPPal]
+	jr nz, .expanded
 	newfarcall LoadMonRecordPalette
+	jr .object_palette
+.expanded
+	newfarcall LoadExtendedRecordPalette
+.object_palette
 	ld hl, BattleObjectPals
 	ld de, wOBPals1 palette PAL_BATTLE_OB_GRAY
 	ld bc, 6 palettes
@@ -965,16 +967,22 @@ _CGB_Evolution:
 	ret
 
 _CGB_GSTitleScreen:
+	ldh a, [rWBK]
+	push af
+	ld a, BANK(wBGPals1)
+	ldh [rWBK], a
 	ld hl, UnusedGSTitleBGPals
 	ld de, wBGPals1
 	ld bc, 5 palettes
-	ld a, BANK(wBGPals1)
-	call FarCopyWRAM
+	ld a, BANK(UnusedGSTitleBGPals)
+	call FarCopyBytes
 	ld hl, UnusedGSTitleOBPals
 	ld de, wOBPals1
 	ld bc, 2 palettes
-	ld a, BANK(wOBPals1)
-	call FarCopyWRAM
+	ld a, BANK(UnusedGSTitleOBPals)
+	call FarCopyBytes
+	pop af
+	ldh [rWBK], a
 	ld a, SCGB_DIPLOMA
 	ld [wDefaultSGBLayout], a
 	call ApplyPals
@@ -1371,8 +1379,16 @@ _CGB_PlayerOrMonFrontpicPals:
 	ld de, wBGPals1
 	ld a, [wCurPartySpecies]
 	ld bc, wTempMonDVs
+	ld a, [wExpandedDex]
+	and a
+	ld a, [wCurPartySpecies]
+	jr nz, .expanded
 	call GetPlayerOrMonPalettePointer
 	call LoadPalette_White_Col1_Col2_Black
+	jr .apply
+.expanded
+	newfarcall LoadExtendedDefaultPalette
+.apply
 	call WipeAttrmap
 	call ApplyAttrmap
 	call ApplyPals
@@ -1406,8 +1422,16 @@ _CGB_TrainerOrMonFrontpicPals:
 	ld de, wBGPals1
 	ld a, [wCurPartySpecies]
 	ld bc, wTempMonDVs
+	ld a, [wExpandedDex]
+	and a
+	ld a, [wCurPartySpecies]
+	jr nz, .expanded
 	call GetFrontpicPalettePointer
 	call LoadPalette_White_Col1_Col2_Black
+	jr .apply
+.expanded
+	newfarcall LoadExtendedDefaultPalette
+.apply
 	call WipeAttrmap
 	call ApplyAttrmap
 	call ApplyPals

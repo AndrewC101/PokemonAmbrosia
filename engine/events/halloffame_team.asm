@@ -35,7 +35,15 @@ HOF_ShowTeam:
 	ld a, [wCurPartySpecies]
 	ld bc, wTempMonDVs
 	ld de, wBGPals1
+	ld a, [wExpandedDex]
+	and a
+	ld a, [wCurPartySpecies]
+	jr nz, .expanded_palette
 	newfarcall LoadMonRecordPalette
+	jr .keep_mon
+.expanded_palette
+	newfarcall LoadExtendedRecordPalette
+.keep_mon
 	ld a, [wHallOfFameMonCounter]
 	inc a
 	call .KeepPalette
@@ -80,7 +88,7 @@ HOF_ShowTeam:
 	xor a
 	ldh [rVBK], a
 	ld de, vTiles0
-	predef GetMonFrontpic
+	newfarcall GetDexMonFrontpic
 	ld a, [wHallOfFameMonCounter]
 	ld l, a
 	ld h, 0
@@ -160,8 +168,9 @@ HOF_ShowTeam:
 	ld a, [hli]
 	and a
 	jr z, .no_mon
-	cp NUM_POKEMON + 1
-	jr nc, .no_mon
+	cp -1
+	jr z, .no_mon
+	newfarcall ReadHallOfFameSpecies
 	ld [wCurPartySpecies], a
 	ld [wTempMonSpecies], a
 	inc hl

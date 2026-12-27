@@ -14,7 +14,7 @@ GameFreakGameDesignerScript:
 	opentext
 	writetext GameFreakGameDesignerText
 	readvar VAR_DEXCAUGHT
-	ifgreater NUM_POKEMON - 1, .CompletedPokedex
+	ifgreater NUM_DEX_SPECIES - 1, .CompletedPokedex
 	waitbutton
 	closetext
 	readvar VAR_DEXCAUGHT

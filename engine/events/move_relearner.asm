@@ -139,6 +139,20 @@ GetRemindableMoves:
 	; is where the move list begins.
 	ld b, 0
 	ld de, wd002 + 1
+	push bc
+	ld a, MON_SPECIES_HIGH
+	call GetPartyParamLocation
+	ld a, [hl]
+	and a
+	jr z, .native
+	ld a, [wCurPartySpecies]
+	newfarcall GetExtendedLearnset
+	inc hl
+	jr .loop_moves
+.native
+	ld a, BANK(EvosAttacksPointers)
+	ld [wLearnsetBank], a
+	ld b, 0
 
 	; Retrieves the currently selected Pokémon's evolution
 	; and attack address from the "EvosAttacksPointers"
@@ -146,7 +160,6 @@ GetRemindableMoves:
 	; list of evolutions and learnset of every Pokémon.
 	ld a, [wCurPartySpecies]
 	dec a
-	push bc
 	ld c, a
 	ld hl, EvosAttacksPointers
 	add hl, bc
@@ -158,7 +171,7 @@ GetRemindableMoves:
 ; currently selected Pokémon in the "EvosAttacksPointers"
 ; table. This is "db 0 ; no more evolutions".
 .skip_evos
-	ld a, BANK("Evolutions and Attacks")
+	ld a, [wLearnsetBank]
 	call GetFarByte
 	inc hl
 	and a
@@ -174,7 +187,7 @@ GetRemindableMoves:
 ; if the Pokémon's level is higher, it will
 ; attempt to add the move to the move list.
 .loop_moves
-	ld a, BANK("Evolutions and Attacks")
+	ld a, [wLearnsetBank]
 	call GetFarByte
 	inc hl
 	and a
@@ -182,7 +195,7 @@ GetRemindableMoves:
 	ld c, a
 	ld a, [wCurPartyLevel]
 	cp c
-	ld a, BANK("Evolutions and Attacks")
+	ld a, [wLearnsetBank]
 	call GetFarByte
 	inc hl
 	jr c, .loop_moves

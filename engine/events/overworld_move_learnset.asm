@@ -1,6 +1,16 @@
 OW_CheckLvlUpMoves::
 ; move looking for in a
 	ld d, a
+	ld a, MON_SPECIES_HIGH
+	call GetPartyParamLocation
+	ld a, [hl]
+	and a
+	jr z, .native
+	ld a, [wCurPartySpecies]
+	newfarcall GetExtendedLearnset
+	inc hl
+	jr .find_move
+.native
 	ld a, [wCurPartySpecies]
 	dec a
 	ld b, 0

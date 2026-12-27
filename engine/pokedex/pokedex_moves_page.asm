@@ -115,7 +115,18 @@ DisplayDexMonMoves::
 	ret
 
 Pokedex_Calc_LvlMovesPtr:
+	ld a, [wExpandedDex]
+	and a
 	ld a, [wTempSpecies]
+	jr z, .native
+	newfarcall GetExtendedLearnset
+	inc hl
+	jr .CalcPageoffset
+.native
+	push af
+	ld a, BANK(EvosAttacksPointers)
+	ld [wLearnsetBank], a
+	pop af
 	dec a
 	ld b, 0
 	ld c, a
@@ -125,7 +136,7 @@ Pokedex_Calc_LvlMovesPtr:
 	ld a, BANK(EvosAttacksPointers)
 	call GetFarWord
 .SkipEvoBytes	
-	ld a, BANK("Evolutions and Attacks")
+	ld a, [wLearnsetBank]
 	call GetFarByte
 	inc hl
 	and a ; cp 0
@@ -147,7 +158,7 @@ Pokedex_Print_NextLvlMoves:
 	ld b, 0
 	ld c, 0 ; our move counter, max of MAX_NUM_MOVES
 .learnset_loop
-	ld a, BANK("Evolutions and Attacks")
+	ld a, [wLearnsetBank]
 	call GetFarByte
 	and a
 	jr z, .FoundEnd
@@ -166,7 +177,7 @@ Pokedex_Print_NextLvlMoves:
 	pop hl
 	inc hl
 	push hl
-	ld a, BANK("Evolutions and Attacks")
+	ld a, [wLearnsetBank]
 	call GetFarByte
 	ld [wNamedObjectIndex], a
 	call GetMoveName
@@ -184,7 +195,7 @@ Pokedex_Print_NextLvlMoves:
 	jr .MaxedPage
 .MaxedPage ; Printed MAX_NUM_MOVES moves. Moves are still left. Inc the Page counter
 	; check to see if really any moves left, we dont want a blank page
-	ld a, BANK("Evolutions and Attacks")
+	ld a, [wLearnsetBank]
 	call GetFarByte
 	and a
 	jr z, .FoundEnd
@@ -225,7 +236,7 @@ Pokedex_PrintFieldMoves:
 	ld a, [hl]
 	ld d, a
 	ld [wPutativeTMHMMove], a
-	farcall CanLearnTMHMMove
+	newfarcall CanDexMonLearnTMHM
 	ld a, c
 	pop bc
 	and a
@@ -387,7 +398,7 @@ Pokedex_anymoreFieldMoves:
 	farcall GetTMHMItemMove
 	ld a, [wTempTMHM]	
 	ld [wPutativeTMHMMove], a
-	farcall CanLearnTMHMMove
+	newfarcall CanDexMonLearnTMHM
 	ld a, c
 	pop bc
 	and a
@@ -410,7 +421,18 @@ Pokedex_anymoreFieldMoves:
 
 Pokedex_CheckLvlUpMoves: ; used by pokedex field moves
 ; move looking for in 'd'
+	ld a, [wExpandedDex]
+	and a
 	ld a, [wCurPartySpecies]
+	jr z, .native
+	newfarcall GetExtendedLearnset
+	inc hl
+	jr .find_move
+.native
+	push af
+	ld a, BANK(EvosAttacksPointers)
+	ld [wLearnsetBank], a
+	pop af
 	dec a
 	ld b, 0
 	ld c, a
@@ -442,13 +464,13 @@ Pokedex_CheckLvlUpMoves: ; used by pokedex field moves
 	inc hl
 	jr .skip_evo_bytes
 .find_move
-	ld a, BANK(EvosAttacksPointers)
+	ld a, [wLearnsetBank]
 	call GetFarByte
 	inc hl
 	and a
 	jr z, .notfound ; end of mon's lvl up learnset
 	ld c, a ; the lvl we learn move
-	ld a, BANK(EvosAttacksPointers)
+	ld a, [wLearnsetBank]
 	call GetFarByte
 	inc hl
 	cp d ; 'd' is not clobbered in any of the used funcs or farcalls
@@ -565,7 +587,7 @@ Pokedex_PrintTMs:
 	farcall GetTMHMItemMove
 	ld a, [wTempTMHM]
 	ld [wPutativeTMHMMove], a
-	farcall CanLearnTMHMMove
+	newfarcall CanDexMonLearnTMHM
 	ld a, c
 	pop bc
 	and a
@@ -631,7 +653,7 @@ Pokedex_anymoreTMs:
 	farcall GetTMHMItemMove
 	ld a, [wTempTMHM]	
 	ld [wPutativeTMHMMove], a
-	farcall CanLearnTMHMMove
+	newfarcall CanDexMonLearnTMHM
 	ld a, c
 	pop bc
 	and a
@@ -665,7 +687,7 @@ Pokedex_PrintMTs:
 	farcall GetTMHMItemMove
 	ld a, [wTempTMHM]
 	ld [wPutativeTMHMMove], a
-	farcall CanLearnTMHMMove
+	newfarcall CanDexMonLearnTMHM
 	ld a, c
 	pop bc
 	and a
@@ -720,7 +742,7 @@ Pokedex_anymoreMTs:
 	farcall GetTMHMItemMove
 	ld a, [wTempTMHM]	
 	ld [wPutativeTMHMMove], a
-	farcall CanLearnTMHMMove
+	newfarcall CanDexMonLearnTMHM
 	ld a, c
 	pop bc
 	and a
@@ -755,7 +777,7 @@ Pokedex_anymoreMTs:
 ; 	farcall GetTMHMItemMove
 ; 	ld a, [wTempTMHM]
 ; 	ld [wPutativeTMHMMove], a
-; 	farcall CanLearnTMHMMove
+; 	newfarcall CanDexMonLearnTMHM
 ; 	ld a, c
 ; 	pop bc
 ; 	and a
@@ -816,7 +838,7 @@ Pokedex_anymoreMTs:
 ; 	farcall GetTMHMItemMove
 ; 	ld a, [wTempTMHM]	
 ; 	ld [wPutativeTMHMMove], a
-; 	farcall CanLearnTMHMMove
+; 	newfarcall CanDexMonLearnTMHM
 ; 	ld a, c
 ; 	pop bc
 ; 	and a

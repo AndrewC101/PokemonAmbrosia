@@ -304,7 +304,7 @@ MACRO givepoke
 		givepoke \1, \2, \3, TRUE, \4, \5
 	else
 		db givepoke_command
-		db \1 ; pokemon
+		species_id \1
 		db \2 ; level
 		db \3 ; item
 		db \4 ; trainer
@@ -599,7 +599,7 @@ ENDM
 	const loadwildmon_command ; $5d
 MACRO loadwildmon
 	db loadwildmon_command
-	db \1 ; pokemon
+	species_id \1
 	db \2 ; level
 ENDM
 

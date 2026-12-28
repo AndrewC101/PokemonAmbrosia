@@ -3,6 +3,17 @@ BillsGrandfather:
 	jr c, .cancel
 	ld a, [wCurPartySpecies]
 	ld [wScriptVar], a
+	cp EGG
+	jr z, .egg_name
+	newfarcall GetSelectedPartySpecies
+	bit 0, b
+	jr z, .name
+	ld a, EGG
+	ld [wScriptVar], a
+.name
+	newfarcall GetSpeciesName
+	jp CopyPokemonName_Buffer1_Buffer3
+.egg_name
 	ld [wNamedObjectIndex], a
 	call GetPokemonName
 	jp CopyPokemonName_Buffer1_Buffer3
@@ -123,7 +134,7 @@ SilverCaveShinify:
 	call GetPartyParamLocation
 	ld a, [hl]
 	ld [wCurPartyLevel], a
-	call GetBaseData
+	newfarcall GetSelectedPartyBaseData
 
 	ld a, MON_MAXHP
 	call GetPartyParamLocation

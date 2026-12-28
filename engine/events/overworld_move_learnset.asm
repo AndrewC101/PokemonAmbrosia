@@ -59,7 +59,7 @@ OW_CheckLvlUpMoves::
 	jr .SkipEvolutions
 
 .GetNextEvoAttackByte
-	ld a, BANK(EvosAttacksPointers)
+	ld a, b
 	call GetFarByte
 	inc hl
 	ret

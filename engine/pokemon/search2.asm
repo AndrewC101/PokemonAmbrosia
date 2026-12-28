@@ -9,11 +9,9 @@ _FindPartyMonAtLeastThatHappy:
 	ret
 
 _FindPartyMonThatSpecies:
-	ld hl, wPartyMon1Species
 	jp FindThatSpecies
 
 _FindPartyMonThatSpeciesYourTrainerID:
-	ld hl, wPartyMon1Species
 	call FindThatSpecies
 	ret z
 	ld a, c
@@ -103,16 +101,13 @@ FindThatSpecies:
 ; If you have no Pokemon, returns c = -1 and z.
 ; If that species is in your party, returns its location in c, and nz.
 ; Otherwise, returns z.
-	ld c, -1
-	ld hl, wPartySpecies
-.loop
-	ld a, [hli]
-	cp -1
-	ret z
-	inc c
-	cp b
-	jr nz, .loop
+	ld c, b
+	ld b, 0
+	newfarcall FindPartySpecies
+	ld a, 0
+	jr nc, .result
 	ld a, $1
+.result
 	and a
 	ret
 

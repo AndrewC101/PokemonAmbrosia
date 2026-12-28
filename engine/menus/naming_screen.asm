@@ -104,13 +104,26 @@ NamingScreenJumptable:
 	ld a, [hl]
 	ld [de], a
 
+	ld a, [wMonType]
+	and a
+	jr z, .party_species
+	ld hl, wBufferMonSpecies
+	newfarcall GetMonSpeciesWord
+	jr .got_species
+.party_species
+	newfarcall GetSelectedPartySpecies
+.got_species
+	push bc
+	ld a, b
+	ld [wIconSpeciesHigh], a
 	ld hl, LoadMenuMonIcon
 	ld a, BANK(LoadMenuMonIcon)
 	ld e, MONICON_NAMINGSCREEN
 	rst FarCall
-	ld a, [wCurPartySpecies]
-	ld [wNamedObjectIndex], a
-	call GetPokemonName
+	xor a
+	ld [wIconSpeciesHigh], a
+	pop bc
+	newfarcall GetSpeciesName
 	hlcoord 5, 2
 	call PlaceString
 	ld l, c

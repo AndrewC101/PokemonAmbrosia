@@ -243,7 +243,7 @@ AI_Basic:
 	jp nz, .discourage ; discourage if the player is already statused - loop back to check move
 
 ; don't use if enemy is immune to status
-    ld a, [wBattleMonSpecies]
+    call GetNativePlayerSpecies
     cp ARCEUS
     jp z, .discourage
     cp SYLVEON
@@ -359,7 +359,7 @@ AI_Basic:
 	jr z, .explodeOrHeal
 
 ; don't encourage recoil moves as much
-    ld a, [wEnemyMonSpecies]
+    call GetNativeEnemySpecies
     cp AERODACTYL
     jr z, .skipRecoilCheck
     cp INFERNAPE
@@ -483,7 +483,7 @@ AI_Smart_Switch:
 	ld a, [wEnemyAccLevel]
 	cp BASE_STAT_LEVEL - 1
 	jr c, .switch
-	ld a, [wEnemyMonSpecies]
+	call GetNativeEnemySpecies
 	newfarcall HasCoreMagicGuard
 	jr c, .matchup
 	ld a, [wEnemySubStatus1]
@@ -872,7 +872,7 @@ AI_Smart_Sleep:
 	jr nz, .discourage
 
 ; don't use against Arceus as it is immune to status
-    ld a, [wBattleMonSpecies]
+    call GetNativePlayerSpecies
     cp ARCEUS
     jr z, .discourage
     cp SYLVEON
@@ -938,7 +938,7 @@ AI_Smart_Sleep:
 	ret nc
 
 ; Pokemon with Bad Dreams ability should prioritise sleep more
-    ld a, [wEnemyMonSpecies]
+    call GetNativeEnemySpecies
     cp DARKRAI
     jr z, .encourage50
     cp JYNX
@@ -1030,7 +1030,7 @@ AI_Smart_Selfdestruct:
 
 AI_Smart_EvasionUp:
 ; discourage if enemy is Arceus, Machamp, Magnezone or Zygarde
-    ld a, [wBattleMonSpecies]
+    call GetNativePlayerSpecies
     cp ARCEUS
     jr z, .discourage
     cp MACHAMP
@@ -1093,7 +1093,7 @@ AI_Smart_AlwaysHit:
 
 AI_Smart_AccuracyDown:
 ; discourage if enemy is immune to stat drops
-    ld a, [wBattleMonSpecies]
+    call GetNativePlayerSpecies
     call DoesPokemonHaveClearBody
 	jr c, .discourage
 
@@ -1121,7 +1121,7 @@ AI_Smart_AccuracyDown:
 
 AI_Smart_AttackDown:
 ; discourage if enemy is immune to stat drops
-    ld a, [wBattleMonSpecies]
+    call GetNativePlayerSpecies
     call DoesPokemonHaveClearBody
     jr c, .discourage
 
@@ -1147,7 +1147,7 @@ AI_Smart_AttackDown:
 
 AI_Smart_SpeedDown:
 ; discourage if enemy is immune to stat drops
-    ld a, [wBattleMonSpecies]
+    call GetNativePlayerSpecies
     call DoesPokemonHaveClearBody
     jr c, .discourage
 
@@ -1170,7 +1170,7 @@ AI_Smart_SpeedDown:
 
 AI_Smart_StatDown:
 ; discourage if enemy is immune to stat drops
-    ld a, [wBattleMonSpecies]
+    call GetNativePlayerSpecies
     call DoesPokemonHaveClearBody
     jr c, .discourage
 
@@ -1423,7 +1423,7 @@ AI_Smart_Moonlight:
 .checkArceus
 ; Arceus always heals when below half
 ; also heal below half if we have increased evasion
-    ld a, [wEnemyMonSpecies]
+    call GetNativeEnemySpecies
     cp ARCEUS
     jr nz, .discourage
 .healBelowHalf
@@ -1433,7 +1433,7 @@ AI_Smart_Moonlight:
 
 .encourage
 ; ARCEUS should play defensively and prioritize healing above scoring KOs
-	ld a, [wEnemyMonSpecies]
+	call GetNativeEnemySpecies
 	cp ARCEUS
 	jr nz, .normalEncourage
 .bigEncourage
@@ -1481,14 +1481,14 @@ AI_Smart_Toxic:
 	jr z, .discourage
 
 ; never use against Pokemon immune to status
-    ld a, [wBattleMonSpecies]
+    call GetNativePlayerSpecies
     cp ARCEUS
     jr z, .discourage
     cp SYLVEON
     jr z, .discourage
 
 ; never use against Pokemon with magic guard
-    ld a, [wBattleMonSpecies]
+    call GetNativePlayerSpecies
     call DoesPokemonHaveMagicGuard
    	jr c, .discourage
 
@@ -1520,12 +1520,12 @@ AI_Smart_LeechSeed:
 	ld b, a
 	ld a, [wBattleMonLevel]
 	ld c, a
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
 	call LeechSeedTargetLevelTooHigh
 	jr c, .discourage
 
 ; never use against Pokemon with magic guard
-    ld a, [wBattleMonSpecies]
+    call GetNativePlayerSpecies
     call DoesPokemonHaveMagicGuard
    	jr c, .discourage
 
@@ -1726,7 +1726,7 @@ AI_Smart_Paralyze:
 	ld a, [wBattleMonType2]
 	cp GROUND
 	jr z, .discourage
-    ld a, [wBattleMonSpecies]
+    call GetNativePlayerSpecies
     call DoesPokemonHaveVoltAbsorb
 	jr c, .discourage
 
@@ -1743,7 +1743,7 @@ AI_Smart_Paralyze:
 
 .notGlare
 ; don't use against Arceus since it is immune to status
-    ld a, [wBattleMonSpecies]
+    call GetNativePlayerSpecies
     cp ARCEUS
     jr z, .discourage
     cp SYLVEON
@@ -1802,7 +1802,7 @@ endr
 
 AI_Smart_ParalyzeHit:
 ; if we are Magnezone
-    ld a, [wEnemyMonSpecies]
+    call GetNativeEnemySpecies
     cp MAGNEZONE
     ret nz
 
@@ -1818,7 +1818,7 @@ AI_Smart_ParalyzeHit:
 	ld a, [wBattleMonType2]
 	cp GROUND
 	jr z, .discourage
-    ld a, [wBattleMonSpecies]
+    call GetNativePlayerSpecies
     call DoesPokemonHaveVoltAbsorb
 	jr c, .discourage
 
@@ -1843,7 +1843,7 @@ AI_Smart_SpeedDownHit:
 	call DoesAIOutSpeedPlayer
 	ret c
 
-    ld a, [wBattleMonSpecies]
+    call GetNativePlayerSpecies
     call DoesPokemonHaveClearBody
 	jp c, StandardDiscourage
 
@@ -1854,7 +1854,7 @@ AI_Smart_Substitute:
     call DoesEnemyHaveChoiceItem
     jp c, .discourage
 
-    ld a, [wEnemyMonSpecies]
+    call GetNativeEnemySpecies
     cp COTTONEE
     jr z, .skipSpeedCheck
     cp WHIMSICOTT
@@ -1945,7 +1945,7 @@ AI_Smart_Substitute:
     ret
 
 AI_Smart_HyperBeam:
-    ld a, [wEnemyMonSpecies]
+    call GetNativeEnemySpecies
     cp PORYGONZ
     ret z
     cp URSALUNA_B
@@ -1992,7 +1992,7 @@ endr
     ret
 
 AI_Smart_Encore:
-    ld a, [wEnemyMonSpecies]
+    call GetNativeEnemySpecies
     cp COTTONEE
     jr z, .skipSpeedCheck
     cp WHIMSICOTT
@@ -2594,7 +2594,7 @@ AI_Smart_Protect:
 	jr nz, .encourage
 
 ; at this point if we aren't Zygarde just discourage
-    ld a, [wEnemyMonSpecies]
+    call GetNativeEnemySpecies
     cp ZYGARDE
     jr nz, .discourage
 
@@ -2685,7 +2685,7 @@ AI_Smart_Sandstorm:
 .skipKOCheck
 
 ; encourage if AI benefits from ability
-    ld a, [wEnemyMonSpecies]
+    call GetNativeEnemySpecies
     cp EXCADRILL
     jr z, .encourage
     cp GOLEM
@@ -2977,7 +2977,7 @@ AI_Smart_RainDance:
 .skipKOCheck
 
 ; encourage the move if AI is a swift swim mon
-    ld a, [wEnemyMonSpecies]
+    call GetNativeEnemySpecies
     cp KINGDRA
     jr z, .encourage
     cp POLIWRATH
@@ -3033,7 +3033,7 @@ AI_Smart_SunnyDay:
 .skipKOCheck
 
 ; encourage if AI is a Chlorophyll mon
-    ld a, [wEnemyMonSpecies]
+    call GetNativeEnemySpecies
     cp VENUSAUR
     jp z, DoIt
     cp EXEGGUTOR
@@ -3239,7 +3239,7 @@ AI_Smart_HolyArmour:
     jr c, .discourage
 
 ; if player is Mewtwo and has Psychic, don't use
-    ld a, [wBattleMonSpecies]
+    call GetNativePlayerSpecies
     cp MEWTWO
     jr nz, .encourage
 	ld b, EFFECT_PSYCHIC
@@ -3469,7 +3469,7 @@ AI_Smart_Barrier:
 	call IsPlayerPhysicalOrSpecial
 	jp nc, StandardDiscourage
 
-	ld a, [wEnemyMonSpecies]
+	call GetNativeEnemySpecies
 	cp MEWTWO
 	jr z, .mewtwo
 
@@ -3620,7 +3620,7 @@ AI_Smart_NastyPlot:
 	jp c, StandardDiscourage
 
 ; Deoxys should not use Nasty Plot against dark types
-    ld a, [wEnemyMonSpecies]
+    call GetNativeEnemySpecies
     cp DEOXYS
     jr nz, .notDeoxys
     ld a, [wBattleMonType1]
@@ -3657,7 +3657,7 @@ AI_Smart_NastyPlot:
 
 AI_Smart_DynamicPunch:
 ; encourage dynamic punch for machamp
-    ld a, [wEnemyMonSpecies]
+    call GetNativeEnemySpecies
     cp MACHAMP
     ret nz
 
@@ -3759,7 +3759,7 @@ AI_Smart_Flinch:
 ;	jr nz, .smallEncourage
 
 ; encourage if we have serene grace
-    ld a, [wEnemyMonSpecies]
+    call GetNativeEnemySpecies
     cp SHAYMIN
     jr z, .encourage
     cp TOGEKISS
@@ -3784,7 +3784,7 @@ AI_Smart_Confuse:
 	jr nz, .discourage
 
 ; don't use against Arceus since it is immune to status
-    ld a, [wBattleMonSpecies]
+    call GetNativePlayerSpecies
     cp ARCEUS
     jr z, .discourage
     cp SYLVEON
@@ -3962,12 +3962,12 @@ AI_Smart_Burn:
 	jr z, .discourage
 
 ; if enemy is immune to fire - discourage
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
     call DoesPokemonHaveFireAbsorb
     jp c, .discourage
 
 ; if enemy is immune to status discourage
-    ld a, [wBattleMonSpecies]
+    call GetNativePlayerSpecies
     cp ARCEUS
     jr z, .discourage
     cp SYLVEON
@@ -4040,7 +4040,7 @@ ShouldAIBoost:
 	jp c, .dontBoost
 
 .checkWeezing
-    ld a, [wBattleMonSpecies]
+    call GetNativePlayerSpecies
     cp WEEZING
     jr nz, .checkSuckerPunch
 	call AI_50_50
@@ -4082,7 +4082,7 @@ ShouldAIBoost:
 	jr c, .checkSpeed
 .checkMutual2HKO
 ; if AI is Zygarde and player is physical then skip mutual 2HKO check
-    ld a, [wEnemyMonSpecies]
+    call GetNativeEnemySpecies
     cp ZYGARDE
     jr nz, .checkAsUsual
     call IsPlayerPhysicalOrSpecial
@@ -4269,7 +4269,7 @@ DoesEnemyHaveIntactFocusSashOrSturdy:
 	jr z, .yes
 
 ; sturdy
-    ld a, [wEnemyMonSpecies]
+    call GetNativeEnemySpecies
     push bc
     push hl
     push de
@@ -4307,7 +4307,7 @@ DoesPlayerHaveIntactFocusSashOrSturdy:
 	jr z, .yes
 
 ; sturdy
-    ld a, [wBattleMonSpecies]
+    call GetNativePlayerSpecies
     push bc
     push hl
     push de
@@ -4327,7 +4327,7 @@ DoesPlayerHaveIntactFocusSashOrSturdy:
     ret
 
 IsAIToxified:
-    ld a, [wEnemyMonSpecies]
+    call GetNativeEnemySpecies
     call DoesPokemonHaveMagicGuard
    	jr c, .no
 
@@ -4434,7 +4434,7 @@ CanPlayer2HKO:
 	pop hl
     jp nc, .loopPlayer2HKOMoves
 ; skip moves that can't be used on consecutive turns - exception for Porygonz which can use Hyper Beam consecutively
-    ld a, [wBattleMonSpecies]
+    call GetNativePlayerSpecies
     cp PORYGONZ
     jr z, .setFlag
     cp URSALUNA_B
@@ -4496,7 +4496,7 @@ CanPlayer2HKOMaxHP:
 	pop hl
     jp nc, .loopPlayer2HKOMaxHPMoves
 ; skip moves that can't be used on consecutive turns - exception for Porygonz which can use Hyper Beam consecutively
-    ld a, [wBattleMonSpecies]
+    call GetNativePlayerSpecies
     cp PORYGONZ
     jr z, .setFlag
     cp URSALUNA_B
@@ -4569,7 +4569,7 @@ CanPlayer3HKOMaxHP:
 	pop hl
     jp nc, .loopPlayer3HKOMaxHPMoves
 ; skip moves that can't be used on consecutive turns - exception for Porygonz which can use Hyper Beam consecutively
-    ld a, [wBattleMonSpecies]
+    call GetNativePlayerSpecies
     cp PORYGONZ
     jr z, .setFlag
     cp URSALUNA_B
@@ -4680,7 +4680,7 @@ CanAI2HKO:
 	pop hl
     jp c, .loopMoves
 ; skip moves that can't be used on consecutive turns, except hyper beam
-    ld a, [wEnemyMonSpecies]
+    call GetNativeEnemySpecies
     cp PORYGONZ
     jr z, .setFlag
     cp URSALUNA_B
@@ -4741,7 +4741,7 @@ CanAI2HKOMaxHP:
 	pop hl
     jp c, .loopMoves
 ; skip moves that can't be used on consecutive turns, except hyper beam
-    ld a, [wEnemyMonSpecies]
+    call GetNativeEnemySpecies
     cp PORYGONZ
     jr z, .setFlag
     cp URSALUNA_B
@@ -4815,7 +4815,7 @@ CanAI3HKO:
     jp c, .loopAI3HKOMoves
 ; skip moves that can't be used on consecutive turns, except hyper beam
 ; skip moves that can't be used on consecutive turns, except hyper beam
-    ld a, [wEnemyMonSpecies]
+    call GetNativeEnemySpecies
     cp PORYGONZ
     jr z, .setFlag
     cp URSALUNA_B
@@ -4837,7 +4837,7 @@ CanAI3HKO:
     ret
 
 AdjustForMelmetal:
-    ld a, [wBattleMonSpecies]
+    call GetNativePlayerSpecies
     cp MELMETAL
     ret nz
     push bc
@@ -5515,9 +5515,7 @@ IsPlayerPhysicalOrSpecial:
 ; return z if the base offenses are tied
 IsEnemyPhysicalOrSpecial:
 	push bc
-	ld a, [wEnemyMonSpecies]
-	ld [wCurSpecies], a
-	call GetBaseData
+	newfarcall GetEnemyMonBaseData
 	ld a, [wBaseAttack]
 	ld b, a
 	ld a, [wBaseSpecialAttack]
@@ -5611,18 +5609,18 @@ IsSpecialDefenseMaxed:
 
 DoesPlayerHaveUberImmunity:
 	push bc
-	ld a, [wEnemyMonSpecies]
+	call GetNativeEnemySpecies
 	ld b, a
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
 	call DoesTargetHaveUberImmunity
 	pop bc
 	ret
 
 DoesAIHaveUberImmunity:
 	push bc
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
 	ld b, a
-	ld a, [wEnemyMonSpecies]
+	call GetNativeEnemySpecies
 	call DoesTargetHaveUberImmunity
 	pop bc
 	ret
@@ -5714,9 +5712,9 @@ BattleTargetHasTypeAbilityImmunity::
 	push bc
 	ldh a, [hBattleTurn]
 	and a
-	ld a, [wEnemyMonSpecies]
+	call GetNativeEnemySpecies
 	jr z, .check_species
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
 
 .check_species
 	ld c, a
@@ -5889,7 +5887,7 @@ DoesEnemyMoveTypeTriggerPlayerAbilityImmunity:
 	ld a, [wEnemyMoveStruct + MOVE_TYPE]
 	and TYPE_MASK
 	ld b, a
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
 	ld c, a
 	call DoesSpeciesHaveTypeAbilityImmunity
 	pop bc

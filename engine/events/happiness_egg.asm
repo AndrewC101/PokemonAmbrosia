@@ -11,10 +11,12 @@ GetFirstPokemonHappiness:
 	jr .loop
 
 .done
-	ld [wNamedObjectIndex], a
 	ld a, [hl]
 	ld [wScriptVar], a
-	call GetPokemonName
+	ld a, e
+	sub LOW(wPartySpecies)
+	newfarcall GetPartySpeciesWord
+	newfarcall GetSpeciesName
 	jp CopyPokemonName_Buffer1_Buffer3
 
 CheckFirstMonIsEgg:
@@ -27,7 +29,15 @@ CheckFirstMonIsEgg:
 
 .egg
 	ld [wScriptVar], a
+	and a
+	jr nz, .egg_name
+	xor a
+	newfarcall GetPartySpeciesWord
+	newfarcall GetSpeciesName
+	jr .copy_name
+.egg_name
 	call GetPokemonName
+.copy_name
 	jp CopyPokemonName_Buffer1_Buffer3
 
 ChangeHappiness:

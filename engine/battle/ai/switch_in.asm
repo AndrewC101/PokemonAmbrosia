@@ -275,7 +275,7 @@ GetUsefulDefensiveEffects:
 	ld a, [wPlayerSubStatus4]
 	bit SUBSTATUS_SUBSTITUTE, a
 	jr nz, .screens_only
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
 	newfarcall HasClearBody
 	jr c, .screens_only
 	ld a, b
@@ -307,7 +307,8 @@ ScoreDefensiveSwitchIn:
 	call GetSwitchReserveTypes
 
 	push hl
-	ld c, [hl]
+	newfarcall GetNativeRecordSpecies
+	ld c, a
 	push de
 	ld hl, sp+0
 	call CheckIncomingSwitchMatchup
@@ -466,7 +467,7 @@ HasOffensiveSwitchCoverage:
 	push hl
 	push af
 	ld b, a
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
 	ld c, a
 	newfarcall DoesSpeciesHaveTypeAbilityImmunity
 	jr c, .immune
@@ -610,7 +611,7 @@ GetSwitchHazardDamage:
 	ld a, e
 	cp FLYING
 	jr z, .no_damage
-	ld a, [hl]
+	newfarcall GetNativeRecordSpecies
 	push bc
 	call HasSpikesImmunity
 	pop bc
@@ -621,7 +622,7 @@ GetSwitchHazardDamage:
 	ld a, [wEnemyScreens]
 	bit SCREENS_STEALTH_ROCK, a
 	jr z, .no_damage
-	ld a, [hl]
+	newfarcall GetNativeRecordSpecies
 	push bc
 	push de
 	newfarcall HasCoreMagicGuard

@@ -26,6 +26,10 @@ NPCTrade::
 	cp [hl]
 	ld a, TRADE_DIALOG_WRONG
 	jr nz, .done
+	newfarcall GetSelectedPartySpecies
+	bit 0, b
+	ld a, TRADE_DIALOG_WRONG
+	jr nz, .done
 
 	call CheckTradeGender
 	ld a, TRADE_DIALOG_WRONG

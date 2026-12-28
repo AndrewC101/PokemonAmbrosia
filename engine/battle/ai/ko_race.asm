@@ -531,7 +531,7 @@ CanForecastKORace:
 	ld a, [wPlayerWrapCount]
 	and a
 	ret nz
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
 	ld c, a
 	ld hl, Core_RegeneratorPokemon
 .regenerator

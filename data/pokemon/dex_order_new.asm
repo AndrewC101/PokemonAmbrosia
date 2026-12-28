@@ -258,5 +258,11 @@ NewPokedexOrder:
 	species_id CHIKORITA
 	species_id BAYLEEF
 	species_id MEGANIUM
+	species_id CYNDAQUIL
+	species_id QUILAVA
+	species_id TYPHLOSION
+	species_id TOTODILE
+	species_id CROCONAW
+	species_id FERALIGATR
 	assert_table_length NUM_POKEMON + 2 * NUM_EXTENDED_SPECIES
 NewPokedexOrderEnd:

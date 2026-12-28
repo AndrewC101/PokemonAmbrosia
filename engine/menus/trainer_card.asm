@@ -298,13 +298,15 @@ TrainerCard_Page1_PrintDexCaught_GameTime:
 	ld de, .Badges
 	call PlaceString
 
-	ld hl, wPokedexCaught
-	ld b, wEndPokedexCaught - wPokedexCaught
-	call CountSetBits
-	ld de, wNumSetBits
+	newfarcall GetCaughtSpeciesCount
+	ld a, h
+	ld [wStringBuffer5], a
+	ld a, l
+	ld [wStringBuffer5 + 1], a
+	ld de, wStringBuffer5
 
 	hlcoord 15, 10
-	lb bc, 1, 3
+	lb bc, 2, 3
 	call PrintNum
 	call TrainerCard_Page1_PrintGameTime
 

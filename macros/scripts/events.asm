@@ -291,7 +291,7 @@ ENDM
 	const checkpoke_command ; $2c
 MACRO checkpoke
 	db checkpoke_command
-	db \1 ; pkmn
+	species_id \1
 ENDM
 
 	const givepoke_command ; $2d
@@ -318,7 +318,7 @@ ENDM
 	const giveegg_command ; $2e
 MACRO giveegg
 	db giveegg_command
-	db \1 ; pkmn
+	species_id \1
 	db \2 ; level
 ENDM
 
@@ -429,7 +429,7 @@ ENDM
 	const getmonname_command ; $40
 MACRO getmonname
 	db getmonname_command
-	db \2 ; pokemon
+	species_id \2
 	db \1 ; string_buffer
 ENDM
 
@@ -563,7 +563,7 @@ ENDM
 	const pokepic_command ; $56
 MACRO pokepic
 	db pokepic_command
-	db \1 ; pokemon
+	species_id \1
 ENDM
 
 	const closepokepic_command ; $57

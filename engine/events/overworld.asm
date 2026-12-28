@@ -126,6 +126,11 @@ CheckPartyCanLearnMove:
 ; Let Ditto act as Mew for field-move compatibility, without changing its learnset.
 	cp DITTO
 	jr nz, .not_ditto
+	ld a, e
+	newfarcall GetPartySpeciesWord
+	bit 0, b
+	ld a, c
+	jr nz, .not_ditto
 	ld a, MEW
 .not_ditto
 	ld [wCurPartySpecies], a
@@ -500,12 +505,11 @@ GetSurfType:
 ; This is done by using a separate movement type.
 
 	ld a, [wCurPartyMon]
-	ld e, a
-	ld d, 0
-	ld hl, wPartySpecies
-	add hl, de
-
-	ld a, [hl]
+	newfarcall GetPartySpeciesWord
+	bit 0, b
+	ld a, PLAYER_SURF
+	ret nz
+	ld a, c
 	cp PIKACHU
 	ld a, PLAYER_SURF_PIKA
 	ret z

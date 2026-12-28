@@ -1299,4 +1299,34 @@ MeganiumFollowerFrames::
     follower_gfx "gfx/followers/meganium.2bpp", 0, 2, 4
 assert @ - MeganiumFollowerFrames == FOLLOWER_GFX_SIZE
 
+SECTION "Follower art CYNDAQUIL", ROMX
+CyndaquilFollowerFrames::
+    follower_gfx "gfx/followers/cyndaquil.2bpp", 0, 2, 4
+assert @ - CyndaquilFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art QUILAVA", ROMX
+QuilavaFollowerFrames::
+    follower_gfx "gfx/followers/quilava.2bpp", 0, 2, 4
+assert @ - QuilavaFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art TYPHLOSION", ROMX
+TyphlosionFollowerFrames::
+    follower_gfx "gfx/followers/typhlosion.2bpp", 0, 2, 4
+assert @ - TyphlosionFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art TOTODILE", ROMX
+TotodileFollowerFrames::
+    follower_gfx "gfx/followers/totodile.2bpp", 0, 2, 4
+assert @ - TotodileFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art CROCONAW", ROMX
+CroconawFollowerFrames::
+    follower_gfx "gfx/followers/croconaw.2bpp", 0, 2, 4
+assert @ - CroconawFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art FERALIGATR", ROMX
+FeraligatrFollowerFrames::
+    follower_gfx "gfx/followers/feraligatr.2bpp", 0, 2, 4
+assert @ - FeraligatrFollowerFrames == FOLLOWER_GFX_SIZE
+
 PURGE follower_gfx

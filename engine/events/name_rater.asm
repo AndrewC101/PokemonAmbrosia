@@ -28,7 +28,7 @@ _NameRater:
 	ld a, [wCurPartySpecies]
 	ld [wNamedObjectIndex], a
 	ld [wCurSpecies], a
-	call GetBaseData
+	newfarcall GetSelectedPartyBaseData
 	ld b, NAME_MON
 	ld de, wStringBuffer2
 	farcall _NamingScreen

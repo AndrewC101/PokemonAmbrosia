@@ -178,16 +178,23 @@ PrintPartyMonPage1:
 	call PlaceString
 	hlcoord 9, 6
 	ld [hl], '/'
-	call GetPokemonName
+	newfarcall GetSelectedPartySpeciesName
 	hlcoord 10, 6
 	call PlaceString
+	newfarcall GetSelectedPartySpecies
+	newfarcall GetSpeciesTableRow
+	inc bc
+	ld a, b
+	ld [wStringBuffer5], a
+	ld a, c
+	ld [wStringBuffer5 + 1], a
 	hlcoord 8, 0
 	ld [hl], '№'
 	inc hl
 	ld [hl], '.'
 	inc hl
-	ld de, wNamedObjectIndex
-	lb bc, PRINTNUM_LEADINGZEROS | 1, 3
+	ld de, wStringBuffer5
+	lb bc, PRINTNUM_LEADINGZEROS | 2, 3
 	call PrintNum
 	hlcoord 1, 9
 	ld de, PrintParty_OTString
@@ -210,6 +217,18 @@ PrintPartyMonPage1:
 	ld a, [wTempMonMoves + 0]
 	call PlaceMoveNameString
 	call PlaceGenderAndShininess
+	ld a, [wTempMonSpeciesHigh]
+	and a
+	jr z, .native_pic
+	ld a, [wTempMonSpecies]
+	newfarcall LoadExtendedFrontpic
+	xor a
+	ldh [hGraphicStartTile], a
+	hlcoord 0, 0
+	lb bc, 7, 7
+	predef PlaceGraphic
+	jr .pic_ready
+.native_pic
 	ld hl, wTempMonDVs
 	predef GetUnownLetter
 	ld hl, wBoxAlignment
@@ -222,6 +241,7 @@ PrintPartyMonPage1:
 .got_alignment
 	hlcoord 0, 0
 	call _PrepMonFrontpic
+.pic_ready
 	call WaitBGMap
 	ld b, SCGB_STATS_SCREEN_HP_PALS
 	call GetSGBLayout

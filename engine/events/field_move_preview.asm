@@ -34,9 +34,15 @@ FieldMovePreview_DoPreview:
 	ld [wCurPartySpecies], a
 
 	farcall PartyMonPokepic
-	ld a, [wCurPartySpecies]
-	call PlayMonCry
+	newfarcall GetSelectedPartySpecies
+	newfarcall PlaySpeciesCry
 	farcall ClosePokepic
+	ret
+
+GetFieldMovePreviewSpeciesHigh::
+	ld a, MON_SPECIES_HIGH
+	call GetPartyParamLocation
+	ld a, [hl]
 	ret
 
 ApplyFieldMovePreviewPalette::
@@ -45,6 +51,8 @@ ApplyFieldMovePreviewPalette::
 	and a
 	ret z
 
+	call GetFieldMovePreviewSpeciesHigh
+	push af
 	ld hl, wPartyMon1DVs
 	ld a, [wCurPartyMon]
 	call GetPartyLocation
@@ -54,10 +62,16 @@ ApplyFieldMovePreviewPalette::
 	ld bc, MON_POKERUS - MON_DVS
 	add hl, bc
 	pop bc
-	ld a, [wCurPartySpecies]
-
 	ld de, wBGPals1 palette PAL_BG_TEXT
+	pop af
+	and a
+	ld a, [wCurPartySpecies]
+	jr nz, .extended
 	newfarcall LoadMonRecordPalette
+	jr .apply
+.extended
+	newfarcall LoadExtendedRecordPalette
+.apply
 	farcall ApplyPals
 	ld a, TRUE
 	ldh [hCGBPalUpdate], a

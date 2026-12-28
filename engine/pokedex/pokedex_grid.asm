@@ -438,7 +438,7 @@ DexGrid_CountFlags:
 	ld a, b
 	ret
 
-DexGrid_CountBothFlags:
+CountSpeciesFlags::
 	push de
 	ld b, wEndPokedexSeen - wPokedexSeen
 	call DexGrid_CountFlags
@@ -1494,12 +1494,12 @@ DexGrid_DrawCounts:
 	call DexGrid_SetCanvas
 	ld hl, wPokedexSeen
 	ld de, wExpandedDexSeen
-	call DexGrid_CountBothFlags
+	call CountSpeciesFlags
 	ld d, 84 - DEXGRID_TOP_X
 	call .count
 	ld hl, wPokedexCaught
 	ld de, wExpandedDexCaught
-	call DexGrid_CountBothFlags
+	call CountSpeciesFlags
 	ld d, 134 - DEXGRID_TOP_X
 	call .count
 	ld de, wDexGridTopB

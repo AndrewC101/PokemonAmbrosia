@@ -3,8 +3,8 @@ CheckPartyFullAfterContest:
 	and a
 	jp z, .DidntCatchAnything
 	ld [wCurPartySpecies], a
-	ld [wCurSpecies], a
-	call GetBaseData
+	ld hl, wContestMonSpecies
+	newfarcall GetRecordBaseData
 	ld hl, wPartyCount
 	ld a, [hl]
 	cp PARTY_LENGTH
@@ -37,9 +37,9 @@ CheckPartyFullAfterContest:
 	ld e, l
 	ld hl, wPlayerName
 	call CopyBytes
-	ld a, [wCurPartySpecies]
-	ld [wNamedObjectIndex], a
-	call GetPokemonName
+	ld hl, wContestMonSpecies
+	newfarcall GetMonSpeciesWord
+	newfarcall GetSpeciesName
 	ld hl, wStringBuffer1
 	ld de, wMonOrItemNameBuffer
 	ld bc, MON_NAME_LENGTH
@@ -92,8 +92,9 @@ CheckPartyFullAfterContest:
 	call CopyBytes
 	ld a, [wCurPartySpecies]
 	ld [wBufferMonAltSpecies], a
-	ld [wNamedObjectIndex], a
-	call GetPokemonName
+	ld hl, wBufferMonSpecies
+	newfarcall GetMonSpeciesWord
+	newfarcall GetSpeciesName
 	pop bc
 	ld a, b
 	ld [wBufferMonBox], a
@@ -193,6 +194,9 @@ BuildGiftMonIntoStorage::
 	cp 2 percent
 	jr c, .shiny_dvs
 
+	ld a, [wGiftSpeciesHigh]
+	and a
+	jr nz, .random_dvs
 	ld a, [wCurPartySpecies]
 	cp PIKACHU
 	jr z, .max_dvs

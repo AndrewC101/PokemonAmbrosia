@@ -2,7 +2,6 @@ BugContest_SetCaughtContestMon:
 	ld a, [wContestMon]
 	and a
 	jr z, .firstcatch
-	ld [wNamedObjectIndex], a
 	farcall DisplayAlreadyCaughtText
 	farcall DisplayCaughtContestMonStats
 	lb bc, 14, 7
@@ -11,18 +10,15 @@ BugContest_SetCaughtContestMon:
 
 .firstcatch
 	call .generatestats
-	ld a, [wTempEnemyMonSpecies]
-	ld [wNamedObjectIndex], a
-	call GetPokemonName
+	newfarcall GetOriginalWildSpecies
+	newfarcall GetSpeciesName
 	ld hl, .ContestCaughtMonText
 	call PrintText
 	ret
 
 .generatestats
 	ld a, [wTempEnemyMonSpecies]
-	ld [wCurSpecies], a
 	ld [wCurPartySpecies], a
-	call GetBaseData
 	xor a ; MON_PALETTE_DEFAULT is included in the cleared party struct.
 	ld bc, PARTYMON_STRUCT_LENGTH
 	ld hl, wContestMon

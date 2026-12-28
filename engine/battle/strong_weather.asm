@@ -9,9 +9,9 @@ TryChangeBattleWeather:
 	jr nc, .apply
 	ldh a, [hBattleTurn]
 	and a
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
 	jr z, .check_bypass
-	ld a, [wEnemyMonSpecies]
+	call GetNativeEnemySpecies
 
 .check_bypass
 	push bc
@@ -48,7 +48,7 @@ IsBattleWeatherProtected:
 
 	inc hl
 	ld d, [hl]
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
 	cp d
 	jr nz, .check_enemy
 	ld hl, wBattleMonHP
@@ -57,7 +57,7 @@ IsBattleWeatherProtected:
 	jr nz, .protected
 
 .check_enemy
-	ld a, [wEnemyMonSpecies]
+	call GetNativeEnemySpecies
 	cp d
 	jr nz, .unprotected
 	ld hl, wEnemyMonHP

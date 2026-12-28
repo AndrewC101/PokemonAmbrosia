@@ -380,9 +380,8 @@ BattleTower_ScalePartyMonsToChallengeLevel:
 	ld a, MON_SPECIES
 	call GetPartyParamLocation
 	ld a, [hl]
-	ld [wCurSpecies], a
 	ld [wCurPartySpecies], a
-	call GetBaseData
+	newfarcall GetRecordBaseData
 
 	ld a, [wCurPartyLevel]
 	ld d, a

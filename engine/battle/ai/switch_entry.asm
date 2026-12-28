@@ -74,7 +74,7 @@ PreviewReserveEntry:
 	jr ApplyReserveStatStages
 .drop
 	push bc
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
 	newfarcall HasClearBody
 	pop bc
 	ret c
@@ -175,7 +175,7 @@ AddForecastWeatherChip:
 	ret z
 .damage
 	push de
-	ld a, [wEnemyMonSpecies]
+	call GetNativeEnemySpecies
 	newfarcall HasCoreMagicGuard
 	jr c, .immune
 	ld hl, wEnemyMonMaxHP

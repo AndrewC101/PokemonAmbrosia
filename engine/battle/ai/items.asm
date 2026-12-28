@@ -512,7 +512,7 @@ CanAIHardSwitch:
 	ld a, [wEnemyWrapCount]
 	and a
 	jr nz, .no
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
 	cp CHANDELURE
 	jr z, .no
 	cp NOWN

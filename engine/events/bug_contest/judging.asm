@@ -2,28 +2,40 @@ _BugContestJudging:
 	call ContestScore
 	farcall StubbedTrainerRankings_BugContestScore
 	call BugContest_JudgeContestants
-	ld a, [wBugContestThirdPlaceWinnerID]
-	call LoadContestantName
 	ld a, [wBugContestThirdPlaceMon]
-	ld [wNamedObjectIndex], a
-	call GetPokemonName
+	ld c, a
+	ld a, [wBugContestThirdPlaceWinnerID]
+	call LoadContestWinnerNames
 	ld hl, ContestJudging_ThirdPlaceText
 	call PrintText
-	ld a, [wBugContestSecondPlaceWinnerID]
-	call LoadContestantName
 	ld a, [wBugContestSecondPlaceMon]
-	ld [wNamedObjectIndex], a
-	call GetPokemonName
+	ld c, a
+	ld a, [wBugContestSecondPlaceWinnerID]
+	call LoadContestWinnerNames
 	ld hl, ContestJudging_SecondPlaceText
 	call PrintText
-	ld a, [wBugContestFirstPlaceWinnerID]
-	call LoadContestantName
 	ld a, [wBugContestFirstPlaceMon]
-	ld [wNamedObjectIndex], a
-	call GetPokemonName
+	ld c, a
+	ld a, [wBugContestFirstPlaceWinnerID]
+	call LoadContestWinnerNames
 	ld hl, ContestJudging_FirstPlaceText
 	call PrintText
 	jp BugContest_GetPlayersResult
+
+LoadContestWinnerNames:
+	push bc
+	push af
+	call LoadContestantName
+	pop af
+	pop bc
+	cp BUG_CONTEST_PLAYER
+	jr z, .player
+	ld b, 0
+	newfarjp GetSpeciesName
+.player
+	ld hl, wContestMonSpecies
+	newfarcall GetMonSpeciesWord
+	newfarjp GetSpeciesName
 
 ContestJudging_FirstPlaceText:
 	text_far _ContestJudging_FirstPlaceText

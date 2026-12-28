@@ -1478,94 +1478,28 @@ OverridePlayerParty:
 ReadCopyOfTrainerParty:
     newfarcall ClearReplacedPartyFollowerSelection
 .copy
-    xor a
-    ld [wPartyCount], a
+	xor a
+	ld [wPartyCount], a
 
-    ld a, [wOTPartyCount]
-    ld b, a
-
-    ; mon
-    push bc
-    ld a, [wOTPartyMon1Species]
-    ld [wCurPartySpecies], a
-    ld a, [wOTPartyMon1Level]
-    ld [wCurPartyLevel], a
-	ld a, PARTYMON
-	ld [wMonType], a
-	push hl
-	predef TryAddMonToParty
-	pop hl
-	pop bc
-	dec b
-	jp z, .items
-
-    push bc
-    ld a, [wOTPartyMon2Species]
-    ld [wCurPartySpecies], a
-    ld a, [wOTPartyMon2Level]
-    ld [wCurPartyLevel], a
-	ld a, PARTYMON
-	ld [wMonType], a
-	push hl
-	predef TryAddMonToParty
-	pop hl
-	pop bc
-	dec b
-	jr z, .items
-
-    push bc
-    ld a, [wOTPartyMon3Species]
-    ld [wCurPartySpecies], a
-    ld a, [wOTPartyMon3Level]
-    ld [wCurPartyLevel], a
-	ld a, PARTYMON
-	ld [wMonType], a
-	push hl
-	predef TryAddMonToParty
-	pop hl
-	pop bc
-	dec b
-	jr z, .items
-
-    push bc
-    ld a, [wOTPartyMon4Species]
-    ld [wCurPartySpecies], a
-    ld a, [wOTPartyMon4Level]
-    ld [wCurPartyLevel], a
-	ld a, PARTYMON
-	ld [wMonType], a
-	push hl
-	predef TryAddMonToParty
-	pop hl
-	pop bc
-	dec b
-	jr z, .items
-
-    push bc
-    ld a, [wOTPartyMon5Species]
-    ld [wCurPartySpecies], a
-    ld a, [wOTPartyMon5Level]
-    ld [wCurPartyLevel], a
-	ld a, PARTYMON
-	ld [wMonType], a
-	push hl
-	predef TryAddMonToParty
-	pop hl
-	pop bc
-	dec b
-	jr z, .items
-
-    ld a, [wOTPartyMon6Species]
-    ld [wCurPartySpecies], a
-    ld a, [wOTPartyMon6Level]
-    ld [wCurPartyLevel], a
-	ld a, PARTYMON
-	ld [wMonType], a
-	push hl
-	predef TryAddMonToParty
-	pop hl
+	for n, 1, PARTY_LENGTH + 1
+		ld a, [wOTPartyCount]
+		cp n
+		jp c, .items
+		ld a, [wOTPartyMon{d:n}SpeciesHigh]
+		ld [wGiftSpeciesHigh], a
+		ld a, [wOTPartyMon{d:n}Species]
+		ld [wCurPartySpecies], a
+		ld a, [wOTPartyMon{d:n}Level]
+		ld [wCurPartyLevel], a
+		xor a
+		ld [wMonType], a
+		predef TryAddMonToParty
+	endr
 
 .items
+	xor a
+	ld [wGiftSpeciesHigh], a
+
     ; items
     ld a, [wOTPartyMon1Item]
     ld [wPartyMon1Item], a
@@ -2220,9 +2154,9 @@ ReadCopyOfTrainerParty:
     ret
 
 .defaultNick
-    ld a, [wOTPartyMon1Species]
-    ld [wNamedObjectIndex], a
-    farcall GetPokemonName
+	ld hl, wOTPartyMon1Species
+	newfarcall GetMonSpeciesWord
+	newfarcall GetSpeciesName
     ld a, [wStringBuffer1]
     ld [wPartyMon1Nickname], a
     ld a, [wStringBuffer1 + 1]
@@ -2246,9 +2180,9 @@ ReadCopyOfTrainerParty:
     ld a, [wStringBuffer1 + 10]
     ld [wPartyMon1Nickname + 10], a
 
-    ld a, [wOTPartyMon2Species]
-    ld [wNamedObjectIndex], a
-    farcall GetPokemonName
+	ld hl, wOTPartyMon2Species
+	newfarcall GetMonSpeciesWord
+	newfarcall GetSpeciesName
     ld a, [wStringBuffer1]
     ld [wPartyMon2Nickname], a
     ld a, [wStringBuffer1 + 1]
@@ -2272,9 +2206,9 @@ ReadCopyOfTrainerParty:
     ld a, [wStringBuffer1 + 10]
     ld [wPartyMon2Nickname + 10], a
 
-    ld a, [wOTPartyMon3Species]
-    ld [wNamedObjectIndex], a
-    farcall GetPokemonName
+	ld hl, wOTPartyMon3Species
+	newfarcall GetMonSpeciesWord
+	newfarcall GetSpeciesName
     ld a, [wStringBuffer1]
     ld [wPartyMon3Nickname], a
     ld a, [wStringBuffer1 + 1]
@@ -2298,9 +2232,9 @@ ReadCopyOfTrainerParty:
     ld a, [wStringBuffer1 + 10]
     ld [wPartyMon3Nickname + 10], a
 
-    ld a, [wOTPartyMon4Species]
-    ld [wNamedObjectIndex], a
-    farcall GetPokemonName
+	ld hl, wOTPartyMon4Species
+	newfarcall GetMonSpeciesWord
+	newfarcall GetSpeciesName
     ld a, [wStringBuffer1]
     ld [wPartyMon4Nickname], a
     ld a, [wStringBuffer1 + 1]
@@ -2324,9 +2258,9 @@ ReadCopyOfTrainerParty:
     ld a, [wStringBuffer1 + 10]
     ld [wPartyMon4Nickname + 10], a
 
-    ld a, [wOTPartyMon5Species]
-    ld [wNamedObjectIndex], a
-    farcall GetPokemonName
+	ld hl, wOTPartyMon5Species
+	newfarcall GetMonSpeciesWord
+	newfarcall GetSpeciesName
     ld a, [wStringBuffer1]
     ld [wPartyMon5Nickname], a
     ld a, [wStringBuffer1 + 1]
@@ -2350,9 +2284,9 @@ ReadCopyOfTrainerParty:
     ld a, [wStringBuffer1 + 10]
     ld [wPartyMon5Nickname + 10], a
 
-    ld a, [wOTPartyMon6Species]
-    ld [wNamedObjectIndex], a
-    farcall GetPokemonName
+	ld hl, wOTPartyMon6Species
+	newfarcall GetMonSpeciesWord
+	newfarcall GetSpeciesName
     ld a, [wStringBuffer1]
     ld [wPartyMon6Nickname], a
     ld a, [wStringBuffer1 + 1]

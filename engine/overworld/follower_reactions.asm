@@ -49,9 +49,7 @@ PrintFollowerReaction::
     ld hl, wPartyMon1
     call GetPartyLocation
     push hl
-    ld a, [hl]
-    ld [wCurSpecies], a
-    call GetBaseData
+    newfarcall GetRecordBaseData
     ld a, [wBaseType1]
     ld [wFollowerReactionTypes], a
     ld a, [wBaseType2]

@@ -818,7 +818,7 @@ WriteIconPaletteData:
 	jr c, .got_shininess
 	dec b
 .got_shininess
-	newfarcall GetMonPalInBCDE
+	newfarcall GetStorageMonPalInBCDE
 	newfarcall OverrideBillsPCIconPaletteWithCustom
 	ld h, b
 	ld l, c
@@ -1089,10 +1089,20 @@ _GetCursorMon:
 	predef GetUnownLetter
 	ld a, [wBufferMonAltSpecies]
 	ld [wCurPartySpecies], a
-	ld [wCurSpecies], a
-	call GetBaseData
 	ld de, vTiles2
+	cp EGG
+	jr z, .native_pic
+	ld a, [wBufferMonSpeciesHigh]
+	and a
+	jr z, .native_pic
+	ld a, [wBufferMonSpecies]
+	newfarcall PrepareExtendedFrontpic
+	jr .prepared_pic
+.native_pic
+	ld a, [wCurPartySpecies]
+	ld [wCurSpecies], a
 	newfarcall PrepareFrontpic
+.prepared_pic
 
 	push hl
 	ld a, '@'
@@ -1180,7 +1190,17 @@ _GetCursorMon:
 	ld hl, wBufferMonPokerusStatus
 	ld a, [wBufferMonAltSpecies]
 	ld de, wBillsPC_PokepicPal
+	cp EGG
+	jr z, .native_palette
+	ld a, [wBufferMonSpeciesHigh]
+	and a
+	ld a, [wBufferMonAltSpecies]
+	jr z, .native_palette
+	newfarcall CopyExtendedRecordMiddleColors
+	jr .palette_ready
+.native_palette
 	newfarcall CopyMonRecordMiddleColors
+.palette_ready
 
 	; Show or hide item icon
 	ld hl, wShadowOAMSprite30
@@ -1220,12 +1240,14 @@ _GetCursorMon:
 
 .not_egg
 	; Species name
-	ld a, [wBufferMonSpecies]
-	ld [wNamedObjectIndex], a
 	hlcoord 8, 1
 	ld a, '/'
 	ld [hli], a
-	call GetPokemonName
+	push hl
+	ld hl, wBufferMonSpecies
+	newfarcall GetMonSpeciesWord
+	pop hl
+	newfarcall GetSpeciesName
 	ld de, wStringBuffer1
 	call PlaceString
 

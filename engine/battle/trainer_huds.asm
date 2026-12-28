@@ -142,9 +142,7 @@ DrawEnemyHUDBorder:
 	ld a, [wBattleMode]
 	dec a
 	ret nz
-	ld a, [wTempEnemyMonSpecies]
-	dec a
-	call CheckCaughtMon
+	newfarcall CheckOriginalWildCaught
 	ret z
 	hlcoord 1, 1
 	ld [hl], $5d

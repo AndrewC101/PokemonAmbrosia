@@ -742,16 +742,14 @@ Continue_DisplayPokedexNumCaught:
 	bit STATUSFLAGS_POKEDEX_F, a
 	ret z
 	push hl
-	ld hl, wPokedexCaught
-if NUM_POKEMON % 8
-	ld b, NUM_POKEMON / 8 + 1
-else
-	ld b, NUM_POKEMON / 8
-endc
-	call CountSetBits
+	newfarcall GetCaughtSpeciesCount
+	ld a, h
+	ld [wStringBuffer5], a
+	ld a, l
+	ld [wStringBuffer5 + 1], a
 	pop hl
-	ld de, wNumSetBits
-	lb bc, 1, 3
+	ld de, wStringBuffer5
+	lb bc, 2, 3
 	jp PrintNum
 
 Continue_DisplayGameTime:

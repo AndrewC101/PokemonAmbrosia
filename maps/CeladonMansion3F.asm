@@ -13,8 +13,8 @@ GameFreakGameDesignerScript:
 	faceplayer
 	opentext
 	writetext GameFreakGameDesignerText
-	readvar VAR_DEXCAUGHT
-	ifgreater NUM_DEX_SPECIES - 1, .CompletedPokedex
+	callasm CheckPokedexComplete
+	iftrue .CompletedPokedex
 	waitbutton
 	closetext
 	readvar VAR_DEXCAUGHT

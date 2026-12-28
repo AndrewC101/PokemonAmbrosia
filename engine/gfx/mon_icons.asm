@@ -82,10 +82,23 @@ LoadPartyMenuMonIconColors:
 	add hl, de
 	ld a, [hl]
 	ld [wCurPartySpecies], a
+	cp EGG
+	ld a, 0
+	ld [wIconSpeciesHigh], a
+	jr z, .native_palette
+	ld a, MON_SPECIES_HIGH
+	call GetPartyParamLocation
+	ld a, [hl]
+	ld [wIconSpeciesHigh], a
+.native_palette
 	ld a, MON_DVS
 	call GetPartyParamLocation
 	call GetMenuMonIconPalette
 	newfarcall OverridePartyMenuIconPaletteWithCustom
+	push af
+	xor a
+	ld [wIconSpeciesHigh], a
+	pop af
 	ld hl, wShadowOAMSprite00Attributes
 	push af
 	ld a, [wCurPartyMon]
@@ -111,6 +124,22 @@ _FinishMenuMonIconColor:
 	pop de
 	pop hl
 	ret
+
+GetStorageMonPalInBCDE::
+	ld a, c
+	cp EGG
+	jr z, GetMonPalInBCDE
+	ld a, [wBufferMonSpeciesHigh]
+	and a
+	jr z, GetMonPalInBCDE
+	ld a, c
+	newfarcall GetExtendedIconPalettes
+	dec b
+	jr z, .shiny
+	swap a
+.shiny
+	and $f
+	jr GetIconPalInBCDE
 
 GetMonPalInBCDE:
 ; Sets BCDE to mon icon palette.

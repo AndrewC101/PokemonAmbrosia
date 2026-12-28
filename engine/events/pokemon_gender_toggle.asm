@@ -7,7 +7,7 @@ SilverCaveTogglePokemonGender::
 	jp z, .egg
 	ld [wCurSpecies], a
 	ld [wTempSpecies], a
-	call GetBaseData
+	newfarcall GetSelectedPartyBaseData
 	ld a, [wBaseGender]
 	cp GENDER_UNKNOWN
 	jp z, .fixed_gender

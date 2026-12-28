@@ -276,7 +276,10 @@ PokeBallEffect:
 	ld a, [wCurItem]
 	cp MASTER_BALL
 	jr nz, .notMaster
-	ld a, [wEnemyMonSpecies]
+	newfarcall GetOriginalWildSpecies
+	bit 0, b
+	jp nz, .catch_without_fail
+	ld a, c
 	cp ARCEUS
 	jr z, .nerfMasterBall
 	cp MEWTWO
@@ -821,34 +824,19 @@ ParkBallMultiplier:
 	ret
 
 
-.PokedexEntryBanks:
-	db BANK("Pokedex Entries 001-064")
-	db BANK("Pokedex Entries 065-128")
-	db BANK("Pokedex Entries 129-192")
-	db BANK("Pokedex Entries 193-251")
-
 HeavyBallMultiplier:
 ; subtract 20 from catch rate if weight < 102.4 kg
 ; else add 0 to catch rate if weight < 204.8 kg
 ; else add 20 to catch rate if weight < 307.2 kg
 ; else add 30 to catch rate if weight < 409.6 kg
 ; else add 40 to catch rate (never happens)
-	ld a, [wEnemyMonSpecies]
-	ld hl, PokedexDataPointerTable
-	dec a
-	ld e, a
-	ld d, 0
-	add hl, de
-	add hl, de
-	add hl, de
-	; d = bank, hl = address
-	ld a, BANK(PokedexDataPointerTable)
-	call GetFarByte
-	push af
-	inc hl
-	ld a, BANK(PokedexDataPointerTable)
-	call GetFarWord
-	pop de
+	push bc
+	newfarcall GetOriginalWildSpecies
+	newfarcall GetSpeciesDexEntryPointer
+	ld h, d
+	ld l, e
+	ld d, b
+	pop bc
 
 .SkipText:
 	ld a, d
@@ -953,6 +941,9 @@ LureBallMultiplier:
 	ret
 
 MoonBallMultiplier:
+	ld a, [wScriptedWildSpeciesHigh]
+	and a
+	ret nz
 	push bc
 	ld a, [wTempEnemyMonSpecies]
 	dec a
@@ -996,6 +987,11 @@ MoonBallMultiplier:
 LoveBallMultiplier:
 
 	; does species match?
+	ld a, [wTempBattleMonSpeciesHigh]
+	ld c, a
+	ld a, [wScriptedWildSpeciesHigh]
+	cp c
+	ret nz
 	ld a, [wTempEnemyMonSpecies]
 	ld c, a
 	ld a, [wTempBattleMonSpecies]
@@ -1057,6 +1053,9 @@ LoveBallMultiplier:
 	ret
 
 FastBallMultiplier:
+	ld a, [wScriptedWildSpeciesHigh]
+	and a
+	ret nz
 	ld a, [wTempEnemyMonSpecies]
 	ld c, a
 	ld hl, FleeMons
@@ -1507,7 +1506,7 @@ RareCandy_StatBooster_GetParameters:
 	call GetPartyParamLocation
 	ld a, [hl]
 	ld [wCurPartyLevel], a
-	call GetBaseData
+	newfarcall GetSelectedPartyBaseData
 	ld a, [wCurPartyMon]
 	ld hl, wPartyMonNicknames
 	call GetNickname
@@ -1667,55 +1666,50 @@ UpdateLevel:
 	ret
 
 DaisyHasYoungerPreEvolution:
-	; Compare the current species with the youngest reachable pre-evolution.
-	ld a, [wCurPartySpecies]
-	ld [wTempSpecies], a
-	call FindYoungestPreEvolution
-	ld a, [wCurPartySpecies]
-	ld b, a
-	ld a, [wTempSpecies]
-	ld [wCurPartySpecies], a
-	cp b
-	jr z, .no
+	newfarcall GetSelectedPartySpecies
+	push bc
+	newfarcall GetHatchSpeciesWord
+	pop de
+	ld a, b
+	cp d
+	jr nz, .younger
+	ld a, c
+	cp e
+	ret z
+.younger
 	scf
 	ret
 
-.no
-	and a
-	ret
-
 DaisyDevolveSelectedMon::
-	; Reload the selected species from party data so the script-side reloadmap
-	; does not matter.
-	ld a, [wCurPartyMon]
-	ld c, a
-	ld b, 0
-	ld hl, wPartySpecies
-	add hl, bc
-	ld a, [hl]
-	ld [wCurPartySpecies], a
-	ld [wTempSpecies], a
-	call FindYoungestPreEvolution
-	ld a, [wCurPartySpecies]
-	ld b, a
-	ld a, [wTempSpecies]
-	ld [wCurPartySpecies], a
-	cp b
-	ret z
+	call DaisyHasYoungerPreEvolution
+	ret nc
+	ld a, b
+	ld [wEvolutionTargetHigh], a
+	ld a, c
+	ld [wEvolutionNewSpecies], a
+	ld a, d
+	ld [wEvolutionSpeciesHigh], a
+	ld a, e
+	ld [wEvolutionOldSpecies], a
+	newfarcall GetSelectedPartyBaseData
 
-	; Cache the current nickname so the shared helper can update species names
-	; only for mons that still use their default species name.
+	ld a, [wEvolutionNewSpecies]
+	ld [wCurPartySpecies], a
+	ld [wCurSpecies], a
+	ld [wTempSpecies], a
+	ld a, [wEvolutionSpeciesHigh]
+	and a
+	jr nz, .expanded_nickname
 	ld a, [wCurPartyMon]
 	ld hl, wPartyMonNicknames
 	call GetNickname
 	call CopyName1
+	farcall UpdateSpeciesNameIfNotNicknamed
+	jr .update_species
+.expanded_nickname
+	newfarcall UpdateExpandedSpeciesNickname
 
-	call FindYoungestPreEvolution
-	ld a, [wCurPartySpecies]
-	ld [wCurSpecies], a
-	ld [wTempSpecies], a
-
-	; Keep both the party species list and the party struct species byte aligned.
+.update_species
 	ld a, [wCurPartyMon]
 	ld c, a
 	ld b, 0
@@ -1728,13 +1722,13 @@ DaisyDevolveSelectedMon::
 	call GetPartyParamLocation
 	ld a, [wCurPartySpecies]
 	ld [hl], a
-
-	farcall UpdateSpeciesNameIfNotNicknamed
-	call GetBaseData
+	ld a, MON_SPECIES_HIGH
+	call GetPartyParamLocation
+	ld a, [wEvolutionTargetHigh]
+	ld [hl], a
+	newfarcall GetSelectedPartyBaseData
 	call UpdateStatsAfterItem
 
-	; Daisy heals the party before this routine, so keep the de-evolved mon at
-	; full HP after its new stats are recalculated.
 	ld a, MON_MAXHP
 	call GetPartyParamLocation
 	ld a, [hli]
@@ -1748,16 +1742,14 @@ DaisyDevolveSelectedMon::
 	ld a, c
 	ld [hl], a
 
-	ld a, [wCurPartySpecies]
+	newfarcall GetSelectedPartySpecies
+	bit 0, b
+	ld a, c
+	jr nz, .register_expanded
 	dec a
-	call SetSeenAndCaughtMon
-	ret
-
-FindYoungestPreEvolution:
-.loop
-	callfar GetPreEvolution
-	jr c, .loop
-	ret
+	jp SetSeenAndCaughtMon
+.register_expanded
+	newfarjp SetExpandedSeenAndCaughtMon
 
 HealPowderEffect:
 	ld b, PARTYMENUACTION_HEALING_ITEM

@@ -40,6 +40,8 @@ AlphabeticalPokedexOrder:
     db CONKELDURR
     db COTTONEE
     db CROBAT
+    species_id CROCONAW
+    species_id CYNDAQUIL
     db DARKRAI
     db DEINO
     db DEOXYS
@@ -63,6 +65,7 @@ AlphabeticalPokedexOrder:
     db FEEBAS
     db FERROSEED
     db FERROTHORN
+    species_id FERALIGATR
     db FLAAFFY
     db FLAREON
     db FRIGIBAX
@@ -180,6 +183,7 @@ AlphabeticalPokedexOrder:
     db PORYGON2
     db PORYGONZ
     db PUPITAR
+    species_id QUILAVA
     db RAICHU
     db RAIKOU
     db RALTS
@@ -232,7 +236,9 @@ AlphabeticalPokedexOrder:
     db TOGEKISS
     db TOGEPI
     db TOGETIC
+    species_id TOTODILE
     db TREECKO
+    species_id TYPHLOSION
     db TYRANITAR
     db UMBREON
     db UNOWN

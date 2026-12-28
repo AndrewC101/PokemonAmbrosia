@@ -3,10 +3,10 @@ BattleCheckTypeMatchup:
 	ld hl, wEnemyMonType1
 	ldh a, [hBattleTurn]
 	and a
-	ld a, [wEnemyMonSpecies]
+	call GetNativeEnemySpecies
 	jr z, .check_species
 	ld hl, wBattleMonType1
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
 .check_species
 	ld c, a
 	call BattleCheckTypeMatchupForSpecies
@@ -26,12 +26,12 @@ CheckMatchupAgainstSpeciesInC:
 
 CheckMatchupAgainstPlayer:
 	push af
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
 	jr CheckMatchupAgainstSpecies
 
 CheckMatchupAgainstEnemy:
 	push af
-	ld a, [wEnemyMonSpecies]
+	call GetNativeEnemySpecies
 	jr CheckMatchupAgainstSpecies
 
 CheckMatchupAgainstPartyMon:

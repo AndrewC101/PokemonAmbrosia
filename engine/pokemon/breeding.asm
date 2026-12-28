@@ -43,39 +43,37 @@ CheckBreedmonCompatibility:
 	jr .CheckDitto
 
 .genderless
-	ld a, [wBreedMon1Species]
+	newfarcall GetNativeBreedMon1Species
 	cp DITTO
 	jr z, .CheckDitto
-	ld a, [wBreedMon2Species]
+	newfarcall GetNativeBreedMon2Species
 	cp DITTO
 	jr z, .CheckDitto
-	ld a, [wBreedMon1Species]
-	ld [wCurPartySpecies], a
-	callfar GetPreEvolution
-	callfar GetPreEvolution
-	ld a, [wCurPartySpecies]
-	push af
-	ld a, [wBreedMon2Species]
-	ld [wCurPartySpecies], a
-	callfar GetPreEvolution
-	callfar GetPreEvolution
-	pop bc
-	ld a, [wCurPartySpecies]
-	cp b
+	newfarcall GetBreedMon1SpeciesWord
+	newfarcall GetHatchSpeciesWord
+	push bc
+	newfarcall GetBreedMon2SpeciesWord
+	newfarcall GetHatchSpeciesWord
+	pop de
+	ld a, b
+	cp d
+	jr nz, .CheckDitto
+	ld a, c
+	cp e
 	jr z, .compute
 
 .CheckDitto
 	ld c, $0
-	ld a, [wBreedMon1Species]
+	newfarcall GetNativeBreedMon1Species
 	cp DITTO
 	jr z, .ditto1
-	ld a, [wBreedMon2Species]
+	newfarcall GetNativeBreedMon2Species
 	cp DITTO
 	jr nz, .done
 	jr .compute
 
 .ditto1
-	ld a, [wBreedMon2Species]
+	newfarcall GetNativeBreedMon2Species
 	cp DITTO
 	jr z, .done
 
@@ -150,7 +148,7 @@ CheckBreedmonCompatibility:
 
 ; Ditto is automatically compatible with everything.
 ; If not Ditto, load the breeding groups into b/c and d/e.
-	ld a, [wBreedMon2Species]
+	newfarcall GetNativeBreedMon2Species
 	cp DITTO
 	jr z, .Compatible
 	newfarcall GetBreedMon2BaseData
@@ -163,7 +161,7 @@ CheckBreedmonCompatibility:
 	swap a
 	ld c, a
 
-	ld a, [wBreedMon1Species]
+	newfarcall GetNativeBreedMon1Species
 	cp DITTO
 	jr z, .Compatible
 	push bc
@@ -273,6 +271,9 @@ HatchEggs:
 	call SetSeenAndCaughtMon
 .registered
 
+	ld a, [wTempMonSpeciesHigh]
+	and a
+	jr nz, .nottogepi
 	ld a, [wCurPartySpecies]
 	cp TOGEPI
 	jr nz, .nottogepi
@@ -292,7 +293,7 @@ HatchEggs:
 	ld a, [wTempMonSpeciesHigh]
 	and a
 	jr z, .native_name
-	ld a, [wTempMonSpecies]
+	ld a, [wCurPartySpecies]
 	newfarcall GetExtendedSpeciesName
 	jr .got_name
 .native_name
@@ -602,10 +603,10 @@ LoadEggMove:
 
 GetHeritableMoves:
 	ld hl, wBreedMon2Moves
-	ld a, [wBreedMon1Species]
+	newfarcall GetNativeBreedMon1Species
 	cp DITTO
 	jr z, .ditto1
-	ld a, [wBreedMon2Species]
+	newfarcall GetNativeBreedMon2Species
 	cp DITTO
 	jr z, .ditto2
 	ld a, [wBreedMotherOrNonDitto]
@@ -663,10 +664,10 @@ GetHeritableMoves:
 
 GetBreedmonMovePointer:
 	ld hl, wBreedMon1Moves
-	ld a, [wBreedMon1Species]
+	newfarcall GetNativeBreedMon1Species
 	cp DITTO
 	ret z
-	ld a, [wBreedMon2Species]
+	newfarcall GetNativeBreedMon2Species
 	cp DITTO
 	jr z, .ditto
 	ld a, [wBreedMotherOrNonDitto]
@@ -823,7 +824,10 @@ EggHatch_AnimationSequence:
 	call WaitSFX
 	ld a, [wJumptableIndex]
 	ld [wCurPartySpecies], a
-    call PlayMonCry2
+	ld c, a
+	ld a, [wTempMonSpeciesHigh]
+	ld b, a
+	newfarcall PlaySpeciesCryNoWait
 	pop af
 	ld [wCurSpecies], a
 	ret
@@ -933,8 +937,8 @@ Hatch_ShellFragmentLoop:
 DayCareMon1:
 	ld hl, LeftWithDayCareManText
 	call PrintText
-	ld a, [wBreedMon1Species]
-	call PlayMonCry
+	newfarcall GetBreedMon1SpeciesWord
+	newfarcall PlaySpeciesCry
 	ld a, [wDayCareLady]
 	bit DAYCARELADY_HAS_MON_F, a
 	jr z, DayCareMonCursor
@@ -946,8 +950,8 @@ DayCareMon1:
 DayCareMon2:
 	ld hl, LeftWithDayCareLadyText
 	call PrintText
-	ld a, [wBreedMon2Species]
-	call PlayMonCry
+	newfarcall GetBreedMon2SpeciesWord
+	newfarcall PlaySpeciesCry
 	ld a, [wDayCareMan]
 	bit DAYCAREMAN_HAS_MON_F, a
 	jr z, DayCareMonCursor

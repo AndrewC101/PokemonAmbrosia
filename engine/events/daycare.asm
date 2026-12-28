@@ -34,6 +34,7 @@ DayCareMan:
 	farcall DepositMonWithDayCareMan
 	ld hl, wDayCareMan
 	set DAYCAREMAN_HAS_MON_F, [hl]
+	xor a
 	call DayCare_DepositPokemonText
 	call DayCare_InitBreeding
 	ret
@@ -45,6 +46,7 @@ DayCareMan:
 	call DayCare_AskWithdrawBreedMon
 	jr c, .print_text
 	farcall RetrieveMonFromDayCareMan
+	xor a
 	call DayCare_GetBackMonForMoney
 	ld hl, wDayCareMan
 	res DAYCAREMAN_HAS_MON_F, [hl]
@@ -72,6 +74,7 @@ DayCareLady:
 	farcall DepositMonWithDayCareLady
 	ld hl, wDayCareLady
 	set DAYCARELADY_HAS_MON_F, [hl]
+	ld a, 1
 	call DayCare_DepositPokemonText
 	call DayCare_InitBreeding
 	ret
@@ -83,6 +86,7 @@ DayCareLady:
 	call DayCare_AskWithdrawBreedMon
 	jr c, .print_text
 	farcall RetrieveMonFromDayCareLady
+	ld a, 1
 	call DayCare_GetBackMonForMoney
 	ld hl, wDayCareLady
 	res DAYCARELADY_HAS_MON_F, [hl]
@@ -171,10 +175,11 @@ DayCareAskDepositPokemon:
 	text_end
 
 DayCare_DepositPokemonText:
+	push af
 	ld a, DAYCARETEXT_DEPOSIT
 	call PrintDayCareText
-	ld a, [wCurPartySpecies]
-	call PlayMonCry
+	pop af
+	call DayCare_PlayStoredCry
 	ld a, DAYCARETEXT_COME_BACK_LATER
 	call PrintDayCareText
 	ret
@@ -226,16 +231,27 @@ DayCare_AskWithdrawBreedMon:
 	ret
 
 DayCare_GetBackMonForMoney:
+	push af
 	ld bc, wStringBuffer2 + 2
 	ld de, wMoney
 	farcall TakeMoney
 	ld a, DAYCARETEXT_WITHDRAW
 	call PrintDayCareText
-	ld a, [wCurPartySpecies]
-	call PlayMonCry
+	pop af
+	call DayCare_PlayStoredCry
 	ld a, DAYCARETEXT_GOT_BACK
 	call PrintDayCareText
 	ret
+
+DayCare_PlayStoredCry:
+	and a
+	jr nz, .lady
+	newfarcall GetBreedMon1SpeciesWord
+	jr .play
+.lady
+	newfarcall GetBreedMon2SpeciesWord
+.play
+	newfarjp PlaySpeciesCry
 
 GetPriceToRetrieveBreedmon:
 	ld a, b
@@ -570,11 +586,11 @@ DayCare_InitBreeding:
 	ld [wCurPartySpecies], a
 	ld a, TEMPMON
 	ld [wMonType], a
-	ld a, [wBreedMon1Species]
+	newfarcall GetNativeBreedMon1Species
 	cp DITTO
 	ld a, $1
 	jr z, .LoadWhichBreedmonIsTheMother
-	ld a, [wBreedMon2Species]
+	newfarcall GetNativeBreedMon2Species
 	cp DITTO
 	ld a, $0
 	jr z, .LoadWhichBreedmonIsTheMother
@@ -615,7 +631,10 @@ DayCare_InitBreeding:
 	ld [wCurPartyLevel], a
 
 ; Nidoran♀ can give birth to either gender of Nidoran
+	ld a, [wEggMonSpeciesHigh]
+	and a
 	ld a, [wCurPartySpecies]
+	jr nz, .GotEggSpecies
 	cp NIDORAN_F
 	jr nz, .GotEggSpecies
 	call Random
@@ -675,11 +694,11 @@ DayCare_InitBreeding:
 	ld a, [wEggMonSpeciesHigh]
 	ld [wTempMonSpeciesHigh], a
 	ld de, wBreedMon1DVs
-	ld a, [wBreedMon1Species]
+	newfarcall GetNativeBreedMon1Species
 	cp DITTO
 	jr z, .GotDVs
 	ld de, wBreedMon2DVs
-	ld a, [wBreedMon2Species]
+	newfarcall GetNativeBreedMon2Species
 	cp DITTO
 	jr z, .GotDVs
 	ld a, TEMPMON

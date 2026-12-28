@@ -409,14 +409,18 @@ Script_closewindow:
 	ret
 
 Script_pokepic:
-	call GetScriptByte
+	call GetScriptSpecies
 	and a
 	jr nz, .ok
 	ld a, [wScriptVar]
 .ok
 	ld [wCurPartySpecies], a
+	bit 0, b
+	jr nz, .extended
 	farcall Pokepic
 	ret
+.extended
+	newfarjp ExtendedPokepic
 
 Script_closepokepic:
 	farcall ClosePokepic
@@ -1698,13 +1702,13 @@ Script_checkver:
 	db GS_VERSION
 
 Script_getmonname:
-	call GetScriptByte
+	call GetScriptSpecies
 	and a
 	jr nz, .gotit
 	ld a, [wScriptVar]
 .gotit
-	ld [wNamedObjectIndex], a
-	call GetPokemonName
+	ld c, a
+	newfarcall GetSpeciesName
 	ld de, wStringBuffer1
 
 GetStringBuffer:
@@ -1984,10 +1988,9 @@ Script_checktime:
 Script_checkpoke:
 	xor a
 	ld [wScriptVar], a
-	call GetScriptByte
-	ld hl, wPartySpecies
-	ld de, 1
-	call IsInArray
+	call GetScriptSpecies
+	ld c, a
+	newfarcall FindPartySpecies
 	ret nc
 	ld a, TRUE
 	ld [wScriptVar], a
@@ -2081,11 +2084,15 @@ Script_giveegg:
 	xor a ; PARTYMON
 	ld [wScriptVar], a
 	ld [wMonType], a
-	call GetScriptByte
+	call GetScriptSpecies
 	ld [wCurPartySpecies], a
+	ld a, b
+	ld [wGiftSpeciesHigh], a
 	call GetScriptByte
 	ld [wCurPartyLevel], a
 	farcall GiveEgg
+	ld a, 0
+	ld [wGiftSpeciesHigh], a
 	ret nc
 	ld a, 2
 	ld [wScriptVar], a

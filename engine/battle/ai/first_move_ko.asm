@@ -45,7 +45,7 @@ PrepareReserveKOForecast:
 	call GetPartyLocation
 	call CheckSwitchReserveHP
 	jr nc, .reject
-	ld a, [hl]
+	newfarcall GetNativeRecordSpecies
 	cp DITTO
 	jr z, .reject
 	cp MIMIKYU
@@ -147,9 +147,8 @@ LoadReserveForKOForecast:
 	ld [wCurPartyMon], a
 	call CopyEnemyPartyBattleFields
 	ld a, [wEnemyMonSpecies]
-	ld [wCurSpecies], a
 	ld [wTempEnemyMonSpecies], a
-	call GetBaseData
+	newfarcall GetEnemyMonBaseData
 	ld a, [wBaseType1]
 	ld [wEnemyMonType1], a
 	ld a, [wBaseType2]

@@ -33,14 +33,16 @@ ProfOaksPCRating:
 
 Rate:
 ; calculate Seen/Owned
-	ld hl, wPokedexSeen
-	ld b, wEndPokedexSeen - wPokedexSeen
-	call CountSetBits
+	newfarcall GetSeenSpeciesCount
+	ld a, h
 	ld [wTempPokedexSeenCount], a
-	ld hl, wPokedexCaught
-	ld b, wEndPokedexCaught - wPokedexCaught
-	call CountSetBits
+	ld a, l
+	ld [wTempPokedexSeenCount + 1], a
+	newfarcall GetCaughtSpeciesCount
+	ld a, h
 	ld [wTempPokedexCaughtCount], a
+	ld a, l
+	ld [wTempPokedexCaughtCount + 1], a
 
 ; print appropriate rating
 	call .UpdateRatingBuffers
@@ -48,6 +50,11 @@ Rate:
 	call PrintText
 	call JoyWaitAorB
 	ld a, [wTempPokedexCaughtCount]
+	and a
+	ld a, [wTempPokedexCaughtCount + 1]
+	jr z, .rating
+	ld a, $ff
+.rating
 	ld hl, OakRatings
 	call FindOakRating
 	push de
@@ -70,7 +77,7 @@ Rate:
 	ld bc, ITEM_NAME_LENGTH
 	call ByteFill
 	pop hl
-	lb bc, PRINTNUM_LEFTALIGN | 1, 3
+	lb bc, PRINTNUM_LEFTALIGN | 2, 3
 	call PrintNum
 	ret
 

@@ -484,7 +484,7 @@ GetEvolutionTargetName:
 .expanded
 	newfarjp GetExtendedSpeciesName
 
-UpdateExpandedSpeciesNickname:
+UpdateExpandedSpeciesNickname::
 	ld a, [wEvolutionOldSpecies]
 	newfarcall GetExtendedSpeciesName
 	ld a, [wCurPartyMon]

@@ -604,10 +604,12 @@ RandomPhoneWildMon:
 	ld b, 0
 	add hl, bc
 	add hl, bc
-	inc hl
-	ld a, [hl]
-	ld [wNamedObjectIndex], a
-	call GetPokemonName
+	ld a, [hli]
+	rlca
+	and 1
+	ld b, a
+	ld c, [hl]
+	newfarcall GetSpeciesName
 	ld hl, wStringBuffer1
 	ld de, wStringBuffer4
 	ld bc, MON_NAME_LENGTH
@@ -700,7 +702,7 @@ RandomPhoneMon:
 	push hl
 .count_mon
 	inc e
-	add hl, bc
+	call SkipPhoneTrainerMon
 	ld a, [wTrainerGroupBank]
 	call GetFarByte
 	cp -1
@@ -717,19 +719,39 @@ RandomPhoneMon:
 .get_mon
 	dec a
 	jr z, .got_mon
-	add hl, bc
+	call SkipPhoneTrainerMon
 	jr .get_mon
 .got_mon
 
 	inc hl ; species
 	ld a, [wTrainerGroupBank]
 	call GetFarByte
-	ld [wNamedObjectIndex], a
-	call GetPokemonName
+	ld b, 0
+	cp EGG
+	jr nz, .phone_name
+	inc hl
+	ld a, [wTrainerGroupBank]
+	call GetFarByte
+	inc b
+.phone_name
+	ld c, a
+	newfarcall GetSpeciesName
 	ld hl, wStringBuffer1
 	ld de, wStringBuffer4
 	ld bc, MON_NAME_LENGTH
 	jp CopyBytes
+
+SkipPhoneTrainerMon:
+	inc hl
+	ld a, [wTrainerGroupBank]
+	call GetFarByte
+	dec hl
+	cp EGG
+	jr nz, .skip
+	inc hl
+.skip
+	add hl, bc
+	ret
 
 INCLUDE "data/wild/johto_grass.asm"
 INCLUDE "data/wild/johto_water.asm"

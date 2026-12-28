@@ -463,10 +463,10 @@ CoreClearBodyPokemon:
 PlayDropAnimation:
 	ldh a, [hBattleTurn]
 	and a
-	ld a, [wEnemyMonSpecies]
+	call GetNativeEnemySpecies
 	ld hl, wEnemySubStatus4
 	jr z, .gotSide
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
 	ld hl, wPlayerSubStatus4
 
 .gotSide
@@ -1430,7 +1430,7 @@ CheckAmuletCoin:
 	ret
 
 ShadowTag:
-	ld a, [wEnemyMonSpecies]
+	call GetNativeEnemySpecies
     cp CHANDELURE
     jr z, .trap
     cp GIRATINA
@@ -1460,14 +1460,14 @@ ShouldIgniteFlameOrb:
 	ld b, a
 	ld a, [wEnemyMonType2]
 	ld c, a
-	ld a, [wEnemyMonSpecies]
+	call GetNativeEnemySpecies
 	jr .checkDetails
 .playerTurn
 	ld a, [wBattleMonType1]
 	ld b, a
 	ld a, [wBattleMonType2]
 	ld c, a
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
 .checkDetails
     cp ARCEUS
     jr z, .no
@@ -1882,7 +1882,7 @@ LoadPlayerEffectiveAttack:
 	ld b, a
 	ld a, [wBattleMonStatus]
 	ld c, a
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
 	call LoadEffectiveAttack
 	pop bc
 	ret
@@ -1895,7 +1895,7 @@ LoadEnemyEffectiveAttack:
 	ld b, a
 	ld a, [wEnemyMonStatus]
 	ld c, a
-	ld a, [wEnemyMonSpecies]
+	call GetNativeEnemySpecies
 	call LoadEffectiveAttack
 	pop bc
 	ret
@@ -1906,7 +1906,7 @@ LoadPlayerEffectiveSpAtk:
 	ld de, hMultiplicand + 1
 	ld a, [wBattleMonItem]
 	ld b, a
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
 	call LoadEffectiveSpecialAttack
 	pop bc
 	ret
@@ -1917,7 +1917,7 @@ LoadEnemyEffectiveSpAtk:
 	ld de, hEnemyMonSpeed
 	ld a, [wEnemyMonItem]
 	ld b, a
-	ld a, [wEnemyMonSpecies]
+	call GetNativeEnemySpecies
 	call LoadEffectiveSpecialAttack
 	pop bc
 	ret
@@ -2028,7 +2028,7 @@ LoadPlayerEffectiveDefense:
 	call LoadEffectiveWeatherDefenseStat
 	ld a, [wBattleMonItem]
 	ld b, a
-	ld a, [wBattleMonSpecies]
+	newfarcall CanBattlePlayerEvolve
 	ld c, DEFENSE
 	call ApplyHeldDefenseDisplayBoosts
 	pop bc
@@ -2043,7 +2043,7 @@ LoadEnemyEffectiveDefense:
 	call LoadEffectiveWeatherDefenseStat
 	ld a, [wEnemyMonItem]
 	ld b, a
-	ld a, [wEnemyMonSpecies]
+	newfarcall CanBattleEnemyEvolve
 	ld c, DEFENSE
 	call ApplyHeldDefenseDisplayBoosts
 	pop bc
@@ -2058,7 +2058,7 @@ LoadPlayerEffectiveSpDef:
 	call LoadEffectiveWeatherDefenseStat
 	ld a, [wBattleMonItem]
 	ld b, a
-	ld a, [wBattleMonSpecies]
+	newfarcall CanBattlePlayerEvolve
 	ld c, SP_DEFENSE
 	call ApplyHeldDefenseDisplayBoosts
 	pop bc
@@ -2073,7 +2073,7 @@ LoadEnemyEffectiveSpDef:
 	call LoadEffectiveWeatherDefenseStat
 	ld a, [wEnemyMonItem]
 	ld b, a
-	ld a, [wEnemyMonSpecies]
+	newfarcall CanBattleEnemyEvolve
 	ld c, SP_DEFENSE
 	call ApplyHeldDefenseDisplayBoosts
 	pop bc
@@ -2110,7 +2110,6 @@ ApplyHeldDefenseDisplayBoosts:
 	pop af
 	push bc
 	push af
-	call SpeciesHasDisplayEvolutions
 	jr nc, .done
 	ld a, b
 	cp EVIOLITE
@@ -2120,31 +2119,6 @@ ApplyHeldDefenseDisplayBoosts:
 .done
 	pop af
 	pop bc
-	ret
-
-SpeciesHasDisplayEvolutions:
-	; Return carry if species a has at least one evolution.
-	dec a
-	push hl
-	push bc
-	ld c, a
-	ld b, 0
-	ld hl, EvosAttacksPointers
-	add hl, bc
-	add hl, bc
-	ld a, BANK(EvosAttacksPointers)
-	call GetFarWord
-	ld a, BANK("Evolutions and Attacks")
-	call GetFarByte
-	and a
-	pop bc
-	pop hl
-	jr z, .no
-	scf
-	ret
-
-.no
-	and a
 	ret
 
 DisplayMonHasGuts:
@@ -3168,18 +3142,18 @@ BattleTargetHasUberImmunity:
 	push bc
 	ldh a, [hBattleTurn]
 	and a
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
 	jr nz, .got_target
-	ld a, [wEnemyMonSpecies]
+	call GetNativeEnemySpecies
 .got_target
 	cp ARCEUS
 	jr z, .immune
 	push af
 	ldh a, [hBattleTurn]
 	and a
-	ld a, [wEnemyMonSpecies]
+	call GetNativeEnemySpecies
 	jr nz, .got_user
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
 .got_user
 	call .is_uber
 	jr c, .user_is_uber

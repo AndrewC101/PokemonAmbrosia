@@ -205,7 +205,7 @@ endr
 	push hl
 	ld a, [wBattleMode]
 	and a
-	jr nz, .copywildmonDVs
+	jp nz, .copywildmonDVs
 
 ; this part is for non wild pokes, so gift mon
 ; Pikachu and Lord Oak's prize mons always have max DVs.
@@ -236,6 +236,8 @@ endr
 ;	jr .initializeDVs
 
 ;.checkPikachu
+	newfarcall GetIncomingSpeciesHigh
+	jr nz, .random
     ld a, [wCurPartySpecies]
     cp PIKACHU
     jr z, .max_dvs
@@ -397,6 +399,8 @@ endr
 	ld a, [wMonType]
 	and $f
 	jr nz, .done
+	newfarcall GetIncomingSpeciesHigh
+	jr nz, .done
 	ld a, [wCurPartySpecies]
 	cp UNOWN
 	jr nz, .done
@@ -496,8 +500,16 @@ AddTempmonToParty:
 	ld [wNamedObjectIndex], a
 	cp EGG
 	jr z, .egg
+	ld a, [wTempMonSpeciesHigh]
+	and a
+	ld a, [wCurPartySpecies]
+	jr z, .register_native
+	newfarcall SetExpandedSeenAndCaughtMon
+	jr .registered
+.register_native
 	dec a
 	call SetSeenAndCaughtMon
+.registered
 	ld hl, wPartyMon1Happiness
 	ld a, [wPartyCount]
 	dec a
@@ -506,6 +518,9 @@ AddTempmonToParty:
 	ld [hl], BASE_HAPPINESS
 .egg
 
+	ld a, [wTempMonSpeciesHigh]
+	and a
+	jr nz, .done
 	ld a, [wCurPartySpecies]
 	cp UNOWN
 	jr nz, .done
@@ -873,65 +888,73 @@ SendMonIntoBox:
 	ret
 
 GiveEgg::
-	ld a, [wCurPartySpecies]
-	push af
-	callfar GetPreEvolution
-	callfar GetPreEvolution
-	ld a, [wCurPartySpecies]
-	dec a
-
-; TryAddMonToParty sets Seen and Caught flags
-; when it is successful.  This routine will make
-; sure that we aren't newly setting flags.
-	push af
-	call CheckSeenMon
-	pop af
-	push bc
-	call CheckCaughtMon
-	push bc
-
-	call TryAddMonToParty
-
-; If we haven't caught this Pokemon before receiving
-; the Egg, reset the flag that was just set by
-; TryAddMonToParty.
-	pop bc
-	ld a, c
+	ld a, [wPartyCount]
+	cp PARTY_LENGTH
+	jr c, .room
 	and a
-	jr nz, .skip_caught_flag
+	ret
+.room
 	ld a, [wCurPartySpecies]
-	dec a
 	ld c, a
-	ld d, $0
-	ld hl, wPokedexCaught
-	ld b, RESET_FLAG
-	predef SmallFarFlagAction
-
-.skip_caught_flag
-; If we haven't seen this Pokemon before receiving
-; the Egg, reset the flag that was just set by
-; TryAddMonToParty.
-	pop bc
+	ld a, [wGiftSpeciesHigh]
+	ld b, a
+	push bc
+	newfarcall GetHatchSpeciesWord
+	ld a, b
+	ld [wGiftSpeciesHigh], a
 	ld a, c
-	and a
-	jr nz, .skip_seen_flag
-	ld a, [wCurPartySpecies]
-	dec a
-	ld c, a
-	ld d, $0
-	ld hl, wPokedexSeen
-	ld b, RESET_FLAG
-	predef SmallFarFlagAction
-
-.skip_seen_flag
-	pop af
 	ld [wCurPartySpecies], a
+
+	dec a
+	srl a
+	srl a
+	srl a
+	ld c, a
+	ld a, b
+	and a
+	ld hl, wPokedexSeen
+	ld de, wPokedexCaught
+	jr z, .flags
+	ld hl, wExpandedDexSeen
+	ld de, wExpandedDexCaught
+.flags
+	ld b, 0
+	add hl, bc
+	ld a, c
+	add e
+	ld e, a
+	jr nc, .flag_bytes
+	inc d
+.flag_bytes
+	ld c, [hl]
+	ld a, [de]
+	ld b, a
+	push bc
+	push hl
+	push de
+	call TryAddMonToParty
+	pop de
+	pop hl
+	pop bc
+	ld [hl], c
+	ld a, b
+	ld [de], a
+	pop bc
+	ld a, b
+	ld [wGiftSpeciesHigh], a
+	ld a, c
+	ld [wCurPartySpecies], a
+	ret nc
 	ld a, [wPartyCount]
 	dec a
 	ld bc, PARTYMON_STRUCT_LENGTH
 	ld hl, wPartyMon1Species
 	call AddNTimes
 	ld a, [wCurPartySpecies]
+	ld [hl], a
+	ld bc, MON_SPECIES_HIGH
+	add hl, bc
+	ld a, [wGiftSpeciesHigh]
 	ld [hl], a
 	ld hl, wPartyCount
 	ld a, [hl]
@@ -967,7 +990,7 @@ GiveEgg::
 	xor a
 	ld [hli], a
 	ld [hl], a
-	and a
+	scf
 	ret
 
 String_Egg:

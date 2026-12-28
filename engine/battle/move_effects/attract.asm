@@ -40,7 +40,10 @@ CheckOppositeGender:
 
 .got_gender
 	push bc
-	ld a, [wTempEnemyMonSpecies]
+	newfarcall GetOriginalBattleEnemySpecies
+	ld a, b
+	ld [wTempMonSpeciesHigh], a
+	ld a, c
 	ld [wCurPartySpecies], a
 	ld hl, wEnemyMonDVs
 	ld a, [wEnemySubStatus5]

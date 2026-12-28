@@ -290,8 +290,9 @@ DisplayAbility:
 	jr .entry
 .native
 	ld a, [wTempSpecies]
-	ld b, a
-	call GetDexEntryPointer.native
+	ld c, a
+	ld b, 0
+	call GetSpeciesDexEntryPointer
 .entry
 	ld a, b
 	push af
@@ -412,10 +413,20 @@ POKeString: ; unreferenced
 
 GetDexEntryPointer:
 ; return dex entry pointer b:de
+	push bc
+	ld c, b
 	ld a, [wExpandedDex]
-	and a
-	jr z, .native
+	ld b, a
+	call GetSpeciesDexEntryPointer
 	ld a, b
+	pop bc
+	ld b, a
+	ret
+
+GetSpeciesDexEntryPointer::
+	bit 0, b
+	jr z, .native
+	ld a, c
 	ld e, EXT_DEX_ENTRY
 	newfarcall GetExtendedPointer
 	ld b, a
@@ -423,7 +434,7 @@ GetDexEntryPointer:
 .native
 	push hl
 	ld hl, PokedexDataPointerTable
-	ld a, b
+	ld a, c
 	dec a
 	ld d, 0
 	ld e, a

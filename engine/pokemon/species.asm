@@ -205,15 +205,17 @@ GetExtendedHatchSpecies::
 	pop hl
 	ret
 
-HasExtendedThickFat::
+CheckExtendedAbility::
 	push hl
 	push de
 	ld e, EXT_ABILITY_FLAGS
 	call GetExtendedField
 	ld a, [hl]
-	rra
+	and c
 	pop de
 	pop hl
+	ret z
+	scf
 	ret
 
 GetExtendedSwitchEffects::
@@ -257,13 +259,7 @@ RecordIncomingExtendedCaught::
 
 GetBattleSpeciesNumber::
 	push bc
-	and a
-	jr z, .player
-	call GetEnemySpecies
-	jr .check
-.player
-	call GetPlayerSpecies
-.check
+	call GetBattleSpecies
 	ld a, b
 	and a
 	ld a, 0
@@ -272,6 +268,11 @@ GetBattleSpeciesNumber::
 .done
 	pop bc
 	ret
+
+GetBattleSpecies::
+	and a
+	jp z, GetPlayerSpecies
+	jp GetEnemySpecies
 
 CheckEnemyCaught::
 	call GetEnemySpecies
@@ -615,6 +616,284 @@ LoadExtendedFrontpic::
 	ld de, vTiles2
 	newfarjp GetExtendedFrontpic
 
+GetNativeRecordSpecies::
+	push bc
+	push de
+	call GetMonSpeciesWord
+	ld a, b
+	and a
+	ld a, 0
+	jr nz, .done
+	ld a, c
+.done
+	pop de
+	pop bc
+	ret
+
+GetSelectedPartySpecies::
+	ld a, [wCurPartyMon]
+GetPartySpeciesWord::
+	push hl
+	push de
+	ld hl, wPartyMon1Species
+	call GetPartyLocation
+	call GetMonSpeciesWord
+	pop de
+	pop hl
+	ret
+
+GetNativeSelectedPartySpecies::
+	push bc
+	call GetSelectedPartySpecies
+	ld a, b
+	and a
+	ld a, 0
+	jr nz, .done
+	ld a, c
+.done
+	pop bc
+	ret
+
+GetSelectedPartyBaseData::
+	push bc
+	call GetSelectedPartySpecies
+	call GetSpeciesBaseData
+	pop bc
+	ret
+
+GetSelectedPartySpeciesName::
+	call GetSelectedPartySpecies
+GetSpeciesName::
+	ld a, c
+	ld [wNamedObjectIndex], a
+	bit 0, b
+	jp z, GetPokemonName
+	jp GetExtendedSpeciesName
+
+GetBreedMon1SpeciesWord::
+	ld a, [wBreedMon1SpeciesHigh]
+	ld b, a
+	ld a, [wBreedMon1Species]
+	ld c, a
+	ret
+
+GetBreedMon2SpeciesWord::
+	ld a, [wBreedMon2SpeciesHigh]
+	ld b, a
+	ld a, [wBreedMon2Species]
+	ld c, a
+	ret
+
+GetNativeBreedMon1Species::
+	ld a, [wBreedMon1SpeciesHigh]
+	and a
+	ld a, 0
+	ret nz
+	ld a, [wBreedMon1Species]
+	ret
+
+GetNativeBreedMon2Species::
+	ld a, [wBreedMon2SpeciesHigh]
+	and a
+	ld a, 0
+	ret nz
+	ld a, [wBreedMon2Species]
+	ret
+
+GetHatchSpeciesWord::
+	ld a, c
+	bit 0, b
+	jp nz, GetExtendedHatchSpecies
+	ld a, [wCurPartySpecies]
+	push af
+	ld a, c
+	ld [wCurPartySpecies], a
+.ancestor
+	newfarcall GetPreEvolution
+	jr c, .ancestor
+	ld a, [wCurPartySpecies]
+	ld c, a
+	ld b, 0
+	pop af
+	ld [wCurPartySpecies], a
+	ret
+
+GetOriginalWildSpecies::
+	ld a, [wScriptedWildSpeciesHigh]
+	ld b, a
+	ld a, [wTempEnemyMonSpecies]
+	ld c, a
+	ret
+
+GetOriginalBattlePlayerSpecies::
+	ld a, [wTempBattleMonSpeciesHigh]
+	ld b, a
+	ld a, [wTempBattleMonSpecies]
+	ld c, a
+	ret
+
+GetOriginalBattleEnemySpecies::
+	ld a, [wBattleMode]
+	cp WILD_BATTLE
+	jr z, GetOriginalWildSpecies
+	ld a, [wEnemySubStatus5]
+	bit SUBSTATUS_TRANSFORMED, a
+	jp z, GetEnemySpecies
+	push hl
+	push de
+	ld hl, wOTPartyMon1Species
+	ld a, [wCurOTMon]
+	call GetPartyLocation
+	call GetMonSpeciesWord
+	pop de
+	pop hl
+	ret
+
+GetOriginalBattleUserSpecies::
+	ldh a, [hBattleTurn]
+	and a
+	jr z, GetOriginalBattlePlayerSpecies
+	jr GetOriginalBattleEnemySpecies
+
+CanBattlePlayerEvolve::
+	push bc
+	call GetOriginalBattlePlayerSpecies
+	jr CanBattleSpeciesEvolve
+
+CanBattleEnemyEvolve::
+	push bc
+	call GetOriginalBattleEnemySpecies
+CanBattleSpeciesEvolve:
+	call SpeciesHasEvolution
+	pop bc
+	ret
+
+SpeciesHasEvolution::
+	ld a, c
+	and a
+	ret z
+	bit 0, b
+	jr nz, .expanded
+	push hl
+	dec a
+	ld c, a
+	ld b, 0
+	ld hl, EvosAttacksPointers
+	add hl, bc
+	add hl, bc
+	ld a, BANK(EvosAttacksPointers)
+	call GetFarWord
+	ld a, BANK("Evolutions and Attacks")
+	call GetFarByte
+	pop hl
+	jr .check
+.expanded
+	call GetExtendedEvolution
+.check
+	and a
+	ret z
+	scf
+	ret
+
+CheckOriginalWildCaught::
+	call GetOriginalWildSpecies
+	bit 0, b
+	ld a, c
+	jp nz, CheckExpandedCaughtMon
+	dec a
+	jp CheckCaughtMon
+
+FindPartySpecies::
+	ld d, b
+	ld e, c
+	ld hl, wPartySpecies
+.loop
+	ld a, [hli]
+	cp -1
+	jr z, .missing
+	cp EGG
+	jr z, .next
+	cp e
+	jr nz, .next
+	ld a, l
+	sub LOW(wPartySpecies + 1)
+	push af
+	call GetPartySpeciesWord
+	ld a, b
+	cp d
+	jr z, .found
+	pop af
+.next
+	jr .loop
+.missing
+	ld c, -1
+	and a
+	ret
+.found
+	pop af
+	ld c, a
+	scf
+	ret
+
+PlaySpeciesCry::
+	call PlaySpeciesCryNoWait
+	jp WaitSFX
+
+PlaySpeciesCryNoWait::
+	ld a, c
+	bit 0, b
+	jp z, PlayMonCry2
+	xor a
+	ld [wStereoPanningMask], a
+	ld [wCryTracks], a
+	ld a, c
+	jp PlayExtendedSpeciesCry
+
+GetSeenSpeciesCount::
+	ld hl, wPokedexSeen
+	ld de, wExpandedDexSeen
+	newfarjp CountSpeciesFlags
+
+GetCaughtSpeciesCount::
+	ld hl, wPokedexCaught
+	ld de, wExpandedDexCaught
+	newfarjp CountSpeciesFlags
+
+CheckPokedexComplete::
+	call GetCaughtSpeciesCount
+	ld a, h
+	cp HIGH(NUM_DEX_ENTRIES)
+	jr nz, .write_result
+	ld a, l
+	cp LOW(NUM_DEX_ENTRIES)
+.write_result
+	ld a, FALSE
+	jr nz, .done
+	inc a
+.done
+	ld [wScriptVar], a
+	ret
+
 INCLUDE "data/pokemon/extended_species.asm"
 INCLUDE "data/pokemon/extended_learnsets.asm"
 INCLUDE "data/pokemon/extended_graphics.asm"
+
+SECTION "Native battle species", ROM0
+
+GetNativePlayerSpecies::
+	push hl
+	push af
+	xor a
+	jr GetNativeBattleSpecies
+
+GetNativeEnemySpecies::
+	push hl
+	push af
+	ld a, 1
+GetNativeBattleSpecies:
+	newfarcall GetBattleSpeciesNumber
+	ld l, a
+	pop af
+	ld a, l
+	pop hl
+	ret

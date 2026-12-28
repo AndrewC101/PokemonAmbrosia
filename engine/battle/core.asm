@@ -808,6 +808,10 @@ TryEnemyFlee:
 	and 1 << FRZ | SLP
 	jr nz, .Stay
 
+	ld a, [wScriptedWildSpeciesHigh]
+	and a
+	jr nz, .Stay
+
 	ld a, [wTempEnemyMonSpecies]
 	ld de, 1
 	ld hl, AlwaysFleeMons
@@ -876,7 +880,7 @@ GetPlayerMovePriority:
 
 ; DevNote - prankster
 ; ===== Prankster =======
-    ld a, [wBattleMonSpecies]
+    call GetNativePlayerSpecies
     cp COTTONEE
     jr z, .prankster
     cp WHIMSICOTT
@@ -929,7 +933,7 @@ GetEnemyMovePriority:
 
 ; DevNote - prankster
 ; ===== Prankster =======
-    ld a, [wEnemyMonSpecies]
+    call GetNativeEnemySpecies
     cp COTTONEE
     jr z, .prankster
     cp WHIMSICOTT
@@ -1564,17 +1568,17 @@ HandleRegenerator:
 	cp USING_EXTERNAL_CLOCK
 	jr z, .DoEnemyFirst
 	call SetPlayerTurn
-    ld a, [wBattleMonSpecies]
+    call GetNativePlayerSpecies
 	call .do_it
 	call SetEnemyTurn
-	ld a, [wEnemyMonSpecies]
+	call GetNativeEnemySpecies
 	jp .do_it
 .DoEnemyFirst:
 	call SetEnemyTurn
-	ld a, [wEnemyMonSpecies]
+	call GetNativeEnemySpecies
 	call .do_it
 	call SetPlayerTurn
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
 .do_it
     push af
 	ld hl, Core_RegeneratorPokemon
@@ -3917,7 +3921,7 @@ LoadEnemyMonToSwitchTo:
 	ld [wCurPartySpecies], a
 	call LoadEnemyMon
 
-	ld a, [wCurPartySpecies]
+	call GetNativeEnemySpecies
 	cp UNOWN
 	jr nz, .skip_unown
 	ld a, [wFirstUnownSeen]
@@ -4084,8 +4088,7 @@ ShowBattleTextEnemySentOut:
 ShowSetEnemyMonAndSendOutAnimation:
 	ld a, [wTempEnemyMonSpecies]
 	ld [wCurPartySpecies], a
-	ld [wCurSpecies], a
-	call GetBaseData
+	newfarcall GetEnemyMonBaseData
 	ld a, OTPARTYMON
 	ld [wMonType], a
 	predef CopyMonToTempMon
@@ -5827,6 +5830,16 @@ DrawEnemyHUD:
 	ld a, [hl]
 	ld [de], a
 
+	ld a, [wBattleMode]
+	cp WILD_BATTLE
+	ld a, [wScriptedWildSpeciesHigh]
+	jr z, .gender_species
+	ld hl, wOTPartyMon1SpeciesHigh
+	ld a, [wCurOTMon]
+	call GetPartyLocation
+	ld a, [hl]
+.gender_species
+	ld [wTempMonSpeciesHigh], a
 	ld a, TEMPMON
 	ld [wMonType], a
 	callfar GetGender
@@ -5843,7 +5856,7 @@ DrawEnemyHUD:
 	ld a, [wBattleMode]
 	dec a
 	jr nz, .skip_caught_icon
-	newfarcall CheckEnemyCaught
+	newfarcall CheckOriginalWildCaught
 	jr z, .skip_caught_icon
 	hlcoord 1, 1
 	ld [hl], $5d
@@ -7249,7 +7262,7 @@ LoadEnemyMon:
 ; Species-specfic:
 
 ; Unown
-	ld a, [wTempEnemyMonSpecies]
+	call GetNativeEnemySpecies
 	cp UNOWN
 	jr nz, .Magikarp
 
@@ -7434,7 +7447,8 @@ LoadEnemyMon:
 	call AddNTimes
 	jr .got_nickname
 .no_nickname
-	newfarcall GetIncomingSpeciesName
+	newfarcall GetEnemySpecies
+	newfarcall GetSpeciesName
 	ld hl, wStringBuffer1
 .got_nickname
 	ld de, wEnemyMonNickname
@@ -7689,7 +7703,7 @@ ApplyBrnEffectOnAttack:
 	and a
 	jr z, .enemy
 
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
     call DoesMonHaveGuts
     ret c
 
@@ -7712,7 +7726,7 @@ ApplyBrnEffectOnAttack:
 	ret
 
 .enemy
-	ld a, [wEnemyMonSpecies]
+	call GetNativeEnemySpecies
     call DoesMonHaveGuts
     ret c
 
@@ -9296,7 +9310,7 @@ InitEnemyWildmon:
 	call CopyBytes
 	ld hl, wEnemyMonDVs
 	predef GetUnownLetter
-	ld a, [wCurPartySpecies]
+	call GetNativeEnemySpecies
 	cp UNOWN
 	jr nz, .skip_unown
 	ld a, [wFirstUnownSeen]
@@ -9564,25 +9578,28 @@ BattleStartMessage:
 GetCurrentMonCore:
     farcall HasWildBattleBegun
     jr nc, .trainer
+	ld a, [wScriptedWildSpeciesHigh]
+	and a
+	ld a, 0
+	ret nz
 	ld a, [wTempWildMonSpecies]
 	ret
 .trainer
-    ldh a, [hBattleTurn]
+	ldh a, [hBattleTurn]
 	and a
 	ld hl, wBattleMonHP
-	ld a, [wBattleMonSpecies]
-	jr z, .done
+	jr z, .player
 	ld hl, wEnemyMonHP
-	ld a, [wEnemyMonSpecies]
-.done
-    ret
+	jp GetNativeEnemySpecies
+.player
+	jp GetNativePlayerSpecies
 
 GetOpposingMonCore:
     ldh a, [hBattleTurn]
 	and a
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
 	jr nz, .done
-	ld a, [wEnemyMonSpecies]
+	call GetNativeEnemySpecies
 .done
     ret
 

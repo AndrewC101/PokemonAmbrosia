@@ -35,9 +35,7 @@ DisplayCaughtContestMonStats:
 	ld de, .Health
 	call PlaceString
 
-	ld a, [wContestMon]
-	ld [wNamedObjectIndex], a
-	call GetPokemonName
+	call GetCaughtContestMonName
 	ld de, wStringBuffer1
 	hlcoord 1, 2
 	call PlaceString
@@ -91,13 +89,18 @@ ContestAskSwitchText:
 	text_end
 
 DisplayAlreadyCaughtText:
-	call GetPokemonName
+	call GetCaughtContestMonName
 	ld hl, .ContestAlreadyCaughtText
 	jp PrintText
 
 .ContestAlreadyCaughtText:
 	text_far _ContestAlreadyCaughtText
 	text_end
+
+GetCaughtContestMonName:
+	ld hl, wContestMonSpecies
+	newfarcall GetMonSpeciesWord
+	newfarjp GetSpeciesName
 
 DummyPredef2F:
 DummyPredef38:

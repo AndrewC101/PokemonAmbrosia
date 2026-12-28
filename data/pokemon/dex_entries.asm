@@ -274,3 +274,21 @@ BayleefPokedexEntry:: INCLUDE "data/pokemon/dex_entries/bayleef.asm"
 
 SECTION "Meganium Pokedex entry", ROMX
 MeganiumPokedexEntry:: INCLUDE "data/pokemon/dex_entries/meganium.asm"
+
+SECTION "Cyndaquil Pokedex entry", ROMX
+CyndaquilPokedexEntry:: INCLUDE "data/pokemon/dex_entries/cyndaquil.asm"
+
+SECTION "Quilava Pokedex entry", ROMX
+QuilavaPokedexEntry:: INCLUDE "data/pokemon/dex_entries/quilava.asm"
+
+SECTION "Typhlosion Pokedex entry", ROMX
+TyphlosionPokedexEntry:: INCLUDE "data/pokemon/dex_entries/typhlosion.asm"
+
+SECTION "Totodile Pokedex entry", ROMX
+TotodilePokedexEntry:: INCLUDE "data/pokemon/dex_entries/totodile.asm"
+
+SECTION "Croconaw Pokedex entry", ROMX
+CroconawPokedexEntry:: INCLUDE "data/pokemon/dex_entries/croconaw.asm"
+
+SECTION "Feraligatr Pokedex entry", ROMX
+FeraligatrPokedexEntry:: INCLUDE "data/pokemon/dex_entries/feraligatr.asm"

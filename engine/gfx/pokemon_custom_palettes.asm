@@ -385,8 +385,10 @@ OverridePartyMenuIconPaletteWithCustom::
 	ld a, [wCurPartyMon]
 	ld hl, wPartyMon1PokerusStatus
 	call GetPartyLocation
+	ld a, [wIconSpeciesHigh]
+	and a
 	ld a, [wCurPartySpecies]
-	call GetMonRecordIconFamily
+	call GetMonRecordIconFamilyForSpecies
 	jr nc, .fallback
 	pop hl
 	pop de
@@ -407,13 +409,17 @@ OverrideBillsPCIconPaletteWithCustom::
 	push bc
 	push de
 	ld hl, wBufferMonPokerusStatus
-	call GetMonRecordIconFamily
+	ld a, [wBufferMonSpeciesHigh]
+	and a
+	ld a, [wBufferMonAltSpecies]
+	call GetMonRecordIconFamilyForSpecies
 	pop de
 	pop bc
 	ret nc
 	newfarjp GetIconPalInBCDE
 
-GetMonRecordIconFamily:
+GetMonRecordIconFamilyForSpecies:
+	jr nz, .expanded
 	push af
 	call ReadMonPaletteChoices
 	pop af
@@ -421,6 +427,9 @@ GetMonRecordIconFamily:
 	jr nc, .light
 	ld b, d
 	ld c, e
+	jr .light
+.expanded
+	call ReadMonPaletteChoices
 .light
 	bit MON_RGB_CHOICE_F, b
 	jr nz, GetMonRGBIconFamily

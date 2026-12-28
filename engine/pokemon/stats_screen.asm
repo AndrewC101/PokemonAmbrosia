@@ -1089,7 +1089,13 @@ StatsScreen_PlaceFrontpic:
 	hlcoord 0, 0
 	lb bc, 7, 7
 	predef PlaceGraphic
-	ret
+	call StatsScreen_GetAnimationParam
+	ret z
+	ret c
+	ld a, [wTempMonSpecies]
+	ld c, a
+	ld b, 1
+	newfarjp PlaySpeciesCryNoWait
 .native_art
 	ld hl, wTempMonDVs
 	predef GetUnownLetter

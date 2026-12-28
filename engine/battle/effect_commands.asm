@@ -937,11 +937,11 @@ BattleCommand_UsedMoveText:
 	and a
 	ld hl, wPlayerMoveStruct + MOVE_POWER
 	ld bc, wPlayerDefLevel
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
 	jr z, .checkAegislash
 	ld hl, wEnemyMoveStruct + MOVE_POWER
 	ld bc, wEnemyDefLevel
-	ld a, [wEnemyMonSpecies]
+	call GetNativeEnemySpecies
 
 ; is this Aigeslash
 .checkAegislash
@@ -1261,7 +1261,7 @@ BattleCommand_Stab:
 
 	ldh a, [hBattleTurn]
 	and a
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
 	jr z, .go ; Who Attacks and who Defends
 
 	ld hl, wEnemyMonType1
@@ -1272,7 +1272,7 @@ BattleCommand_Stab:
 	ld a, [hli]
 	ld d, a
 	ld e, [hl]
-	ld a, [wEnemyMonSpecies]
+	call GetNativeEnemySpecies
 
 .go
 	push af
@@ -1307,12 +1307,7 @@ BattleCommand_Stab:
 	jr .SkipStab
 
 .stab
-	push de
-	call GetCurrentMon
-	ld hl, AdaptabilityPokemon
-	ld de, 1
-	call IsInArray
-	pop de
+	call UserHasAdaptability
 
 	ld hl, wCurDamage + 1
 	ld a, [hld]
@@ -1799,20 +1794,12 @@ BattleCommand_CheckHit:
 	ret z
 .notThunder
 
-; DevNote - make Fire Blast always hit for Magmortar
 	ld a, BATTLE_VARS_MOVE_ANIM
 	call GetBattleVar
 	cp FIRE_BLAST
 	jr nz, .notFireBlast
-    call GetCurrentMon
-	cp MAGMORTAR
-	ret z
-	cp MAGMAR
-	ret z
-	cp VOLCARONA
-	ret z
-	cp NINETALES
-	ret z
+	call UserHasFireBlastAccuracy
+	ret c
 .notFireBlast
 
 ; DevNote - make Blizzard always hit for Jynx
@@ -1898,7 +1885,7 @@ BattleCommand_CheckHit:
 	ld a, [wEnemyEvaLevel]
     ld c, a
 
-    ld a, [wBattleMonSpecies]
+    call GetNativePlayerSpecies
     call CompoundEyes
 
 	ldh a, [hBattleTurn]
@@ -1911,7 +1898,7 @@ BattleCommand_CheckHit:
 	ld a, [wPlayerEvaLevel]
 	ld c, a
 
-    ld a, [wEnemyMonSpecies]
+    call GetNativeEnemySpecies
     call CompoundEyes
 
 .got_acc_eva
@@ -2003,10 +1990,10 @@ BattleCommand_EffectChance:
 	ld hl, wPlayerMoveStruct + MOVE_CHANCE
 	ldh a, [hBattleTurn]
 	and a
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
 	jr z, .got_move_chance
 	ld hl, wEnemyMoveStruct + MOVE_CHANCE
-	ld a, [wEnemyMonSpecies]
+	call GetNativeEnemySpecies
 .got_move_chance
 ; ==============================
 ; ====== Serene Grace ==========
@@ -2663,37 +2650,15 @@ EndMoveEffect:
 	ret
 
 UnevolvedEviolite:
-; get the defender's species
-	ld a, MON_SPECIES
-	call BattlePartyAttr
 	ldh a, [hBattleTurn]
 	and a
-	ld a, [hl]
-	jr nz, .got_species
-	ld a, [wTempEnemyMonSpecies]
-
-.got_species
-; check if the defender has any evolutions
-; hl := EvosAttacksPointers + (species - 1) * 2
-	dec a
-	push hl
-	push bc
-	ld c, a
-	ld b, 0
-	ld hl, EvosAttacksPointers
-	add hl, bc
-	add hl, bc
-; hl := the species' entry from EvosAttacksPointers
-	ld a, BANK(EvosAttacksPointers)
-	call GetFarWord
-; a := the first byte of the species' *EvosAttacks data
-	ld a, BANK("Evolutions and Attacks")
-	call GetFarByte
-; if a == 0, there are no evolutions, so don't boost stats
-	and a
-	pop bc
-	pop hl
-	ret z
+	jr nz, .player
+	newfarcall CanBattleEnemyEvolve
+	jr .checked
+.player
+	newfarcall CanBattlePlayerEvolve
+.checked
+	ret nc
 
 ; check if the defender's item is Eviolite
 	push bc
@@ -2804,7 +2769,7 @@ PlayerAttackDamage:
 	call CheckDamageStatsCritical
 	jr nc, .noPhysCrit
 
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
 	cp PIKACHU
 	jr nz, .noPikachu1
 	jr .lightball
@@ -2818,7 +2783,7 @@ PlayerAttackDamage:
 	ld c, [hl]
 	ld hl, wPlayerAttack
 
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
 	cp PIKACHU
 	jr nz, .noPikachu2
 	jr .lightball
@@ -2999,16 +2964,13 @@ SpeciesItemBoost:
 	ld h, a
 
 	push hl
-	ld a, MON_SPECIES
-	call BattlePartyAttr
-
-	ldh a, [hBattleTurn]
-	and a
-	ld a, [hl]
-	jr z, .CompareSpecies
-	ld a, [wTempEnemyMonSpecies]
-.CompareSpecies:
+	push bc
+	newfarcall GetOriginalBattleUserSpecies
+	bit 0, b
+	ld a, c
+	pop bc
 	pop hl
+	ret nz
 
 	cp b
 	jr z, .GetItemHeldEffect
@@ -3077,7 +3039,7 @@ EnemyAttackDamage:
 	call CheckDamageStatsCritical
 	jr nc, .noPhysCrit
 
-	ld a, [wEnemyMonSpecies]
+	call GetNativeEnemySpecies
 	cp PIKACHU
 	jr nz, .noPikachu1
 	jr .lightball
@@ -3091,7 +3053,7 @@ EnemyAttackDamage:
 	ld c, [hl]
 	ld hl, wEnemyAttack
 
-	ld a, [wEnemyMonSpecies]
+	call GetNativeEnemySpecies
 	cp PIKACHU
 	jr nz, .noPikachu2
 	jr .lightball
@@ -3488,32 +3450,7 @@ BattleCommand_DamageCalc:
 ; Critical hits
 	call .CriticalMultiplier
 
-; ===============================
-; ========= Multi Scale =========
-; ===============================
-; half damage at full health for Dragonite and Lugia (multi scale)
- 	ldh a, [hBattleTurn]
- 	and a
- 	jr z, .enemy
- 	farcall ItemCheckPlayerMaxHP
- 	jr nc, .finishDamage
- 	ld a, [wBattleMonSpecies]
- 	jr .checkSpecies
-.enemy
-    farcall ItemCheckEnemyMaxHP
-    jr nc, .finishDamage
-    ld a, [wEnemyMonSpecies]
-.checkSpecies
-    push de
-	push bc
-	ld hl, MultiScalePokemon
-	ld de, 1
-	call IsInArray
-	pop bc
-	pop de
-	jr nc, .finishDamage
-	call HalfDamage
-.finishDamage
+	call ApplyMultiscale
 
 ; ==================================
 ; ========= Thick Fat ==============
@@ -3648,10 +3585,10 @@ DEF DAMAGE_CAP EQU MAX_DAMAGE - MIN_DAMAGE
     ldh a, [hBattleTurn]
 	and a
 	ld hl, wEnemyMonItem
-	ld a, [wEnemyMonSpecies]
+	call GetNativeEnemySpecies
 	jr nz, .checkMon
 	ld hl, wBattleMonItem
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
 .checkMon
     cp MEWTWO
     jr z, .checkBerserkGene
@@ -4878,10 +4815,10 @@ BattleCommand_StatDown:
 	ld hl, wEnemyStatLevels
 	ldh a, [hBattleTurn]
 	and a
-	ld a, [wEnemyMonSpecies]
+	call GetNativeEnemySpecies
 	jr z, .checkClearBody
 	ld hl, wPlayerStatLevels
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
 
 .checkClearBody
 ; ===============================
@@ -5455,11 +5392,11 @@ BattleCommand_Rampage:
 	and a
 	jr z, .playerTurn
 	ld de, wEnemyRolloutCount
-	ld a, [wEnemyMonSpecies]
+	call GetNativeEnemySpecies
 	jr .ok
 .playerTurn
 	ld de, wPlayerRolloutCount
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
 .ok
     ; DevNote - Dragonite does not rampage
     cp DRAGONITE
@@ -6233,10 +6170,10 @@ BattleCommand_Recoil:
 	ld hl, wBattleMonMaxHP
 	ldh a, [hBattleTurn]
 	and a
-	ld a, [wBattleMonSpecies]
+	call GetNativePlayerSpecies
 	jr z, .got_hp
 	ld hl, wEnemyMonMaxHP
-	ld a, [wEnemyMonSpecies]
+	call GetNativeEnemySpecies
 .got_hp
 ; ========================
 ; ===== Rock Head ========
@@ -7343,30 +7280,84 @@ ApplyThickFat::
 .reduce
 	jp HalfDamage
 
-OpponentHasThickFat:
-	push bc
+UserHasAdaptability:
 	push de
 	ldh a, [hBattleTurn]
-	and a
-	jr z, .enemy
-	newfarcall GetPlayerSpecies
-	jr .check_ability
-.enemy
-	newfarcall GetEnemySpecies
-.check_ability
+	newfarcall GetBattleSpecies
 	ld a, c
 	bit 0, b
 	jr nz, .expanded
-	ld hl, ThickFatPokemon
+	ld hl, AdaptabilityPokemon
 	ld de, 1
 	call IsInArray
 	jr .done
 .expanded
-	newfarcall HasExtendedThickFat
+	ld c, 1 << EXT_ADAPTABILITY_F
+	newfarcall CheckExtendedAbility
 .done
+	pop de
+	ret
+
+UserHasFireBlastAccuracy:
+	ldh a, [hBattleTurn]
+	newfarcall GetBattleSpecies
+	ld a, c
+	bit 0, b
+	jr nz, .expanded
+	ld hl, FireBlastAccuracyPokemon
+	ld de, 1
+	jp IsInArray
+.expanded
+	ld c, 1 << EXT_FIRE_BLAST_ACCURACY_F
+	newfarjp CheckExtendedAbility
+
+FireBlastAccuracyPokemon:
+	db MAGMORTAR, MAGMAR, VOLCARONA, NINETALES, -1
+
+ApplyMultiscale:
+	ldh a, [hBattleTurn]
+	and a
+	jr z, .enemy
+	farcall ItemCheckPlayerMaxHP
+	jr .check
+.enemy
+	farcall ItemCheckEnemyMaxHP
+.check
+	ret nc
+	push bc
+	push de
+	ld hl, MultiScalePokemon
+	ld c, 1 << EXT_MULTISCALE_F
+	call OpponentHasDamageAbility
+	pop de
+	pop bc
+	ret nc
+	jp HalfDamage
+
+OpponentHasThickFat:
+	push bc
+	push de
+	ld hl, ThickFatPokemon
+	ld c, 1 << EXT_THICK_FAT_F
+	call OpponentHasDamageAbility
 	pop de
 	pop bc
 	ret
+
+OpponentHasDamageAbility:
+	push bc
+	ldh a, [hBattleTurn]
+	xor 1
+	newfarcall GetBattleSpecies
+	ld a, c
+	bit 0, b
+	jr nz, .expanded
+	pop bc
+	ld de, 1
+	jp IsInArray
+.expanded
+	pop bc
+	newfarjp CheckExtendedAbility
 
 GetCurrentMon:
 	ldh a, [hBattleTurn]

@@ -2140,8 +2140,8 @@ ENDU
 SECTION UNION "Miscellaneous WRAM 1", WRAMX
 
 ; prof. oak's pc
-wTempPokedexSeenCount:: db
-wTempPokedexCaughtCount:: db
+wTempPokedexSeenCount:: dw
+wTempPokedexCaughtCount:: dw
 
 
 SECTION UNION "Miscellaneous WRAM 1", WRAMX

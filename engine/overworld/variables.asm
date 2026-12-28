@@ -68,19 +68,17 @@ _GetVarAction::
 	dwb NULL,                           RETVAR_STRBUF2
 
 .CountCaughtMons:
-; Caught mons.
-	ld hl, wPokedexCaught
-	ld b, wEndPokedexCaught - wPokedexCaught
-	call CountSetBits
-	ld a, [wNumSetBits]
-	jp .loadstringbuffer2
+	newfarcall GetCaughtSpeciesCount
+	jr .DexCountByte
 
 .CountSeenMons:
-; Seen mons.
-	ld hl, wPokedexSeen
-	ld b, wEndPokedexSeen - wPokedexSeen
-	call CountSetBits
-	ld a, [wNumSetBits]
+	newfarcall GetSeenSpeciesCount
+.DexCountByte
+	ld a, h
+	and a
+	ld a, l
+	jr z, .loadstringbuffer2
+	ld a, $ff
 	jp .loadstringbuffer2
 
 .CountBadges:

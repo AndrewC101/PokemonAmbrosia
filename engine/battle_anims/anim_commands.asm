@@ -929,21 +929,35 @@ BattleAnimCmd_Transform:
 	and a
 	jr z, .player
 
+	ld de, vTiles0 tile $00
+	ld a, [wTempBattleMonSpeciesHigh]
+	and a
 	ld a, [wTempBattleMonSpecies]
+	jr nz, .extended_front
 	ld [wCurPartySpecies], a
 	ld hl, wBattleMonDVs
 	predef GetUnownLetter
 	ld de, vTiles0 tile $00
 	predef GetMonFrontpic
 	jr .done
+.extended_front
+	newfarcall GetExtendedFrontpic
+	jr .done
 
 .player
+	ld a, [wEnemyMonSpeciesHigh]
+	and a
 	ld a, [wTempEnemyMonSpecies]
+	jr nz, .extended_back
 	ld [wCurPartySpecies], a
 	ld hl, wEnemyMonDVs
 	predef GetUnownLetter
 	ld de, vTiles0 tile $00
 	predef GetMonBackpic
+	jr .done
+.extended_back
+	ld de, vTiles0 tile $00
+	newfarcall GetExtendedBackpic
 
 .done
 	pop af

@@ -79,6 +79,7 @@ endr
 
 BattleAnimOAMUpdate:
 	call InitBattleAnimBuffer
+	newfarcall DoublesPositionAnimObject
 	call GetBattleAnimFrame
 	cp oamwait_command
 	jp z, .done

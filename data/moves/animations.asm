@@ -1628,6 +1628,7 @@ BattleAnim_Teleport:
 BattleAnim_ShadowForce:
 	anim_if_param_equal $1, .turn1
 	anim_if_param_equal $2, .miss
+	anim_2gfx BATTLE_ANIM_GFX_SMOKE, BATTLE_ANIM_GFX_HIT
 	anim_obj BATTLE_ANIM_OBJ_BALL_POOF, 132, 56, $10
 	anim_bgeffect BATTLE_BG_EFFECT_FLASH_INVERTED, $0, $8, $10
 	anim_sound 6, 2, SFX_SLUDGE_BOMB

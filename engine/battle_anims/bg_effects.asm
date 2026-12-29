@@ -65,6 +65,8 @@ EndBattleBGEffect:
 	ret
 
 DoBattleBGEffectFunction:
+	newfarcall DoublesHandleBackgroundEffect
+	jp c, EndBattleBGEffect
 	ld hl, BG_EFFECT_STRUCT_FUNCTION
 	add hl, bc
 	ld e, [hl]

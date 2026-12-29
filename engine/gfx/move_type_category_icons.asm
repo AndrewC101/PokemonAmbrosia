@@ -40,6 +40,27 @@ DrawRelearnerMoveTypeCategoryIcons::
 	ld a, MENU_MOVE_TYPECAT_PALETTE
 	jr ApplyMoveTypeCategoryColors
 
+DrawDoublesMoveIcons:
+	ld b, a
+	call GetMoveTypeCategoryIconIndices
+	call LoadBattleMoveTypeCategoryIconGfx
+	hlcoord 2, 14
+	ld a, BATTLE_MOVE_CATEGORY_TILE_ID
+	ld [hli], a
+	inc a
+	ld [hl], a
+	hlcoord 1, 15
+rept 4
+	inc a
+	ld [hli], a
+endr
+	ld a, PAL_BATTLE_BG_TEXT
+	call LoadMoveTypeCategoryPaletteOnly
+	farcall ApplyPals
+	ld a, TRUE
+	ldh [hCGBPalUpdate], a
+	ret
+
 DrawBattleMoveTypeCategoryIcons::
 ; Draw the selected move's category+type icon strip in the battle move info box.
 	ld a, [wCurPlayerMove]
@@ -254,12 +275,15 @@ LoadMoveTypeCategoryPaletteOnly:
 	push de
 	push bc
 	push af
-	cp BATTLE_MOVE_TYPECAT_PALETTE
+	cp MENU_MOVE_TYPECAT_PALETTE
 	ld h, 0
 	ld de, wBGPals1 palette MENU_MOVE_TYPECAT_PALETTE
-	jr nz, .got_dest
+	jr z, .got_dest
 	inc h ; battle uses a time-of-day-aware background, like status icons
 	ld de, wBGPals1 palette BATTLE_MOVE_TYPECAT_PALETTE
+	cp PAL_BATTLE_BG_TEXT
+	jr nz, .got_dest
+	ld de, wBGPals1 palette PAL_BATTLE_BG_TEXT
 .got_dest
 
 	ldh a, [rSVBK]

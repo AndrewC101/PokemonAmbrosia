@@ -11,6 +11,12 @@ LoadBattleMenu:
 	jr nz, .trainer
 	ld hl, BattleMenuHeaderWild
 .trainer
+	push hl
+	newfarcall DoublesScreenReady
+	pop hl
+	jr z, .header
+	ld hl, DoublesBattleMenuHeader
+.header
 	call LoadMenuHeader
 	ld a, [wBattleMenuCursorPosition]
 	ld [wMenuCursorPosition], a
@@ -76,6 +82,19 @@ BattleMenuHeaderTrainer:
 	db "<PKMN>@"
 	db "Pack@"
 	db "Dex@"
+
+DoublesBattleMenuHeader:
+	db MENU_BACKUP_TILES
+	menu_coords 8, 13, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1
+	dw .MenuData
+	db 1
+
+.MenuData:
+	db STATICMENU_CURSOR | STATICMENU_NO_TOP_SPACING
+	dn 2, 2
+	db 6
+	dba BattleMenuHeaderTrainer.Text
+	dba GetWeatherImage
 
 SafariBattleMenuHeader:
 	db MENU_BACKUP_TILES ; flags

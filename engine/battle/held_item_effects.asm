@@ -68,6 +68,8 @@ ApplyHitRecoil:
 	jr nz, .done
 	newfarcall BattleUserHasMagicGuard
 	jr c, .done
+	newfarcall DoublesCanUseLifeOrb
+	jr nz, .done
 
 	ld hl, LifeOrbRecoilText
 	call StdBattleTextbox

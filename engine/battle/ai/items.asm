@@ -512,15 +512,8 @@ CanAIHardSwitch:
 	ld a, [wEnemyWrapCount]
 	and a
 	jr nz, .no
-	call GetNativePlayerSpecies
-	cp CHANDELURE
-	jr z, .no
-	cp NOWN
-	jr z, .no
-	cp GIRATINA
-	jr z, .no
-	cp VICTREEBEL
-	jr z, .no
+	newfarcall CheckEnemyShadowTag
+	jr nz, .no
 	call CanSwitchBeforeSettingField
 	ret nc
 	farcall FindAliveEnemyMons

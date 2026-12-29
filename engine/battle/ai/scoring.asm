@@ -313,6 +313,10 @@ AI_Basic:
 	ld a, [wEnemyMoveStruct + MOVE_POWER]
 	and a
 	jp z, .checkmove
+	push hl
+	newfarcall IsDoublesBattle
+	pop hl
+	jp nz, .checkmove
 
 ; if we are faster and player is flying or underground then don't encourage attacks
     call DoesAIOutSpeedPlayer
@@ -436,6 +440,8 @@ HealingMoveEffects:
 	db -1
 
 AI_Smart_Switch:
+	newfarcall IsDoublesBattle
+	ret nz
 	call CanAIHardSwitch
 	ret nc
 	ld a, [wEnemySubStatus1]
@@ -5123,6 +5129,8 @@ StandardDiscourage:
 INCLUDE "data/battle/ai/useful_moves.asm"
 
 AI_Aggressive:
+	newfarcall IsDoublesBattle
+	ret nz
 ; discourage all damaging moves except the one that deals the most damage
 
 ; Figure out which attack does the most damage and put it in c.

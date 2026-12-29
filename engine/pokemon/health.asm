@@ -108,6 +108,12 @@ ComputeHPBarPixels:
 	ret
 
 AnimateHPBar:
+	push hl
+	newfarcall DoublesScreenReady
+	pop hl
+	jr z, .singles
+	newfarjp DoublesAnimateHudBar
+.singles
 	call WaitBGMap
 	newfarcall _AnimateHPBar
 	call WaitBGMap

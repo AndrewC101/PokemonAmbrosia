@@ -1,6 +1,7 @@
 ; Core components of the battle engine.
 
 DoBattle:
+	newfarcall ResetDoublesBattle
 	newfarcall InvalidateDynamicSpriteCache
 	xor a
 	ld [wBattleParticipantsNotFainted], a
@@ -36,6 +37,13 @@ DoBattle:
 	ld a, [wBattleMode]
 	dec a
 	jr z, .wild
+	newfarcall PrepareDoublesBattle
+	jr nc, .single_enemy
+	ld a, [wBattleAction]
+	sub BATTLEACTION_SWITCH1
+	newfarcall DoublesEnemyEntrance
+	jr .player_2
+.single_enemy
 	xor a
 	ld [wEnemySwitchMonIndex], a
 	call NewEnemyMonStatus
@@ -77,6 +85,10 @@ DoBattle:
 	ld a, [hl]
 	ld [wCurPartySpecies], a
 	ld [wTempBattleMonSpecies], a
+	newfarcall IsDoublesBattle
+	jr z, .single_player
+	newfarjp StartDoublesBattle
+.single_player
 	hlcoord 1, 5
 	ld a, 9
 	call SlideBattlePicOut
@@ -94,11 +106,7 @@ DoBattle:
 	ld a, [wLinkMode]
 	and a
 	jr nz, .linked_effects
-	ld a, [wBattleType]
-	cp BATTLETYPE_SUPER_BOSS_BATTLE
-	jr z, .player_first
-	ld a, [wDifficulty]
-	cp DIFFICULTY_HARD
+	call PlayerEffectsFirst
 	jr z, .player_first
 	call .enemy_then_player
 	jr .skip_effects
@@ -143,6 +151,14 @@ DoBattle:
 .switch_in_effects
 	call SpikesDamage
 	jp SwitchInEffects
+
+PlayerEffectsFirst:
+	ld a, [wBattleType]
+	cp BATTLETYPE_SUPER_BOSS_BATTLE
+	ret z
+	ld a, [wDifficulty]
+	cp DIFFICULTY_HARD
+	ret
 
 WildFled_EnemyFled_LinkBattleCanceled:
 	call SafeLoadTempTilemapToTilemap
@@ -679,9 +695,7 @@ ParsePlayerAction:
 	ld [wFXAnimID], a
 	call MoveSelectionScreen
 	push af
-	call SafeLoadTempTilemapToTilemap
-	call UpdateBattleHuds
-	call WaitBGMap
+	newfarcall CloseBattleMoveMenu
 	farcall RestoreBattleMoveTypeCategoryFontTiles
 	xor a
 	ld [wUnusedBit], a
@@ -721,7 +735,8 @@ ParsePlayerAction:
 	ld hl, wPlayerSubStatus4
 
 .continue_protect
-	call ParseEnemyAction
+	newfarcall IsDoublesBattle
+	call z, ParseEnemyAction
 	xor a
 	ret
 
@@ -1642,8 +1657,6 @@ HandleRegenerator:
 	call SwitchTurnCore
 	call RestoreHP
 
-	call CheckIfFastBattlesIsOn
-	ret nz
 	ld hl, BattleText_TargetRegenerates
 	jp StdBattleTextbox
 .doneWithPop
@@ -1862,6 +1875,11 @@ HandleScreens:
 	jp StdBattleTextbox
 
 HandleWeather:
+	call TickBattleWeather
+	ld a, [wBattleWeather]
+	jp HandleWeatherDamage
+
+TickBattleWeather:
 	ld a, [wBattleWeather]
 	cp WEATHER_NONE
 	ret z
@@ -1871,8 +1889,8 @@ HandleWeather:
     jr nz, .continues
 
 ; ended
-	ld hl, .WeatherEndedMessages
-	call .PrintWeatherMessage
+	ld hl, HandleWeatherDamage.WeatherEndedMessages
+	call HandleWeatherDamage.PrintWeatherMessage
 
     farcall _CGB_BattleColors
     ld a, 1
@@ -1884,14 +1902,12 @@ HandleWeather:
 
 .continues
 	call CheckIfFastBattlesIsOn
-	jr nz, .skipWeatherText
+	ret nz
 
-	ld hl, .WeatherMessages
-    call .PrintWeatherMessage
+	ld hl, HandleWeatherDamage.WeatherMessages
+    jp HandleWeatherDamage.PrintWeatherMessage
 
-.skipWeatherText
-
-	ld a, [wBattleWeather]
+HandleWeatherDamage:
 	cp WEATHER_SANDSTORM
 	jr nz, .check_hail
 
@@ -2508,6 +2524,7 @@ StopDangerSound:
 FaintYourPokemon:
     call Aftermath
     call KOBoost
+.draw
 	call StopDangerSound
 	call WaitSFX
 
@@ -2520,12 +2537,15 @@ FaintYourPokemon:
 	ld de, SFX_KINESIS
 	call PlaySFX
 .skipPlayerFaintCry
+	xor a
+	newfarcall DoublesHideBattler
+	jr c, .text
 
 	call PlayerMonFaintedAnimation
 	hlcoord 9, 7
 	lb bc, 5, 11
 	call ClearBox
-
+.text
 	; Skip player mon fainted text when minimum battle text is on.
 	call CheckIfFastBattlesIsOn
 	ret nz
@@ -2536,6 +2556,7 @@ FaintYourPokemon:
 FaintEnemyPokemon:
     call Aftermath
     call KOBoost
+.draw
 	call WaitSFX
 
 	call CheckIfFastBattlesIsOn
@@ -2547,6 +2568,9 @@ FaintEnemyPokemon:
 	ld de, SFX_KINESIS
 	call PlaySFX
 .skipEnemyFaintCry
+	ld a, 1
+	newfarcall DoublesHideBattler
+	jr c, .text
 
 	call EnemyMonFaintedAnimation
 	ld de, SFX_FAINT
@@ -2562,7 +2586,7 @@ FaintEnemyPokemon:
 	hlcoord 0, 3
 	ld [hl], ' '
 .skip_wild_dv_extra
-
+.text
 	; Skip foe mon fainted text when minimum battle text is on.
 	call CheckIfFastBattlesIsOn
 	ret nz
@@ -3900,10 +3924,10 @@ LoadEnemyMonToSwitchTo:
 	ld a, [hl]
 	or c
 	jr z, .resample
-	jr .cont
+	jr LoadSelectedEnemyMon
 .resample
     call FindRandomMonForSwitch
-.cont
+LoadSelectedEnemyMon:
 	ld a, b
 	ld [wCurPartyMon], a
 	ld hl, wOTPartyMon1Level
@@ -5122,11 +5146,9 @@ SwitchInEffects:
     jr c, .evasionUp
     ret
 .atkDown
-    farcall AttackDownSwitch
-	ret
+	newfarjp DoublesAttackDownSwitch
 .spAtkDown
-    farcall SpecialAttackDownSwitch
-	ret
+	newfarjp DoublesSpecialAttackDownSwitch
 .hazeSwitch
     farcall HazeSwitch
 	ret
@@ -5611,6 +5633,8 @@ GetOTPartymonItem:
 	ret
 
 UpdateBattleHUDs:
+	newfarcall DoublesDrawHUDIfReady
+	ret c
 	push hl
 	push de
 	push bc
@@ -5627,6 +5651,8 @@ UpdateBattleHUDs:
 	ret
 
 UpdatePlayerHUD::
+	newfarcall DoublesDrawHUDIfReady
+	ret c
 	push hl
 	push de
 	push bc
@@ -5781,6 +5807,8 @@ PrintPlayerHUD:
 	jp PrintLevel
 
 UpdateEnemyHUD::
+	newfarcall DoublesDrawHUDIfReady
+	ret c
 	push hl
 	push de
 	push bc
@@ -6001,6 +6029,14 @@ BattleMenu:
 	xor a
 	ld [wCurrentBattleWindow], a
 	ldh [hBGMapMode], a
+	newfarcall IsDoublesBattle
+	jr z, .singles
+	newfarcall DoublesRenderField
+.doubles_ready
+	newfarcall DoublesGetActor
+	newfarcall DoublesSetFieldMarker
+	jr .ok
+.singles
 	call LoadTempTilemapToTilemap
 
 	ld a, [wBattleType]
@@ -6123,6 +6159,7 @@ BattleMenu_Pack:
 	jp nz, .ItemsCantBeUsed
 
 .canUseItems
+	newfarcall DoublesInvalidatePictures
 	call LoadStandardMenuHeader
 
 	ld a, [wBattleType]
@@ -6212,6 +6249,7 @@ BattleMenu_Pack:
 	ret
 
 BattleMenu_PKMN:
+	newfarcall DoublesInvalidatePictures
 	ld a, 3
 	ld [wCurrentBattleWindow], a
 	call LoadStandardMenuHeader
@@ -6261,6 +6299,11 @@ BattleMenuPKMN_Loop:
 	jp BattleMenuPKMN_ReturnFromStats
 
 .Cancel:
+	newfarcall IsDoublesBattle
+	jr z, .singles
+	newfarcall DoublesExitPartyMenu
+	jp BattleMenu.doubles_ready
+.singles
 	call ClearSprites
 	call ClearPalettes
 	call DelayFrame
@@ -6332,11 +6375,7 @@ TryPlayerSwitch:
 	jp BattleMenuPKMN_Loop
 
 .check_trapped
-	ld a, [wPlayerWrapCount]
-	and a
-	jr nz, .trapped
-	ld a, [wEnemySubStatus5]
-	bit SUBSTATUS_CANT_RUN, a
+	newfarcall CheckPlayerSwitchTrap
 	jr z, .try_switch
 
 .trapped
@@ -6347,6 +6386,15 @@ TryPlayerSwitch:
 .try_switch
 	call CheckIfCurPartyMonIsFitToFight
 	jp z, BattleMenuPKMN_Loop
+	newfarcall CheckDoublesPlayerSwitch
+	jr nc, .single_switch
+	jr nz, .queued
+	ld hl, BattleText_MonIsAlreadyOut
+	call StdBattleTextbox
+	jp BattleMenuPKMN_Loop
+.queued
+	newfarjp DoublesExitPartyMenu
+.single_switch
 	ld a, [wCurBattleMon]
 	ld [wLastPlayerMon], a
 	ld a, BATTLEPLAYERACTION_SWITCH
@@ -6477,6 +6525,7 @@ PassedBattleMonEntrance:
 	jp SwitchInEffects
 
 BattleMenu_Run:
+	newfarcall DoublesInvalidatePictures
 	call SafeLoadTempTilemapToTilemap
 	ld a, $3
 	ld [wMenuCursorY], a
@@ -6532,7 +6581,12 @@ MoveSelectionScreen:
 	ld b, 4
 	ld c, 14
 .got_dims
-	call Textbox
+	push hl
+	push bc
+	newfarcall DoublesDrawMoveFrame
+	pop bc
+	pop hl
+	call nc, Textbox
 
 	hlcoord 6, 17 - NUM_MOVES
 	ld a, [wMoveSelectionMenuType]
@@ -6540,6 +6594,15 @@ MoveSelectionScreen:
 	jr nz, .got_start_coord
 	hlcoord 6, 17 - NUM_MOVES - 4
 .got_start_coord
+	push hl
+	newfarcall DoublesMoveListOrigin
+	jr c, .compact
+	pop hl
+	jr .list
+.compact
+	inc sp
+	inc sp
+.list
 	ld a, SCREEN_WIDTH
 	ld [wListMovesLineSpacing], a
 	predef ListMoves
@@ -6553,6 +6616,7 @@ MoveSelectionScreen:
 	ld a, 17 - NUM_MOVES - 4
 
 .got_default_coord
+	newfarcall DoublesMoveCursorOrigin
 	ld [w2DMenuCursorInitY], a
 	ld a, b
 	ld [w2DMenuCursorInitX], a
@@ -6605,6 +6669,8 @@ MoveSelectionScreen:
 	jr .interpret_joypad
 
 .battle_player_moves
+	newfarcall DoublesDrawMoveInfo
+	jr c, .interpret_joypad
 	farcall MoveInfoBox
 	farcall GetWeatherImage
 	ld a, [wSwappingMove]
@@ -8456,6 +8522,7 @@ GiveExperiencePoints:
 
 .skip
 	call SafeLoadTempTilemapToTilemap
+	newfarcall DoublesRefreshAfterAnimation
 	xor a ; PARTYMON
 	ld [wMonType], a
 	ld a, [wCurSpecies]
@@ -8552,6 +8619,8 @@ GiveExperiencePoints:
 	jp ResetBattleParticipants
 
 RestoreBattleScreenAfterEvolution:
+	newfarcall DoublesRestoreEvolutionField
+	ret c
 	call ClearPalettes
 	call DelayFrame
 	call _LoadBattleFontsHPBar
@@ -8650,6 +8719,8 @@ ExpPointsText:
 
 AnimateExpBar:
 	push bc
+	newfarcall IsDoublesBattle
+	jp nz, .finish
 
 	ld hl, wCurPartyMon
 	ld a, [wCurBattleMon]
@@ -9111,6 +9182,7 @@ StartBattle:
 	and a
 	ret z
 
+	newfarcall ResetDoublesBattle
 	ld a, [wTimeOfDayPal]
 	push af
 	call BattleIntro
@@ -9244,6 +9316,7 @@ InitEnemyTrainer:
 	ld [wTrainerClass], a
 	farcall StubbedTrainerRankings_TrainerBattles
 	xor a
+	ld [wOtherTrainerType], a
 	ld [wTempEnemyMonSpecies], a
 	callfar GetTrainerAttributes
 	ld a, [wOtherTrainerClass]

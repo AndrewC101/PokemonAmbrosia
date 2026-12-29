@@ -127,7 +127,7 @@ _ResetWRAM:
 	call ByteFill
 
 	xor a
-	ld [wOptions2], a       ; battle info/text off, speeds x1, RTC time flow
+	ld [wOptions2], a       ; battle info off, singles, speeds x1, RTC time flow
 	ld [wPlayerColor], a
 
 	ld hl, STARTOF(WRAMX)
@@ -245,7 +245,7 @@ ResetWRAM_NewGamePlus:
 	call ByteFill
 
 	xor a
-	ld [wOptions2], a       ; battle info/text off, speeds x1, RTC time flow
+	ld [wOptions2], a       ; battle info off, singles, speeds x1, RTC time flow
 	ld [wPlayerColor], a
 
 	ld hl, STARTOF(WRAMX)

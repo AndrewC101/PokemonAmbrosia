@@ -975,6 +975,8 @@ ChooseMoveToForget:
 	ld a, [hl]
 	push af
 	set NO_TEXT_SCROLL, [hl]
+	newfarcall IsDoublesBattle
+	call nz, .suspend_doubles_field
 	call LoadFontsBattleExtra
 	call .ChooseMoveToForget
 	push af
@@ -990,6 +992,9 @@ ChooseMoveToForget:
 	push de
 	pop af
 	ret
+
+.suspend_doubles_field
+	newfarjp DoublesInvalidatePictures
 
 .ChooseMoveToForget
 	call SetUpMoveScreenBG
@@ -1060,6 +1065,10 @@ RestoreForgetMoveScreen:
 	jp SafeLoadTempTilemapToTilemap
 
 .battle
+	newfarcall IsDoublesBattle
+	jr z, .singles
+	newfarjp DoublesRestoreMenuField
+.singles
 	call ClearTilemap
 	call ClearSprites
 	call ClearPalettes

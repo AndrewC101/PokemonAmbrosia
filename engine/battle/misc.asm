@@ -1,4 +1,7 @@
 _DisappearUser:
+	ldh a, [hBattleTurn]
+	newfarcall DoublesHideBattler
+	ret c
 	xor a
 	ldh [hBGMapMode], a
 	ldh a, [hBattleTurn]
@@ -20,6 +23,10 @@ _AppearUserLowerSub:
 	farcall BattleCommand_LowerSubNoAnim
 
 AppearUser:
+	newfarcall IsDoublesBattle
+	jr z, .single
+	newfarjp DoublesRefreshField
+.single
 	xor a
 	ldh [hBGMapMode], a
 	ldh a, [hBattleTurn]

@@ -56,6 +56,8 @@ INCLUDE "engine/events/bug_contest/judging.asm"
 INCLUDE "engine/events/pokerus/apply_pokerus_tick.asm"
 INCLUDE "engine/events/bug_contest/contest_2.asm"
 ;INCLUDE "engine/pokemon/correct_party_errors.asm"
+
+SECTION "Square root table", ROMX
 INCLUDE "engine/math/get_square_root.asm"
 
 
@@ -155,6 +157,15 @@ INCLUDE "engine/battle/core.asm"
 
 INCLUDE "engine/pokemon/species.asm"
 
+INCLUDE "engine/battle/doubles_battler_state.asm"
+INCLUDE "engine/battle/doubles.asm"
+INCLUDE "engine/battle/ai/doubles.asm"
+INCLUDE "engine/battle/doubles_targeting.asm"
+INCLUDE "engine/battle/doubles_display.asm"
+INCLUDE "engine/battle/doubles_hud.asm"
+INCLUDE "engine/battle/doubles_animation.asm"
+INCLUDE "engine/battle/doubles_core.asm"
+INCLUDE "engine/battle/doubles_info.asm"
 
 SECTION "Battle Core 2", ROMX
 

@@ -645,8 +645,6 @@ RecoverLeftovers:
 	farcall SwitchTurnCore
 	farcall RestoreHP
 
-	call CheckIfFastBattlesIsOn
-	ret nz
 	ld hl, BattleText_TargetRecoveredWithLeftovers
 	jp StdBattleTextbox
 
@@ -718,8 +716,23 @@ BattleChoiceMenuHeader:
 	db "Battle Data@"
 	db "Forfeit?@"
 
+DoublesBattleChoiceMenuHeader:
+	db MENU_BACKUP_TILES
+	menu_coords 6, 13, SCREEN_WIDTH - 1, SCREEN_HEIGHT - 1
+	dw .MenuData
+	db 1
+.MenuData:
+	db STATICMENU_CURSOR | STATICMENU_WRAP | STATICMENU_NO_TOP_SPACING
+	db 2
+	db "Battle Data@"
+	db "Forfeit?@"
+
 BattleChoiceMenu:
+	newfarcall IsDoublesBattle
 	ld hl, BattleChoiceMenuHeader
+	jr z, .open
+	ld hl, DoublesBattleChoiceMenuHeader
+.open
 	call LoadMenuHeader
 	call VerticalMenu
 	call CloseWindow
@@ -740,6 +753,10 @@ BattleChoiceMenu:
 
 .BattleData
 	call ClearSprites
+	newfarcall IsDoublesBattle
+	jr z, .single
+	newfarjp DoublesBattleData
+.single
 	jp PrintBattleInfo
 
 .Forfeit
@@ -1377,9 +1394,12 @@ GetWeatherImage:
 	ld b, BANK(WeatherImages) ; c = 4
 	ld hl, vTiles0
 	call Request2bpp
+	newfarcall IsDoublesBattle
 	pop bc
 	ld hl, wShadowOAMSprite00
 	ld de, .WeatherImageOAMData
+	jr z, .loop
+	ld de, .DoublesWeatherImageOAMData
 .loop
 	ld a, [de]
 	inc de
@@ -1402,6 +1422,12 @@ GetWeatherImage:
 	db $88, $14 ; y/x - bottom left
 	db $80, $1c ; y/x - top right
 	db $80, $14 ; y/x - top left
+
+.DoublesWeatherImageOAMData
+	db $8c, $2c
+	db $8c, $24
+	db $84, $2c
+	db $84, $24
 
 GiveExpOnCapture:
     ld a, [wTempSpecies]
@@ -1431,21 +1457,50 @@ CheckAmuletCoin:
 
 ShadowTag:
 	call GetNativeEnemySpecies
-    cp CHANDELURE
-    jr z, .trap
-    cp GIRATINA
-    jr z, .trap
-    cp NOWN
-    jr z, .trap
-	cp VICTREEBEL
-	jr z, .trap
-    ret
-.trap
-    ld hl, wEnemySubStatus5
-	bit SUBSTATUS_CANT_RUN, [hl]
-	ret nz
+	call HasShadowTag
+	ret z
+	ld hl, wEnemySubStatus5
 	set SUBSTATUS_CANT_RUN, [hl]
 	ret
+
+HasShadowTag:
+	ld hl, .species
+	ld de, 1
+	call IsInArray
+	sbc a
+	ret
+.species
+	db CHANDELURE, GIRATINA, NOWN, VICTREEBEL, -1
+
+CheckEnemyShadowTag:
+	newfarcall IsDoublesBattle
+	jr z, .single
+	ld a, DOUBLES_PLAYER_LEFT
+	jr CheckDoublesShadowTag
+.single
+	call GetNativePlayerSpecies
+	jr HasShadowTag
+
+CheckPlayerSwitchTrap:
+	ld a, [wPlayerWrapCount]
+	and a
+	ret nz
+	ld a, [wEnemySubStatus5]
+	bit SUBSTATUS_CANT_RUN, a
+	ret nz
+	newfarcall IsDoublesBattle
+	ret z
+	ld a, DOUBLES_ENEMY_LEFT
+CheckDoublesShadowTag:
+	push af
+	call .check
+	pop bc
+	ret nz
+	ld a, b
+	inc a
+.check
+	newfarcall DoublesActiveSlotSpecies
+	jr HasShadowTag
 
 ShouldIgniteFlameOrb:
 	ld a, BATTLE_VARS_STATUS
@@ -1669,31 +1724,6 @@ PrintStatChangeValue: ; Input is hl (either wPlayerStatX or wEnemyStatX) and bc 
 	inc de
 	ld a, [hl]  	; Stat
 	ld c, a
-	jp .format_stat_change
-	cp 7			; 7 = no changes
-	jr c, .lowered
-	jr z, .same
-	;ld a, "▷"
-	ld a, $c8
-	ld [de], a
-	inc de
-	ld a, c
-	sub 7			; a = a - 7
-	jr .insert
-.same
-	ld a, " "
-	ld [de], a
-	inc de
-	xor a
-	jr .insert
-.lowered
-	ld a, "▼"
-	ld [de], a
-	inc de
-	ld a, 7
-	sub c
-.format_stat_change
-	ld a, c
 	cp 7			; 7 = no changes
 	jr c, .format_lowered
 	jr z, .format_same
@@ -1768,6 +1798,7 @@ StatsInfoBox:
 	ret
 
 StatsInfoBoxLoop:
+	assert HIGH(wBattleMonSpclDef) < HIGH(wEnemyMon)
 	push hl
 	call CoordsBCtoHL
 	ld a, c
@@ -1795,8 +1826,8 @@ StatsInfoBoxLoop:
 	jr z, .effective_spdef
 	jp .regular_stat
 .effective_attack
-	ld a, b
-	cp 10
+	ld a, h
+	cp HIGH(wEnemyMon)
 	jr c, .player_attack
 	call LoadEnemyEffectiveAttack
 	ld de, hEnemyMonSpeed
@@ -1805,8 +1836,8 @@ StatsInfoBoxLoop:
 	call LoadPlayerEffectiveAttack
 	jr .player_effective_stat
 .effective_defense
-	ld a, b
-	cp 10
+	ld a, h
+	cp HIGH(wEnemyMon)
 	jr c, .player_defense
 	call LoadEnemyEffectiveDefense
 	ld de, hEnemyMonSpeed
@@ -1815,8 +1846,8 @@ StatsInfoBoxLoop:
 	call LoadPlayerEffectiveDefense
 	jr .player_effective_stat
 .effective_speed
-	ld a, b
-	cp 10
+	ld a, h
+	cp HIGH(wEnemyMon)
 	jr c, .player_speed
 	call LoadEnemyEffectiveSpeed
 	ld de, hEnemyMonSpeed
@@ -1825,8 +1856,8 @@ StatsInfoBoxLoop:
 	call LoadPlayerEffectiveSpeed
 	jr .player_effective_stat
 .effective_spattack
-	ld a, b
-	cp 10
+	ld a, h
+	cp HIGH(wEnemyMon)
 	jr c, .player_spattack
 	call LoadEnemyEffectiveSpAtk
 	ld de, hEnemyMonSpeed
@@ -1835,8 +1866,8 @@ StatsInfoBoxLoop:
 	call LoadPlayerEffectiveSpAtk
 	jr .player_effective_stat
 .effective_spdef
-	ld a, b
-	cp 10
+	ld a, h
+	cp HIGH(wEnemyMon)
 	jr c, .player_spdef
 	call LoadEnemyEffectiveSpDef
 	ld de, hEnemyMonSpeed
@@ -2484,9 +2515,7 @@ FeoDetailsPageInfoBox:
 	ldh [hBGMapMode], a
 	ld [wSwappingMove], a
 	ld [wMonType], a
-	predef CopyOTMonToTempMon
-
-	ld a, [wTempMonItem]
+	ld a, [wEnemyMonItem]
 	and a
 	jr nz, .hasItem
 	ld de, .NoItem
@@ -2521,6 +2550,8 @@ FeoDetailsPageInfoBox:
 	predef ListMoves
 	hlcoord 15, 7
 	call .ListCurrentMovePP
+	newfarcall IsDoublesBattle
+	ret nz
 	call WaitBGMap
 	call SetDefaultBGPAndOBP
 	ld a, [wNumMoves]
@@ -2581,8 +2612,15 @@ EnemyAbilityInfoBox:
 
 	xor a
 	ld [wMonType], a
-	predef CopyOTMonToTempMon
+	ld a, [wExpandedDex]
+	push af
+	ld a, [wEnemyMonSpeciesHigh]
+	ld [wExpandedDex], a
+	ld a, [wEnemyMonSpecies]
+	ld [wTempMonSpecies], a
 	farcall DisplayFoeNameAndAbility
+	pop af
+	ld [wExpandedDex], a
 
 	ld de, .FoeString
 	hlcoord 1, 1
@@ -2987,7 +3025,11 @@ BattleCommand_SwitchHit_Core2:
 SwitchHitAfterSuccessfulHit:
 	farcall HasUserFainted
 	ret z
+	newfarcall IsDoublesBattle
+	jr z, .singles
+	newfarjp DoublesQueuePivot
 
+.singles
 	ldh a, [hBattleTurn]
 	and a
 	jr nz, .enemy

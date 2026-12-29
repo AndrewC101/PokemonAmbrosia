@@ -26,106 +26,7 @@ AIChooseMove:
 	ret c
 
 .score_moves
-; The default score is 20. Unusable moves are given a score of 80.
-	ld a, 20
-	ld hl, wEnemyAIMoveScores
-	ld [hli], a
-	ld [hli], a
-	ld [hli], a
-	ld [hl], a
-
-; Don't pick disabled moves.
-	ld a, [wEnemyDisabledMove]
-	and a
-	jr z, .CheckPP
-
-	ld hl, wEnemyMonMoves
-	ld c, 0
-.CheckDisabledMove:
-	cp [hl]
-	jr z, .ScoreDisabledMove
-	inc c
-	inc hl
-	jr .CheckDisabledMove
-.ScoreDisabledMove:
-	ld hl, wEnemyAIMoveScores
-	ld b, 0
-	add hl, bc
-	ld [hl], 80
-
-; Don't pick moves with 0 PP.
-.CheckPP:
-	ld hl, wEnemyAIMoveScores - 1
-	ld de, wEnemyMonPP
-	ld b, 0
-.CheckMovePP:
-	inc b
-	ld a, b
-	cp NUM_MOVES + 1
-	jr z, .ApplyLayers
-	inc hl
-	ld a, [de]
-	inc de
-	and PP_MASK
-	jr nz, .CheckMovePP
-	ld [hl], 80
-	jr .CheckMovePP
-
-; Apply AI scoring layers depending on the trainer class.
-.ApplyLayers:
-	ld hl, TrainerClassAttributes + TRNATTR_AI_MOVE_WEIGHTS
-
-	; If we have a battle in BattleTower just load the Attributes of the first trainer class in wTrainerClass (Falkner)
-	; so we have always the same AI, regardless of the loaded class of trainer
-	; DevNote - This is interesting, all battleTower trainers use falker ai
-	ld a, [wInBattleTowerBattle]
-	bit IN_BATTLE_TOWER_BATTLE_F, a
-	jr nz, .battle_tower_skip
-
-	ld a, [wTrainerClass]
-	dec a
-	ld bc, NUM_TRAINER_ATTRIBUTES
-	call AddNTimes
-
-.battle_tower_skip
-	lb bc, CHECK_FLAG, 0
-	push bc
-	push hl
-
-.CheckLayer:
-	pop hl
-	pop bc
-
-	ld a, c
-	cp 16 ; up to 16 scoring layers
-	jr z, .DecrementScores
-
-	push bc
-	ld d, BANK(TrainerClassAttributes)
-	predef SmallFarFlagAction
-	ld d, c
-	pop bc
-
-	inc c
-	push bc
-	push hl
-
-	ld a, d
-	and a
-	jr z, .CheckLayer
-
-	ld hl, AIScoringPointers
-	dec c
-	ld b, 0
-	add hl, bc
-	add hl, bc
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-	ld a, BANK(AIScoring)
-	call FarCall_hl
-
-	jr .CheckLayer
+	call AIScoreTrainerMoves
 
 ; Decrement the scores of all moves one by one until one reaches 0.
 .DecrementScores:
@@ -208,6 +109,110 @@ AIChooseMove:
 	ld a, c
 	ld [wCurEnemyMoveNum], a
 	ret
+
+AIScoreTrainerMoves:
+; The default score is 20. Unusable moves are given a score of 80.
+	ld a, 20
+	ld hl, wEnemyAIMoveScores
+	ld [hli], a
+	ld [hli], a
+	ld [hli], a
+	ld [hl], a
+
+; Don't pick disabled moves.
+	ld a, [wEnemyDisabledMove]
+	and a
+	jr z, .CheckPP
+
+	ld hl, wEnemyMonMoves
+	lb bc, NUM_MOVES, 0
+.CheckDisabledMove:
+	cp [hl]
+	jr z, .ScoreDisabledMove
+	inc c
+	inc hl
+	dec b
+	jr nz, .CheckDisabledMove
+	jr .CheckPP
+.ScoreDisabledMove:
+	ld hl, wEnemyAIMoveScores
+	ld b, 0
+	add hl, bc
+	ld [hl], 80
+
+; Don't pick moves with 0 PP.
+.CheckPP:
+	ld hl, wEnemyAIMoveScores - 1
+	ld de, wEnemyMonPP
+	ld b, 0
+.CheckMovePP:
+	inc b
+	ld a, b
+	cp NUM_MOVES + 1
+	jr z, .ApplyLayers
+	inc hl
+	ld a, [de]
+	inc de
+	and PP_MASK
+	jr nz, .CheckMovePP
+	ld [hl], 80
+	jr .CheckMovePP
+
+; Apply AI scoring layers depending on the trainer class.
+.ApplyLayers:
+	ld hl, TrainerClassAttributes + TRNATTR_AI_MOVE_WEIGHTS
+
+	; If we have a battle in BattleTower just load the Attributes of the first trainer class in wTrainerClass (Falkner)
+	; so we have always the same AI, regardless of the loaded class of trainer
+	; DevNote - This is interesting, all battleTower trainers use falker ai
+	ld a, [wInBattleTowerBattle]
+	bit IN_BATTLE_TOWER_BATTLE_F, a
+	jr nz, .battle_tower_skip
+
+	ld a, [wTrainerClass]
+	dec a
+	ld bc, NUM_TRAINER_ATTRIBUTES
+	call AddNTimes
+
+.battle_tower_skip
+	lb bc, CHECK_FLAG, 0
+	push bc
+	push hl
+
+.CheckLayer:
+	pop hl
+	pop bc
+
+	ld a, c
+	cp 16 ; up to 16 scoring layers
+	ret z
+
+	push bc
+	ld d, BANK(TrainerClassAttributes)
+	predef SmallFarFlagAction
+	ld d, c
+	pop bc
+
+	inc c
+	push bc
+	push hl
+
+	ld a, d
+	and a
+	jr z, .CheckLayer
+
+	ld hl, AIScoringPointers
+	dec c
+	ld b, 0
+	add hl, bc
+	add hl, bc
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld a, BANK(AIScoring)
+	call FarCall_hl
+
+	jr .CheckLayer
 
 AIScoringPointers:
 ; entries correspond to AI_* constants

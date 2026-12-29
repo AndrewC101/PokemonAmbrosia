@@ -1910,10 +1910,11 @@ wGBPrinterBrightness::
 	db
 wOptions2::
 ; bit 0: battle info off/on
-; bit 1: battle text normal/minimum
+; bit 1: unused
 ; bits 2-3: overworld speed, x1/x2/x4
 ; bits 4-5: battle engine speed, x1/x2/x4
 ; bit 6: RTC/step-based time flow
+; bit 7: singles/doubles
 	db
 wPlayerColor:: db
 wPlayerSpriteChoice:: db
@@ -3902,3 +3903,65 @@ wPokedexOrder:: ds MAX_DEX_SPECIES
 
 SECTION "Pokedex order species high", WRAMX, BANK[5]
 wPokedexOrderHigh:: ds MAX_DEX_SPECIES
+
+SECTION "Doubles battler state", WRAMX, BANK[5]
+wDoublesBattlerStates:: ds NUM_DOUBLES_SLOTS * DOUBLES_BATTLER_LENGTH
+
+SECTION "Doubles battler extra fields", WRAMX, BANK[5]
+wDoublesBattlerExtras:: ds NUM_DOUBLES_SLOTS * DOUBLES_BATTLER_EXTRA_LENGTH
+
+SECTION "Doubles turn state", WRAMX[$d7d0], BANK[5]
+wDoublesTurnState::
+wDoublesActive:: db
+wDoublesPartySlots:: ds NUM_DOUBLES_SLOTS
+wDoublesLoadedSlots:: ds 2
+wDoublesActor:: db
+wDoublesTarget:: db
+wDoublesSwitches:: ds NUM_DOUBLES_SLOTS
+wDoublesTargets:: ds NUM_DOUBLES_SLOTS
+wDoublesPriorities:: ds NUM_DOUBLES_SLOTS
+wDoublesSpeeds:: ds 2 * NUM_DOUBLES_SLOTS
+wDoublesPending:: db
+wDoublesSpreadPass:: db
+wDoublesSpreadMove:: db
+wDoublesForcedSlot:: db
+wDoublesForcedReserve:: db
+wDoublesPassStats:: db
+wDoublesPassState:: ds NUM_LEVEL_STATS + 2
+wDoublesLifeOrbUsed:: db
+wDoublesTurnStateEnd::
+	assert wDoublesTurnState >= wBattleAnimEnd
+
+SECTION "Doubles ally target", WRAMX[$dfd8], BANK[5]
+wDoublesCrossTarget:: db
+wDoublesCrossScreens:: db
+
+SECTION "Doubles field graphics state", WRAMX[$dfda], BANK[5]
+wDoublesFieldReady:: db
+wDoublesShown:: db
+wDoublesPicKeys:: ds NUM_DOUBLES_SLOTS * 4
+wDoublesAnimPlayerX:: db
+wDoublesAnimPlayerY:: db
+wDoublesAnimEnemyX:: db
+wDoublesAnimEnemyY:: db
+wDoublesHUDKeys:: ds NUM_DOUBLES_SLOTS * 3
+
+SECTION "Doubles HUD tile buffer", WRAMX, BANK[2], ALIGN[4]
+wDoublesHUDTiles:: ds 5 tiles
+wDoublesHUDText:: ds MON_NAME_LENGTH
+
+SECTION "Doubles AI scoring", WRAMX, BANK[2]
+wDoublesAIScores:: ds 2 * NUM_MOVES
+wDoublesAIDamage:: ds 2 * NUM_MOVES * 2
+wDoublesAIPlannedDamage:: ds 2 * 2
+wDoublesAIPlannedProtect:: db
+wDoublesAIPlanEnd::
+wDoublesAIFoes:: db
+wDoublesAIChoice:: db
+wDoublesAIKind:: db
+wDoublesAIRawScore:: db
+wDoublesAIProtectRisk:: db
+wDoublesAIProtectChoice:: db
+wDoublesAIBestKOChoices:: db
+wDoublesAIBestKOAccuracy:: db
+wDoublesAIBestSingleDamage:: dw

@@ -83,6 +83,8 @@ _CGB_BattleGrayscale:
 	jr _CGB_FinishBattleScreenLayout
 
 _CGB_BattleColors:
+	newfarcall DoublesRefreshColorsIfReady
+	ret c
 	ld de, wBGPals1
 	newfarcall LoadBattleMonNormalShinyOrCustomPalette ; PAL_BATTLE_BG_PLAYER
 	ld a, [wTempBattleMonSpecies]
@@ -183,13 +185,15 @@ _CGB_FinishBattleScreenLayout:
 	ld a, PAL_BATTLE_BG_PLAYER
 
 	call ByteFill
+	call LoadBattleObjectPals
+	jp ApplyAttrmap
+
+LoadBattleObjectPals:
 	ld hl, BattleObjectPals
 	ld de, wOBPals1 palette PAL_BATTLE_OB_GRAY
 	ld bc, 6 palettes
 	ld a, BANK(wOBPals1)
-	call FarCopyWRAM
-	call ApplyAttrmap
-	ret
+	jp FarCopyWRAM
 
 InitPartyMenuBGPal7:
 	farcall Function100dc0
@@ -952,11 +956,7 @@ _CGB_Evolution:
 .expanded
 	newfarcall LoadExtendedRecordPalette
 .object_palette
-	ld hl, BattleObjectPals
-	ld de, wOBPals1 palette PAL_BATTLE_OB_GRAY
-	ld bc, 6 palettes
-	ld a, BANK(wOBPals1)
-	call FarCopyWRAM
+	call LoadBattleObjectPals
 
 .got_palette
 	call WipeAttrmap

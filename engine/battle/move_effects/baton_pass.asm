@@ -1,6 +1,12 @@
 BattleCommand_BatonPass:
 ; batonpass
+	newfarcall IsDoublesBattle
+	jr z, .singles
+	newfarcall DoublesQueueBatonPass
+	jp nc, FailedBatonPass
+	jp AnimateCurrentMove
 
+.singles
 	ldh a, [hBattleTurn]
 	and a
 	jp nz, .Enemy

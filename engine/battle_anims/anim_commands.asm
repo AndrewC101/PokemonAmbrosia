@@ -7,11 +7,12 @@ PlayBattleAnim:
 	ld a, BANK(wActiveAnimObjects)
 	ldh [rWBK], a
 
+	newfarcall DoublesPrepareAnimationPositions
 	call _PlayBattleAnim
 
 	pop af
 	ldh [rWBK], a
-	ret
+	newfarjp DoublesRefreshAfterAnimation
 
 _PlayBattleAnim:
 	ld c, 6
@@ -58,7 +59,7 @@ BattleAnimRunScript:
 	farcall CheckBattleScene
 	jr c, .disabled
 
-	call BattleAnimClearHud
+	newfarcall BattleAnimClearHud
 	call RunBattleAnimScript
 
 	call BattleAnimAssignPals
@@ -159,19 +160,9 @@ BattleAnim_IsDone:
 	bit BATTLEANIM_STOP_F, a
 	ret
 
-BattleAnimClearHud:
-	call BattleAnimDelayFrame
-	call WaitTop
-	call ClearActorHud
-	ld a, $1
-	ldh [hBGMapMode], a
-	call BattleAnimDelayFrame
-	call BattleAnimDelayFrame
-	call BattleAnimDelayFrame
-	call WaitTop
-	ret
-
 BattleAnimRestoreHuds:
+	newfarcall DoublesScreenReady
+	ret nz
 	call BattleAnimDelayFrame
 	call WaitTop
 
@@ -223,22 +214,6 @@ BattleAnimDelayFrame:
 	ld a, [wVBlankOccurred]
 	and a
 	jr nz, .wait
-	ret
-
-ClearActorHud:
-	ldh a, [hBattleTurn]
-	and a
-	jr z, .player
-
-	hlcoord 1, 0
-	lb bc, 4, 10
-	call ClearBox
-	ret
-
-.player
-	hlcoord 9, 7
-	lb bc, 5, 11
-	call ClearBox
 	ret
 
 PlaceWindowOverBattleTextbox: ; unreferenced
@@ -339,6 +314,8 @@ RunBattleAnimCommand:
 
 .DoCommand:
 ; Execute battle animation command in [wBattleAnimByte].
+	newfarcall DoublesSkipAnimCommand
+	ret c
 	ld a, [wBattleAnimByte]
 	sub anim_obj_command
 

@@ -125,6 +125,11 @@ TextboxPalette::
 	ld a, PAL_BG_TEXT
 	jr z, .col
 .ordinary
+	push hl
+	newfarcall DoublesScreenReady
+	pop hl
+	ld a, PAL_BATTLE_BG_TEXT
+	jr nz, .col
     ; DevNote - palette for battle text bg
 	ld a, [wBattleMode]
 	and a
@@ -151,8 +156,13 @@ TextboxPalette::
 
 SpeechTextbox::
 ; Standard textbox.
+	newfarcall DoublesScreenReady
 	hlcoord TEXTBOX_X, TEXTBOX_Y
 	ld b, TEXTBOX_INNERH
+	jr z, .draw
+	hlcoord TEXTBOX_X, TEXTBOX_Y + 1
+	dec b
+.draw
 	ld c, TEXTBOX_INNERW
 	jp Textbox
 
@@ -700,36 +710,7 @@ NullChar::
 	jp NextChar
 
 TextScroll::
-	hlcoord TEXTBOX_INNERX, TEXTBOX_INNERY
-	decoord TEXTBOX_INNERX, TEXTBOX_INNERY - 1
-	ld a, TEXTBOX_INNERH - 1
-
-.col
-	push af
-	ld c, TEXTBOX_INNERW
-
-.row
-	ld a, [hli]
-	ld [de], a
-	inc de
-	dec c
-	jr nz, .row
-
-	inc de
-	inc de
-	inc hl
-	inc hl
-	pop af
-	dec a
-	jr nz, .col
-
-	hlcoord TEXTBOX_INNERX, TEXTBOX_INNERY + 2
-	ld a, ' '
-	ld bc, TEXTBOX_INNERW
-	call ByteFill
-	ld c, 5
-	call DelayFrames
-	ret
+	newfarjp BattleSizedTextScroll
 
 Text_WaitBGMap::
 	push bc

@@ -1749,7 +1749,10 @@ BattleArcadeReceptionistScript:
 	applymovement BATTLE_ARCADE_RECEPTIONIST, Movement_MoveReceptionistOut
 	applymovement PLAYER, Movement_EnterBattleRoom
 	winlosstext victoryText, defeatText
-    loadvar VAR_BATTLETYPE, BATTLETYPE_BATTLE_FRONTIER
+.startArcadeBattle
+	loadmem wBattleScriptFlags, (1 << BATTLESCRIPT_SCRIPTED_F) | (1 << BATTLESCRIPT_WILD_F) | (1 << BATTLESCRIPT_ARCADE_F)
+	setval BATTLETYPE_BATTLE_FRONTIER
+	writevar VAR_BATTLETYPE
 	startbattle
 	ifequal WIN, .win
 	dontrestartmapmusic

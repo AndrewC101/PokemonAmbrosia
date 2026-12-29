@@ -48,6 +48,8 @@ IsBattleWeatherProtected:
 
 	inc hl
 	ld d, [hl]
+	newfarcall IsDoublesBattle
+	jr nz, .doubles
 	call GetNativePlayerSpecies
 	cp d
 	jr nz, .check_enemy
@@ -71,6 +73,27 @@ IsBattleWeatherProtected:
 
 .unprotected
 	and a
+	ret
+
+.doubles
+	push bc
+	ld e, DOUBLES_PLAYER_LEFT
+.slot
+	ld a, e
+	push de
+	newfarcall DoublesActiveSlotSpecies
+	pop de
+	cp d
+	jr z, .found
+	inc e
+	ld a, e
+	cp NUM_DOUBLES_SLOTS
+	jr c, .slot
+	pop bc
+	ret
+.found
+	pop bc
+	scf
 	ret
 
 TryClearBattleWeather:

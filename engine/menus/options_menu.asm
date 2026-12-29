@@ -1,14 +1,14 @@
 ; GetOptionPointer.Pointers indexes
 	const_def
-	const OPT_TEXT_SPEED   ; 0
-	const OPT_BATTLE_SCENE ; 1
-	const OPT_BATTLE_STYLE ; 2
-	const OPT_BATTLE_TEXT  ; 3
-	const OPT_MENU_CLOCK   ; 4
-	const OPT_DIFFICULTY   ; 5
-	const OPT_FRAME        ; 6
-	const OPT_TIME_FLOW    ; 7
-	const OPT_CANCEL       ; 8
+	const OPT_TIME_FLOW
+	const OPT_DIFFICULTY
+	const OPT_BATTLE_FORMAT
+	const OPT_BATTLE_STYLE
+	const OPT_BATTLE_SCENE
+	const OPT_BATTLE_INFO
+	const OPT_TEXT_SPEED
+	const OPT_FRAME
+	const OPT_CANCEL
 DEF NUM_OPTIONS EQU const_value    ; 9
 
 _Option::
@@ -32,6 +32,7 @@ _Option::
 	push bc
 	xor a
 	ldh [hJoyLast], a
+	ldh [hJoyPressed], a
 	call GetOptionPointer
 	pop bc
 	ld hl, wJumptableIndex
@@ -39,11 +40,6 @@ _Option::
 	dec c
 	jr nz, .print_text_loop
 	call UpdateFrame ; display the frame type
-	ld a, OPT_TIME_FLOW
-	ld [wJumptableIndex], a
-	xor a
-	ldh [hJoyPressed], a
-	call Options_TimeFlow
 
 	xor a
 	ld [wJumptableIndex], a
@@ -100,37 +96,36 @@ _Option::
 	ret
 
 StringOptions:
-	db "Text Speed<LF>"
-	db "        :<LF>"
-	db "Battle Anim<LF>"
-	db "        :<LF>"
-	db "Battle Mode<LF>"
-	db "        :<LF>"
-	db "Battle Text<LF>"
-	db "        :<LF>"
-	db "Battle Info<LF>"
+	db "Time Flow<LF>"
 	db "        :<LF>"
 	db "Difficulty<LF>"
 	db "        :<LF>"
+	db "Battle Format<LF>"
+	db "        :<LF>"
+	db "Battle Style<LF>"
+	db "        :<LF>"
+	db "Battle Anim<LF>"
+	db "        :<LF>"
+	db "Battle Info<LF>"
+	db "        :<LF>"
+	db "Text Speed<LF>"
+	db "        :<LF>"
 	db "Frame<LF>"
 	db "        :Type<LF>"
-	db "Time Flow<LF>"
-	db "        :<LF>"
 	db "Done@"
 
 GetOptionPointer:
 	jumptable .Pointers, wJumptableIndex
 
 .Pointers:
-; entries correspond to OPT_* constants
-	dw Options_TextSpeed
-	dw Options_BattleScene
-	dw Options_BattleStyle
-	dw Options_BattleText
-	dw Options_MenuClock
-	dw Options_Difficulty
-	dw Options_Frame
 	dw Options_TimeFlow
+	dw Options_Difficulty
+	dw Options_BattleFormat
+	dw Options_BattleStyle
+	dw Options_BattleScene
+	dw Options_BattleInfo
+	dw Options_TextSpeed
+	dw Options_Frame
 	dw Options_Cancel
 
 	const_def
@@ -181,7 +176,7 @@ Options_TextSpeed:
 	ld e, [hl]
 	inc hl
 	ld d, [hl]
-	hlcoord 11, 1
+	hlcoord 11, 2 * OPT_TEXT_SPEED + 1
 	call PlaceString
 	and a
 	ret
@@ -260,7 +255,7 @@ Options_BattleScene:
 	ld de, .Off
 
 .Display:
-	hlcoord 11, 3
+	hlcoord 11, 2 * OPT_BATTLE_SCENE + 1
 	call PlaceString
 	and a
 	ret
@@ -298,7 +293,7 @@ Options_BattleStyle:
 	ld de, .Set
 
 .Display:
-	hlcoord 11, 5
+	hlcoord 11, 2 * OPT_BATTLE_STYLE + 1
 	call PlaceString
 	and a
 	ret
@@ -360,7 +355,7 @@ Options_Difficulty:
 	ld de, .Easy
 
 .place_string
-	hlcoord 11, 11
+	hlcoord 11, 2 * OPT_DIFFICULTY + 1
 	call PlaceString
 	and a
 	ret
@@ -390,43 +385,27 @@ Options_Difficulty:
 .Normal: db "Normal@"
 .Easy:   db "Easy  @"
 
-Options_BattleText:
-	ld hl, wOptions2
+Options_BattleFormat:
 	ldh a, [hJoyPressed]
-	bit D_LEFT_F, a
-	jr nz, .LeftPressed
-	bit D_RIGHT_F, a
-	jr z, .NonePressed
-	bit MINIMUM_BATTLE_TEXT, [hl]
-	jr nz, .ToggleOff
-	jr .ToggleOn
+	and PAD_LEFT | PAD_RIGHT
+	ld a, [wOptions2]
+	jr z, .display
+	xor 1 << BATTLE_FORMAT_DOUBLES_F
+	ld [wOptions2], a
 
-.LeftPressed:
-	bit MINIMUM_BATTLE_TEXT, [hl]
-	jr z, .ToggleOn
-	jr .ToggleOff
-
-.NonePressed:
-	bit MINIMUM_BATTLE_TEXT, [hl]
-	jr nz, .ToggleOn
-
-.ToggleOff:
-	res MINIMUM_BATTLE_TEXT, [hl]
-	ld de, .Off
-	jr .Display
-
-.ToggleOn:
-	set MINIMUM_BATTLE_TEXT, [hl]
-	ld de, .On
-
-.Display:
-	hlcoord 11, 7
+.display
+	ld de, .Singles
+	bit BATTLE_FORMAT_DOUBLES_F, a
+	jr z, .place
+	ld de, .Doubles
+.place
+	hlcoord 11, 2 * OPT_BATTLE_FORMAT + 1
 	call PlaceString
 	and a
 	ret
 
-.On:  db "Minimum@"
-.Off: db "Normal @"
+.Singles: db "Singles@"
+.Doubles: db "Doubles@"
 
 ;	const_def
 ;	const OPT_PRINT_LIGHTEST ; 0
@@ -530,7 +509,7 @@ Options_BattleText:
 ;	lb de, GBPRINTER_DARKER, GBPRINTER_LIGHTEST
 ;	ret
 
-Options_MenuClock:
+Options_BattleInfo:
 	ld hl, wOptions2
 	ldh a, [hJoyPressed]
 	bit B_PAD_LEFT, a
@@ -560,7 +539,7 @@ Options_MenuClock:
 	ld de, .On
 
 .Display:
-	hlcoord 11, 9
+	hlcoord 11, 2 * OPT_BATTLE_INFO + 1
 	call PlaceString
 	and a
 	ret
@@ -592,7 +571,7 @@ Options_Frame:
 	ld [hl], a
 UpdateFrame:
 	ld a, [wTextboxFrame]
-	hlcoord 16, 13 ; where on the screen the number is drawn
+	hlcoord 16, 2 * OPT_FRAME + 1 ; where on the screen the number is drawn
 	add '1'
 	ld [hl], a
 	call LoadFontsExtra
@@ -624,7 +603,7 @@ Options_TimeFlow:
 	ld de, .Steps
 
 .PlaceString:
-	hlcoord 11, 15
+	hlcoord 11, 2 * OPT_TIME_FLOW + 1
 	call PlaceString
 	and a
 	ret
@@ -657,7 +636,7 @@ OptionsControl:
 	ld a, [hl]
 	cp OPT_CANCEL ; maximum option index
 	jr nz, .Increase
-	ld [hl], OPT_TEXT_SPEED ; first option
+	ld [hl], OPT_TIME_FLOW ; first option
 	scf
 	ret
 
@@ -668,7 +647,7 @@ OptionsControl:
 
 .UpPressed:
 	ld a, [hl]
-	and a ; OPT_TEXT_SPEED, minimum option index
+	and a ; OPT_TIME_FLOW, minimum option index
 	jr nz, .Decrease
 	ld [hl], NUM_OPTIONS ; decrements to OPT_CANCEL, maximum option index
 

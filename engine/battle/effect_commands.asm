@@ -38,6 +38,8 @@ DoTurn:
 	call UpdateMoveData
 
 DoMove:
+	newfarcall DoublesRetargetChangedMove
+DoMoveEffect:
 	xor a
 	ld [wDirectHitPending], a
 ; Get the user's move effect.
@@ -88,6 +90,10 @@ DoMove:
 ; endturn_command (-2) is used to terminate branches without ending the read cycle.
 	cp endturn_command
 	ret nc
+	push bc
+	newfarcall DoublesSkipSecondaryCommand
+	pop bc
+	jr c, .ReadMoveEffectCommand
 
 ; The rest of the commands (01-af) are read from BattleCommandPointers.
 	push bc
@@ -1668,7 +1674,8 @@ BattleCommand_DamageVariation:
 	jr c, .loop
 
 	ld b, a
-	jp ApplyDamageVariationMultiplierToCurDamage
+	call ApplyDamageVariationMultiplierToCurDamage
+	newfarjp DoublesSpreadDamageVariation
 
 ApplyDamageVariationMultiplierToCurDamage::
 ; Apply the engine's damage variation formula to wCurDamage using multiplier b.
@@ -1726,37 +1733,66 @@ BattleCommand_CheckHit:
 	farcall FlyDigMovesMiss
 	jp nz, .Miss
 
-	farcall ThunderRain
+	call GetBattleMoveAccuracy
+	cp 100 percent
 	ret z
+	ld b, a
+	call BattleRandom
+	cp b
+	ret c
+
+.Miss:
+; Keep the damage value intact if we're using (Hi) Jump Kick.
+	ld a, BATTLE_VARS_MOVE_EFFECT
+	call GetBattleVar
+	cp EFFECT_JUMP_KICK
+	jr z, .Missed
+	call ResetDamage
+
+.Missed:
+	ld a, 1
+	ld [wAttackMissed], a
+	ret
+
+GetDoublesKOAccuracy:
+	ld a, [wPlayerSubStatus5]
+	bit SUBSTATUS_LOCK_ON, a
+	ld a, 100 percent
+	ret nz
+	ld a, [wEnemyMoveStruct + MOVE_ACC]
+	push af
+	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
+	cp EFFECT_THUNDER
+	jr z, .weather
+	cp EFFECT_HURRICANE
+	jr nz, .check
+.weather
+	call BattleCommand_ThunderAccuracy
+.check
+	call GetBattleMoveAccuracy
+	ld b, a
+	pop af
+	ld [wEnemyMoveStruct + MOVE_ACC], a
+	ld a, b
+	ret
+
+GetBattleMoveAccuracy:
+	farcall ThunderRain
+	jp z, .guaranteed
 
 	farcall BlizzardHail
-    ret z
+	jp z, .guaranteed
 
 	farcall XAccuracy
-	ret nz
-
-; if defender is asleep or frozen then all moves hit
-;	ld a, [hBattleTurn]
-;	and a
-;	jr nz, .enemyAttacking
-;	ld a, [wEnemyMonStatus]
-;	jr .checkImmobile
-;.enemyAttacking
-;	ld a, [wBattleMonStatus]
-;.checkImmobile
-;	and 1 << FRZ | SLP
-;	jr z, .notImmobile
-;	scf
-;	ret
-;.notImmobile
+	jp nz, .guaranteed
 
 	; Perfect-accuracy moves
 	ld a, BATTLE_VARS_MOVE_EFFECT
 	call GetBattleVar
 	cp EFFECT_ALWAYS_HIT
-	ret z
+	jp z, .guaranteed
 	cp EFFECT_JUDGEMENT
-	ret z
+	jp z, .guaranteed
 
 ; DevNote - make dynamic punch always hit for Machamp
 	ld a, BATTLE_VARS_MOVE_ANIM
@@ -1765,9 +1801,9 @@ BattleCommand_CheckHit:
 	jr nz, .notDynamicPunch
     call GetCurrentMon
 	cp MACHAMP
-	ret z
+	jp z, .guaranteed
 	cp MACHOKE
-	ret z
+	jp z, .guaranteed
 .notDynamicPunch
 
 ; DevNote - make Zap Cannon always hit for Magnezone
@@ -1777,9 +1813,9 @@ BattleCommand_CheckHit:
 	jr nz, .notZapCannon
     call GetCurrentMon
 	cp MAGNEZONE
-	ret z
+	jp z, .guaranteed
 	cp MAGNETON
-	ret z
+	jp z, .guaranteed
 .notZapCannon
 
 ; DevNote - make thunder always hit for galvantula and joltik
@@ -1789,9 +1825,9 @@ BattleCommand_CheckHit:
 	jr nz, .notThunder
     call GetCurrentMon
     cp JOLTIK
-    ret z
+	jp z, .guaranteed
 	cp GALVANTULA
-	ret z
+	jp z, .guaranteed
 .notThunder
 
 	ld a, BATTLE_VARS_MOVE_ANIM
@@ -1799,7 +1835,7 @@ BattleCommand_CheckHit:
 	cp FIRE_BLAST
 	jr nz, .notFireBlast
 	call UserHasFireBlastAccuracy
-	ret c
+	jp c, .guaranteed
 .notFireBlast
 
 ; DevNote - make Blizzard always hit for Jynx
@@ -1809,9 +1845,9 @@ BattleCommand_CheckHit:
 	jr nz, .notBlizzard
     call GetCurrentMon
 	cp JYNX
-	ret z
+	jp z, .guaranteed
 	cp NINETALES_A
-	ret z
+	jp z, .guaranteed
 .notBlizzard
 
 ; DevNote - make Stone Edge always hit
@@ -1821,21 +1857,13 @@ BattleCommand_CheckHit:
 	jr nz, .notStoneEdge
     call GetCurrentMon
 	cp KLEAVOR
-	ret z
+	jp z, .guaranteed
 	cp RHYPERIOR
-	ret z
+	jp z, .guaranteed
 .notStoneEdge
 
 	call .StatModifiers
-
-	ld a, [wPlayerMoveStruct + MOVE_ACC]
 	ld b, a
-	ldh a, [hBattleTurn]
-	and a
-	jr z, .BrightPowder
-	ld a, [wEnemyMoveStruct + MOVE_ACC]
-	ld b, a
-
 .BrightPowder:
 	push bc
 	call GetOpponentItem
@@ -1854,27 +1882,10 @@ BattleCommand_CheckHit:
 
 .skip_brightpowder
 	ld a, b
-	cp -1
-	jr z, .Hit
-
-	call BattleRandom
-	cp b
-	jr nc, .Miss
-
-.Hit:
 	ret
 
-.Miss:
-; Keep the damage value intact if we're using (Hi) Jump Kick.
-	ld a, BATTLE_VARS_MOVE_EFFECT
-	call GetBattleVar
-	cp EFFECT_JUMP_KICK
-	jr z, .Missed
-	call ResetDamage
-
-.Missed:
-	ld a, 1
-	ld [wAttackMissed], a
+.guaranteed
+	ld a, 100 percent
 	ret
 
 .StatModifiers:
@@ -2512,10 +2523,6 @@ BattleCommand_SuperEffectiveText:
 	and EFFECTIVENESS_MASK
 	cp EFFECTIVE
 	ret z
-
-	; Skip effectiveness text when minimum battle text is on.
-	call CheckIfFastBattlesIsOn
-	ret nz
 
 	ld hl, SuperEffectiveText
 	jr nc, .print
@@ -5206,6 +5213,10 @@ BattleCommand_Curl:
 	ret
 
 BattleCommand_RaiseSubNoAnim:
+	newfarcall IsDoublesBattle
+	jr z, .single
+	newfarjp DoublesRefreshField
+.single
 	ld hl, GetBattleMonBackpic
 	ldh a, [hBattleTurn]
 	and a
@@ -5218,6 +5229,8 @@ BattleCommand_RaiseSubNoAnim:
 	jp WaitBGMap
 
 BattleCommand_LowerSubNoAnim:
+	newfarcall IsDoublesBattle
+	ret nz
 	ld hl, DropPlayerSub
 	ldh a, [hBattleTurn]
 	and a
@@ -5432,7 +5445,13 @@ SetBattleDraw:
 
 BattleCommand_ForceSwitch:
 ; forceswitch
+	newfarcall IsDoublesBattle
+	jr z, .singles
+	newfarcall DoublesQueueForcedSwitch
+	jp nc, .fail
+	jp AnimateCurrentMove
 
+.singles
 	ld a, [wBattleType]
 	cp BATTLETYPE_SHINY
 	jp z, .fail

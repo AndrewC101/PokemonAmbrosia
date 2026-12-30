@@ -131,3 +131,617 @@ FeraligatrLevelMoves::
 	db 48, CRUNCH
 	db 57, HYDRO_PUMP
 	db 0
+
+TorchicLevelMoves::
+	db 0
+	db 1, SCRATCH
+	db 1, GROWL
+	db 1, EMBER
+	db 4, QUICK_ATTACK
+	db 7, PECK
+	db 10, FLAME_WHEEL
+	db 13, PROTECT
+	db 16, DOUBLE_KICK
+	db 19, MACH_PUNCH
+	db 25, FIRE_SPIN
+	db 28, FOCUS_ENERGY
+	db 31, SLASH
+	db 34, BULK_UP
+	db 37, FIRE_PUNCH
+	db 43, SUNNY_DAY
+	db 49, FLAMETHROWER
+	db 55, FIRE_BLAST
+	db 0
+
+CombuskenLevelMoves::
+	db 0
+	db 1, SCRATCH
+	db 1, GROWL
+	db 1, EMBER
+	db 4, QUICK_ATTACK
+	db 7, PECK
+	db 10, FLAME_WHEEL
+	db 13, PROTECT
+	db 16, DOUBLE_KICK
+	db 19, MACH_PUNCH
+	db 25, FIRE_SPIN
+	db 28, FOCUS_ENERGY
+	db 31, SLASH
+	db 34, BULK_UP
+	db 37, FIRE_PUNCH
+	db 43, HI_JUMP_KICK
+	db 49, FLAMETHROWER
+	db 55, AURA_SPHERE
+	db 62, FLARE_BLITZ
+	db 0
+
+BlazikenLevelMoves::
+	db 0
+	db 1, SCRATCH
+	db 1, GROWL
+	db 1, EMBER
+	db 4, QUICK_ATTACK
+	db 7, PECK
+	db 10, FLAME_WHEEL
+	db 13, PROTECT
+	db 16, DOUBLE_KICK
+	db 19, MACH_PUNCH
+	db 25, FIRE_SPIN
+	db 28, FOCUS_ENERGY
+	db 31, SLASH
+	db 34, BULK_UP
+	db 36, FIRE_PUNCH
+	db 43, HI_JUMP_KICK
+	db 49, FLAMETHROWER
+	db 55, BRAVE_BIRD
+	db 62, FLARE_BLITZ
+	db 0
+
+TurtwigLevelMoves::
+	db 0
+	db 1, TACKLE
+	db 5, DEFENSE_CURL
+	db 9, ABSORB
+	db 13, RAZOR_LEAF
+	db 17, CURSE
+	db 21, BITE
+	db 25, MEGA_DRAIN
+	db 29, LEECH_SEED
+	db 33, SYNTHESIS
+	db 37, CRUNCH
+	db 41, GIGA_DRAIN
+	db 45, LEAF_BLADE
+	db 0
+
+GrotleLevelMoves::
+	db 0
+	db 1, TACKLE
+	db 5, DEFENSE_CURL
+	db 9, ABSORB
+	db 13, RAZOR_LEAF
+	db 17, CURSE
+	db 22, BITE
+	db 27, MEGA_DRAIN
+	db 32, LEECH_SEED
+	db 37, SYNTHESIS
+	db 42, CRUNCH
+	db 47, GIGA_DRAIN
+	db 52, LEAF_BLADE
+	db 0
+
+TorterraLevelMoves::
+	db 0
+	db 1, TACKLE
+	db 5, DEFENSE_CURL
+	db 9, ABSORB
+	db 13, RAZOR_LEAF
+	db 17, CURSE
+	db 22, BITE
+	db 27, MEGA_DRAIN
+	db 32, EARTHQUAKE
+	db 33, LEECH_SEED
+	db 39, SYNTHESIS
+	db 45, CRUNCH
+	db 51, GIGA_DRAIN
+	db 57, LEAF_BLADE
+	db 0
+
+LittenLevelMoves::
+TorracatLevelMoves::
+IncineroarLevelMoves::
+	db 0
+	db 1, SCRATCH
+	db 1, GROWL
+	db 1, EMBER
+	db 4, FURY_SWIPES
+	db 7, DOUBLE_KICK
+	db 10, BITE
+	db 13, FLAME_WHEEL
+	db 16, SCARY_FACE
+	db 19, LOW_KICK
+	db 22, FEINT_ATTACK
+	db 25, BODY_SLAM
+	db 28, FLAMETHROWER
+	db 31, SEISMIC_TOSS
+	db 34, SUCKER_PUNCH
+	db 37, U_TURN
+	db 40, BULK_UP
+	db 43, NIGHT_SLASH
+	db 46, SWORDS_DANCE
+	db 49, CRUNCH
+	db 52, FLARE_BLITZ
+	db 55, SUBMISSION
+	db 58, DARK_PULSE
+	db 60, FIRE_BLAST
+	db 64, CLOSE_COMBAT
+	db 0
+
+BaltoyLevelMoves::
+ClaydolLevelMoves::
+	db 0
+	db 1, CONFUSION
+	db 1, DEFENSE_CURL
+	db 4, RAPID_SPIN
+	db 7, SAND_ATTACK
+	db 10, ROCK_THROW
+	db 13, DIG
+	db 16, ANCIENTPOWER
+	db 19, PSYBEAM
+	db 22, LIGHT_SCREEN
+	db 25, REFLECT
+	db 28, RECOVER
+	db 31, SANDSTORM
+	db 34, CALM_MIND
+	db 37, ZEN_HEADBUTT
+	db 40, EARTH_POWER
+	db 43, BARRIER
+	db 45, TRICK_ROOM
+	db 46, ROCK_SLIDE
+	db 49, PSYCHIC_M
+	db 52, EXPLOSION
+	db 56, EARTHQUAKE
+	db 60, FISSURE
+	db 0
+
+TrapinchLevelMoves::
+	db 0
+	db 1, BITE
+	db 1, SAND_ATTACK
+	db 5, HEADBUTT
+	db 9, ROCK_THROW
+	db 13, FEINT_ATTACK
+	db 17, SANDSTORM
+	db 21, ROCK_SLIDE
+	db 25, BODY_SLAM
+	db 29, DIG
+	db 33, SCREECH
+	db 36, EARTH_POWER
+	db 40, CRUNCH
+	db 44, EARTHQUAKE
+	db 48, DOUBLE_EDGE
+	db 52, STONE_EDGE
+	db 56, FISSURE
+	db 0
+
+VibravaLevelMoves::
+FlygonLevelMoves::
+	db 0
+	db 1, BITE
+	db 1, SAND_ATTACK
+	db 5, HEADBUTT
+	db 9, ROCK_THROW
+	db 13, FEINT_ATTACK
+	db 17, SANDSTORM
+	db 21, ROCK_SLIDE
+	db 25, BODY_SLAM
+	db 29, DIG
+	db 33, SCREECH
+	db 35, DRAGON_PULSE
+	db 36, DRAGON_CLAW
+	db 40, CRUNCH
+	db 44, EARTHQUAKE
+	db 45, DRAGON_DANCE
+	db 48, BUG_BUZZ
+	db 52, EARTH_POWER
+	db 56, STONE_EDGE
+	db 60, OUTRAGE
+	db 65, FISSURE
+	db 0
+
+BronzorLevelMoves::
+	db 0
+	db 1, TACKLE
+	db 1, CONFUSION
+	db 4, CONFUSE_RAY
+	db 8, REFLECT
+	db 12, LIGHT_SCREEN
+	db 16, FLASH_CANNON
+	db 20, HYPNOSIS
+	db 24, SAFEGUARD
+	db 28, PSYBEAM
+	db 32, IRON_HEAD
+	db 36, BARRIER
+	db 40, SCREECH
+	db 44, PSYCHIC_M
+	db 48, TRICK_ROOM
+	db 0
+
+BronzongLevelMoves::
+	db 0
+	db 1, SUNNY_DAY
+	db 1, TACKLE
+	db 1, CONFUSION
+	db 4, CONFUSE_RAY
+	db 8, REFLECT
+	db 12, LIGHT_SCREEN
+	db 16, FLASH_CANNON
+	db 20, HYPNOSIS
+	db 24, SAFEGUARD
+	db 28, PSYBEAM
+	db 32, IRON_HEAD
+	db 33, TRICK_ROOM
+	db 38, BARRIER
+	db 44, SCREECH
+	db 50, PSYCHIC_M
+	db 56, RAIN_DANCE
+	db 62, METEOR_MASH
+	db 0
+
+MankeyLevelMoves::
+	db 0
+	db 1, TACKLE
+	db 1, LOW_KICK
+	db 1, LEER
+	db 1, FOCUS_ENERGY
+	db 5, FURY_SWIPES
+	db 8, KARATE_CHOP
+	db 12, MACH_PUNCH
+	db 15, SEISMIC_TOSS
+	db 19, SCREECH
+	db 22, MEGA_PUNCH
+	db 26, DRAIN_PUNCH
+	db 29, FEINT_ATTACK
+	db 33, THRASH
+	db 36, CLOSE_COMBAT
+	db 40, DYNAMICPUNCH
+	db 47, OUTRAGE
+	db 0
+
+PrimeapeLevelMoves::
+	db 0
+	db 1, TACKLE
+	db 1, LOW_KICK
+	db 1, LEER
+	db 1, FOCUS_ENERGY
+	db 5, FURY_SWIPES
+	db 8, KARATE_CHOP
+	db 12, MACH_PUNCH
+	db 15, SEISMIC_TOSS
+	db 19, SCREECH
+	db 22, MEGA_PUNCH
+	db 26, DRAIN_PUNCH
+	db 30, FEINT_ATTACK
+	db 35, THRASH
+	db 39, CLOSE_COMBAT
+	db 44, OUTRAGE
+	db 49, DYNAMICPUNCH
+	db 0
+
+AnnihilapeLevelMoves::
+	db 0
+	db 1, TACKLE
+	db 1, LOW_KICK
+	db 1, LEER
+	db 1, FOCUS_ENERGY
+	db 5, FURY_SWIPES
+	db 8, KARATE_CHOP
+	db 12, MACH_PUNCH
+	db 15, SEISMIC_TOSS
+	db 19, SCREECH
+	db 22, MEGA_PUNCH
+	db 26, DRAIN_PUNCH
+	db 30, FEINT_ATTACK
+	db 35, THRASH
+	db 39, CLOSE_COMBAT
+	db 40, SHADOW_PUNCH
+	db 44, OUTRAGE
+	db 49, DYNAMICPUNCH
+	db 54, SHADOW_FORCE
+	db 0
+
+GoomyLevelMoves::
+	db 0
+	db 1, TACKLE
+	db 1, DEFENSE_CURL
+	db 10, DRAGON_RAGE
+	db 15, PROTECT
+	db 20, BUBBLEBEAM
+	db 25, RAIN_DANCE
+	db 30, DRAGON_PULSE
+	db 35, CURSE
+	db 40, SCALD
+	db 46, ACID_ARMOR
+	db 51, HYDRO_PUMP
+	db 53, OUTRAGE
+	db 55, SLUDGE_BOMB
+	db 0
+
+SliggooLevelMoves::
+	db 0
+	db 1, TACKLE
+	db 1, DEFENSE_CURL
+	db 10, DRAGON_RAGE
+	db 15, PROTECT
+	db 20, BUBBLEBEAM
+	db 25, RAIN_DANCE
+	db 30, DRAGON_PULSE
+	db 35, CURSE
+	db 40, SCALD
+	db 43, IRON_HEAD
+	db 46, ACID_ARMOR
+	db 49, FLASH_CANNON
+	db 51, HYDRO_PUMP
+	db 53, OUTRAGE
+	db 55, SLUDGE_BOMB
+	db 0
+
+GoodraLevelMoves::
+	db 0
+	db 1, TACKLE
+	db 1, DEFENSE_CURL
+	db 10, DRAGON_RAGE
+	db 15, PROTECT
+	db 20, BUBBLEBEAM
+	db 25, RAIN_DANCE
+	db 30, DRAGON_PULSE
+	db 35, CURSE
+	db 40, SCALD
+	db 43, IRON_HEAD
+	db 46, ACID_ARMOR
+	db 49, FLASH_CANNON
+	db 50, DRAGON_CLAW
+	db 51, HYDRO_PUMP
+	db 53, OUTRAGE
+	db 55, SLUDGE_BOMB
+	db 60, HYPER_BEAM
+	db 0
+
+FroslassLevelMoves::
+	db 0
+	db 1, POWDER_SNOW
+	db 1, LEER
+	db 5, BITE
+	db 10, CONFUSE_RAY
+	db 15, ICY_WIND
+	db 20, OMINOUS_WIND
+	db 24, DRAIN_KISS
+	db 28, HAIL
+	db 33, SPIKES
+	db 40, ICE_BEAM
+	db 44, SHADOW_BALL
+	db 49, WILL_O_WISP
+	db 52, DESTINY_BOND
+	db 56, BLIZZARD
+	db 0
+
+GolemALevelMoves::
+	db 0
+	db 1, TACKLE
+	db 1, DEFENSE_CURL
+	db 4, THUNDERSHOCK
+	db 6, RAPID_SPIN
+	db 10, ROLLOUT
+	db 12, THUNDER_WAVE
+	db 16, ROCK_THROW
+	db 18, ANCIENTPOWER
+	db 22, THUNDERPUNCH
+	db 24, SELFDESTRUCT
+	db 30, STEALTH_ROCK
+	db 34, ROCK_SLIDE
+	db 40, DISCHARGE
+	db 44, EXPLOSION
+	db 50, DOUBLE_EDGE
+	db 54, STONE_EDGE
+	db 60, VOLT_SWITCH
+	db 0
+
+JirachiLevelMoves::
+	db 0
+	db 1, CONFUSION
+	db 1, METAL_CLAW
+	db 5, SWIFT
+	db 10, REST
+	db 15, HEADBUTT
+	db 20, PSYBEAM
+	db 25, ANCIENTPOWER
+	db 30, LIGHT_SCREEN
+	db 35, ZEN_HEADBUTT
+	db 40, CALM_MIND
+	db 42, PSYCHIC_M
+	db 45, FLASH_CANNON
+	db 49, METEOR_MASH
+	db 52, BATON_PASS
+	db 55, MOON_BLAST
+	db 0
+
+HeatranLevelMoves::
+	db 0
+	db 1, EMBER
+	db 1, METAL_CLAW
+	db 6, ROAR
+	db 12, FIRE_SPIN
+	db 18, ANCIENTPOWER
+	db 24, CRUNCH
+	db 30, LAVA_PLUME
+	db 36, IRON_HEAD
+	db 42, EARTH_POWER
+	db 48, STONE_EDGE
+	db 55, FIRE_BLAST
+	db 60, FLASH_CANNON
+	db 0
+
+SnivyLevelMoves::
+	db 0
+	db 1, TACKLE
+	db 4, LEER
+	db 7, VINE_WHIP
+	db 10, WRAP
+	db 13, GROWTH
+	db 16, RAZOR_LEAF
+	db 19, LEECH_SEED
+	db 22, MEGA_DRAIN
+	db 25, HEADBUTT
+	db 28, LEAF_BLADE
+	db 31, GLARE
+	db 34, GIGA_DRAIN
+	db 37, SYNTHESIS
+	db 43, SOLARBEAM
+	db 0
+
+ServineLevelMoves::
+	db 0
+	db 1, TACKLE
+	db 4, LEER
+	db 7, VINE_WHIP
+	db 10, WRAP
+	db 13, GROWTH
+	db 16, RAZOR_LEAF
+	db 20, LEECH_SEED
+	db 24, MEGA_DRAIN
+	db 28, HEADBUTT
+	db 32, LEAF_BLADE
+	db 36, GLARE
+	db 40, GIGA_DRAIN
+	db 44, SYNTHESIS
+	db 52, SOLARBEAM
+	db 0
+
+SerperiorLevelMoves::
+	db 0
+	db 1, TACKLE
+	db 4, LEER
+	db 7, VINE_WHIP
+	db 10, WRAP
+	db 13, GROWTH
+	db 16, RAZOR_LEAF
+	db 20, LEECH_SEED
+	db 24, MEGA_DRAIN
+	db 28, HEADBUTT
+	db 32, LEAF_BLADE
+	db 36, SOLARBEAM
+	db 38, GLARE
+	db 44, GIGA_DRAIN
+	db 50, SYNTHESIS
+	db 56, DRAGON_PULSE
+	db 0
+
+PiplupLevelMoves::
+	db 0
+	db 1, POUND
+	db 4, GROWL
+	db 8, WATER_GUN
+	db 11, AGILITY
+	db 15, PECK
+	db 18, BUBBLEBEAM
+	db 22, AQUA_JET
+	db 25, FURY_ATTACK
+	db 29, SCALD
+	db 32, WHIRLPOOL
+	db 36, HAIL
+	db 39, DRILL_PECK
+	db 43, HYDRO_PUMP
+	db 0
+
+PrinplupLevelMoves::
+	db 0
+	db 1, POUND
+	db 4, GROWL
+	db 8, WATER_GUN
+	db 11, AGILITY
+	db 15, PECK
+	db 16, METAL_CLAW
+	db 19, BUBBLEBEAM
+	db 24, AQUA_JET
+	db 28, FURY_ATTACK
+	db 33, SCALD
+	db 37, WHIRLPOOL
+	db 42, HAIL
+	db 46, DRILL_PECK
+	db 50, HYDRO_PUMP
+	db 0
+
+EmpoleonLevelMoves::
+	db 0
+	db 1, POUND
+	db 4, GROWL
+	db 8, WATER_GUN
+	db 11, AGILITY
+	db 15, PECK
+	db 16, METAL_CLAW
+	db 19, BUBBLEBEAM
+	db 24, AQUA_JET
+	db 28, FURY_ATTACK
+	db 33, SCALD
+	db 36, FLASH_CANNON
+	db 39, WHIRLPOOL
+	db 46, IRON_HEAD
+	db 52, DRILL_PECK
+	db 59, HYDRO_PUMP
+	db 0
+
+LotadLevelMoves::
+LombreLevelMoves::
+LudicoloLevelMoves::
+	db 0
+	db 1, GROWL
+	db 1, ABSORB
+	db 4, WATER_GUN
+	db 7, GROWTH
+	db 10, MEGA_DRAIN
+	db 13, LEECH_SEED
+	db 16, FURY_SWIPES
+	db 19, BUBBLEBEAM
+	db 22, RAIN_DANCE
+	db 25, RAZOR_LEAF
+	db 28, ZEN_HEADBUTT
+	db 31, SCALD
+	db 34, GIGA_DRAIN
+	db 37, SUNNY_DAY
+	db 40, SYNTHESIS
+	db 46, ICE_BEAM
+	db 52, HYDRO_PUMP
+	db 58, SOLARBEAM
+	db 0
+
+DreepyLevelMoves::
+DrakloakLevelMoves::
+	db 0
+	db 1, QUICK_ATTACK
+	db 1, BITE
+	db 9, DRAGON_RAGE
+	db 18, OMINOUS_WIND
+	db 24, AGILITY
+	db 30, DRAGON_PULSE
+	db 36, U_TURN
+	db 42, DRAGON_DANCE
+	db 48, SHADOW_BALL
+	db 54, DRAGON_CLAW
+	db 60, DOUBLE_EDGE
+	db 0
+
+DragapultLevelMoves::
+	db 0
+	db 1, QUICK_ATTACK
+	db 1, BITE
+	db 9, DRAGON_RAGE
+	db 18, OMINOUS_WIND
+	db 24, AGILITY
+	db 30, DRAGON_PULSE
+	db 36, U_TURN
+	db 42, DRAGON_DANCE
+	db 48, SHADOW_BALL
+	db 50, DRAGON_CLAW
+	db 54, SUCKER_PUNCH
+	db 60, OUTRAGE
+	db 66, DOUBLE_EDGE
+	db 0

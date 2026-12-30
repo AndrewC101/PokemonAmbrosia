@@ -105,13 +105,6 @@ DoublesWeatherDamage:
 DoublesSlotRecovery:
 	ldh a, [hBattleTurn]
 	push af
-	and a
-	jr nz, .enemy
-	newfarcall GetNativePlayerSpecies
-	jr .recover
-.enemy
-	newfarcall GetNativeEnemySpecies
-.recover
 	newfarcall HandleRegenerator.do_it
 	pop af
 	ldh [hBattleTurn], a

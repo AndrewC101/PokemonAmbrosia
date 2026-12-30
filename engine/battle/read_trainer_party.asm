@@ -796,6 +796,12 @@ ChooseScaledTrainerEvolution:
 	call GetTrainerEvolutionByte
 	and a
 	jr z, .done
+	cp EVOLVE_ITEM_EXT
+	jr nz, .native_evo
+	inc hl
+	inc hl
+	jr .loop
+.native_evo
 	cp EVOLVE_LEVEL
 	jr z, .level
 	cp EVOLVE_STAT

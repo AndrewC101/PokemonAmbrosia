@@ -956,6 +956,7 @@ GeodudeEvosAttacks:
 
 GravelerEvosAttacks:
 	db EVOLVE_LEVEL, 40, GOLEM
+	db EVOLVE_ITEM_EXT, THUNDERSTONE, LOW(GOLEM_A)
 GolemEvosAttacks:
 	db 0 ; no more evolutions
 	db 1, TACKLE

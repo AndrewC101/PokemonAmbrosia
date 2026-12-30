@@ -74,6 +74,7 @@ MrPokemonsHouse_OakScript:
 	writetext MrPokemonsHouse_GetDexText
 	playsound SFX_ITEM
 	waitsfx
+.GiveDex
 	setflag ENGINE_POKEDEX
 
 	loadmem wFirstUnownSeen, 1
@@ -529,6 +530,14 @@ MrPokemonsHouse_OakScript:
 	setval BAXCALIBUR
 	special EventSetSeenMon
 
+FOR dex_byte, NUM_EXTENDED_SPECIES / 8
+	loadmem wExpandedDexSeen + dex_byte, $ff
+ENDR
+IF NUM_EXTENDED_SPECIES % 8
+	loadmem wExpandedDexSeen + NUM_EXTENDED_SPECIES / 8, (1 << (NUM_EXTENDED_SPECIES % 8)) - 1
+ENDC
+
+.GiveExpShare
 	writetext OakGivesExpShareText
 	waitbutton
 	verbosegiveitem EXP_SHARE
@@ -730,6 +739,7 @@ MrPokemonText_AlwaysNewDiscoveries:
 	cont "to so many."
 	done
 
+DEF OAK_INITIAL_DEX_COUNT EQU 225 + NUM_EXTENDED_SPECIES
 MrPokemonsHouse_OakText1:
 	text "Oak: Aha! So"
 	line "you're <PLAY_G>!"
@@ -763,7 +773,7 @@ MrPokemonsHouse_OakText1:
 
 	para "And it comes"
 	line "already with all"
-	cont "225 known"
+	cont "{d:OAK_INITIAL_DEX_COUNT} known"
 	cont "#mon."
 
 	para "You don't have to"

@@ -440,7 +440,7 @@ GetKORaceIncomingDamage:
 	and a
 	jr z, .skip_move
 	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
-	call IsDirectForecastDamageEffect
+	call IsDirectPlayerForecastDamageEffect
 	jr nc, .skip_move
 	ld a, [wPlayerMoveStruct + MOVE_ANIM]
 	ld hl, wDisabledMove
@@ -531,19 +531,9 @@ CanForecastKORace:
 	ld a, [wPlayerWrapCount]
 	and a
 	ret nz
-	call GetNativePlayerSpecies
-	ld c, a
-	ld hl, Core_RegeneratorPokemon
-.regenerator
-	ld a, BANK(Core_RegeneratorPokemon)
-	call GetFarByte
-	cp -1
-	jr z, .items
-	cp c
-	jp z, RejectFirstMoveKO
-	inc hl
-	jr .regenerator
-.items
+	xor a
+	newfarcall BattleSideHasRegenerator
+	jp c, RejectFirstMoveKO
 	ld a, [wBattleMonItem]
 	call CheckKORaceItem
 	ret nc

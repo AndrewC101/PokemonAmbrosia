@@ -17,26 +17,6 @@ SubstituteImmuneEffects:
 	db EFFECT_BURN
 	db $FF
 
-AI_MagicGuardPokemon:
-    db CLEFAIRY
-    db CLEFABLE
-    db ABRA
-    db KADABRA
-    db ALAKAZAM
-    db ARCEUS
-    db SOLOSIS
-    db DUOSION
-    db REUNICLUS
-    db XERNEAS
-    db YVELTAL
-    db LOPUNNY
-    db DEOXYS
-    db MIMIKYU
-    db MISMAGIUS
-    db MILOTIC
-    db RAPIDASH
-    db $FF
-
 ; Shared battle/AI ability-immunity data lives here for bank-space reasons.
 AI_LevitatePokemon:
     db GASTLY
@@ -489,8 +469,8 @@ AI_Smart_Switch:
 	ld a, [wEnemyAccLevel]
 	cp BASE_STAT_LEVEL - 1
 	jr c, .switch
-	call GetNativeEnemySpecies
-	newfarcall HasCoreMagicGuard
+	ld a, 1
+	newfarcall BattleSideHasMagicGuard
 	jr c, .matchup
 	ld a, [wEnemySubStatus1]
 	bit SUBSTATUS_CURSE, a
@@ -1494,8 +1474,8 @@ AI_Smart_Toxic:
     jr z, .discourage
 
 ; never use against Pokemon with magic guard
-    call GetNativePlayerSpecies
-    call DoesPokemonHaveMagicGuard
+	xor a
+	newfarcall BattleSideHasMagicGuard
    	jr c, .discourage
 
 ; don't use if player below 50% HP
@@ -1531,8 +1511,8 @@ AI_Smart_LeechSeed:
 	jr c, .discourage
 
 ; never use against Pokemon with magic guard
-    call GetNativePlayerSpecies
-    call DoesPokemonHaveMagicGuard
+	xor a
+	newfarcall BattleSideHasMagicGuard
    	jr c, .discourage
 
 ; don't use on already seeded player
@@ -2983,11 +2963,8 @@ AI_Smart_RainDance:
 .skipKOCheck
 
 ; encourage the move if AI is a swift swim mon
-    call GetNativeEnemySpecies
-    cp KINGDRA
-    jr z, .encourage
-    cp POLIWRATH
-    jr z, .encourage
+    newfarcall EnemyHasSwiftSwim
+    jr c, .encourage
 ; discourage if we will be koed
     call ShouldAIBoost
     jr nc, .discourage
@@ -4274,18 +4251,8 @@ DoesEnemyHaveIntactFocusSashOrSturdy:
 	pop hl
 	jr z, .yes
 
-; sturdy
-    call GetNativeEnemySpecies
-    push bc
-    push hl
-    push de
-	ld hl, AI_SturdyPokemon
-	ld de, 1
-	call IsInArray
-	pop de
-	pop hl
-	pop bc
-	jr c, .yes
+	ld a, 1
+	jp AIHasSturdy
 
 .no
     xor a ; clear carry flag
@@ -4312,18 +4279,8 @@ DoesPlayerHaveIntactFocusSashOrSturdy:
 	pop hl
 	jr z, .yes
 
-; sturdy
-    call GetNativePlayerSpecies
-    push bc
-    push hl
-    push de
-	ld hl, AI_SturdyPokemon
-	ld de, 1
-	call IsInArray
-	pop de
-	pop hl
-	pop bc
-	jr c, .yes
+	xor a
+	jp AIHasSturdy
 
 .no
     xor a ; clear carry flag
@@ -4332,9 +4289,30 @@ DoesPlayerHaveIntactFocusSashOrSturdy:
     scf
     ret
 
+AIHasSturdy:
+	push bc
+	push hl
+	push de
+	newfarcall GetBattleSpecies
+	ld a, c
+	bit 0, b
+	jr nz, .extended
+	ld hl, AI_SturdyPokemon
+	ld de, 1
+	call IsInArray
+	jr .done
+.extended
+	ld c, EXT_STURDY_F
+	newfarcall CheckExtendedAbility
+.done
+	pop de
+	pop hl
+	pop bc
+	ret
+
 IsAIToxified:
-    call GetNativeEnemySpecies
-    call DoesPokemonHaveMagicGuard
+	ld a, 1
+	newfarcall BattleSideHasMagicGuard
    	jr c, .no
 
     ld a, [wEnemySubStatus5]
@@ -4347,6 +4325,17 @@ IsAIToxified:
 .yes
     scf
     ret
+
+CanAttackWithoutCharge:
+	cp EFFECT_SKY_ATTACK
+	ret z
+	cp EFFECT_SOLARBEAM
+	jr z, .solar
+	scf
+	ret
+.solar
+	ldh a, [hBattleTurn]
+	newfarjp CanSkipSolarBeamCharge
 
 ; return carry if the player has a move that can 1HKO the AI Pokemon from current HP
 ; used to decide if the AI should use setup moves
@@ -4389,10 +4378,8 @@ CanPlayerKO:
 	ld a, [wPlayerMoveStruct + MOVE_EFFECT]
 	cp EFFECT_SELFDESTRUCT
 	jr z, .loopPlayerKOMoves
-	cp EFFECT_SKY_ATTACK
-	jr z, .loopPlayerKOMoves
-	cp EFFECT_SOLARBEAM
-	jr z, .loopPlayerKOMoves
+	call CanAttackWithoutCharge
+	jr nc, .loopPlayerKOMoves
     scf
     ret
 .done
@@ -4450,10 +4437,8 @@ CanPlayer2HKO:
 	jr z, .loopPlayer2HKOMoves
 	cp EFFECT_HYPER_BEAM
 	jr z, .loopPlayer2HKOMoves
-	cp EFFECT_SKY_ATTACK
-	jr z, .loopPlayer2HKOMoves
-	cp EFFECT_SOLARBEAM
-	jr z, .loopPlayer2HKOMoves
+	call CanAttackWithoutCharge
+	jr nc, .loopPlayer2HKOMoves
 .setFlag
 	scf
     ret
@@ -4512,10 +4497,8 @@ CanPlayer2HKOMaxHP:
 	jr z, .loopPlayer2HKOMaxHPMoves
 	cp EFFECT_HYPER_BEAM
 	jr z, .loopPlayer2HKOMaxHPMoves
-	cp EFFECT_SKY_ATTACK
-	jr z, .loopPlayer2HKOMaxHPMoves
-	cp EFFECT_SOLARBEAM
-	jr z, .loopPlayer2HKOMaxHPMoves
+	call CanAttackWithoutCharge
+	jr nc, .loopPlayer2HKOMaxHPMoves
 .setFlag
     scf
     ret
@@ -4585,10 +4568,8 @@ CanPlayer3HKOMaxHP:
 	jr z, .loopPlayer3HKOMaxHPMoves
 	cp EFFECT_HYPER_BEAM
 	jr z, .loopPlayer3HKOMaxHPMoves
-	cp EFFECT_SKY_ATTACK
-	jr z, .loopPlayer3HKOMaxHPMoves
-	cp EFFECT_SOLARBEAM
-	jr z, .loopPlayer3HKOMaxHPMoves
+	call CanAttackWithoutCharge
+	jr nc, .loopPlayer3HKOMaxHPMoves
 .setFlag
 	scf
     ret
@@ -4636,10 +4617,8 @@ CanAIKO:
 	ld a, [wEnemyMoveStruct + MOVE_EFFECT]
 	cp EFFECT_SELFDESTRUCT
 	jr z, .loopAIKOMoves
-	cp EFFECT_SKY_ATTACK
-	jr z, .loopAIKOMoves
-	cp EFFECT_SOLARBEAM
-	jr z, .loopAIKOMoves
+	call CanAttackWithoutCharge
+	jr nc, .loopAIKOMoves
     scf
     ret
 .done
@@ -4696,10 +4675,8 @@ CanAI2HKO:
 	jr z, .loopMoves
 	cp EFFECT_HYPER_BEAM
 	jr z, .loopMoves
-	cp EFFECT_SKY_ATTACK
-	jr z, .loopMoves
-	cp EFFECT_SOLARBEAM
-	jr z, .loopMoves
+	call CanAttackWithoutCharge
+	jr nc, .loopMoves
 .setFlag
     scf
     ret
@@ -4757,10 +4734,8 @@ CanAI2HKOMaxHP:
 	jr z, .loopMoves
 	cp EFFECT_HYPER_BEAM
 	jr z, .loopMoves
-	cp EFFECT_SKY_ATTACK
-	jr z, .loopMoves
-	cp EFFECT_SOLARBEAM
-	jr z, .loopMoves
+	call CanAttackWithoutCharge
+	jr nc, .loopMoves
 .setFlag
     scf
     ret
@@ -4831,10 +4806,8 @@ CanAI3HKO:
 	jr z, .loopAI3HKOMoves
 	cp EFFECT_HYPER_BEAM
 	jr z, .loopAI3HKOMoves
-	cp EFFECT_SKY_ATTACK
-	jr z, .loopAI3HKOMoves
-	cp EFFECT_SOLARBEAM
-	jr z, .loopAI3HKOMoves
+	call CanAttackWithoutCharge
+	jr nc, .loopAI3HKOMoves
 .setFlag
     scf
     ret
@@ -5680,23 +5653,6 @@ LeechSeedTargetLevelTooHigh:
 	and a
 	ret
 
-DoesPokemonHaveMagicGuard:
-    push hl
-    push de
-   	push bc
-   	ld hl, AI_MagicGuardPokemon
-   	ld de, 1
-   	call IsInArray
-   	pop bc
-   	pop de
-   	pop hl
-   	jr c, .yes
-   	xor a
-   	ret
-.yes
-    scf
-    ret
-
 DoesPokemonHaveClearBody:
     push hl
     push de
@@ -5715,20 +5671,35 @@ DoesPokemonHaveClearBody:
     ret
 
 BattleTargetHasTypeAbilityImmunity::
-; Return carry if the active target is immune to move type b because of an
-; ability-like species mapping such as Levitate or Water Absorb.
-	push bc
 	ldh a, [hBattleTurn]
-	and a
-	call GetNativeEnemySpecies
-	jr z, .check_species
-	call GetNativePlayerSpecies
-
-.check_species
-	ld c, a
-	call DoesSpeciesHaveTypeAbilityImmunity
+	xor 1
+BattleSideHasTypeAbilityImmunity::
+	push bc
+	push de
+	ld d, b
+	newfarcall GetBattleSpecies
+	ld a, d
+	pop de
+	call DoesSpeciesWordHaveTypeAbilityImmunity
 	pop bc
 	ret
+
+DoesSpeciesWordHaveTypeAbilityImmunity::
+	bit 0, b
+	jr nz, .expanded
+	ld b, a
+	jp DoesSpeciesHaveTypeAbilityImmunity
+.expanded
+	and TYPE_MASK
+	cp GROUND
+	jr z, CheckExtendedLevitate
+	and a
+	ret
+
+CheckExtendedLevitate::
+	ld a, c
+	ld c, EXT_LEVITATE_F
+	newfarjp CheckExtendedAbility
 
 ApplyBattleMoveTypeMatchupOverrides::
 	push hl
@@ -5871,36 +5842,13 @@ DoesPokemonHaveFireAbsorb:
 	scf
 	ret
 
-DoesPokemonHaveLevitate:
-	push hl
-	push de
-	push bc
-	ld b, GROUND
-	ld c, a
-	call DoesSpeciesHaveTypeAbilityImmunity
-	pop bc
-	pop de
-	pop hl
-	jr c, .levitate
-	xor a
-	ret
-.levitate
-	scf
-	ret
-
 DoesEnemyMoveTypeTriggerPlayerAbilityImmunity:
-	push hl
-	push de
 	push bc
 	ld a, [wEnemyMoveStruct + MOVE_TYPE]
-	and TYPE_MASK
 	ld b, a
-	call GetNativePlayerSpecies
-	ld c, a
-	call DoesSpeciesHaveTypeAbilityImmunity
+	xor a
+	call BattleSideHasTypeAbilityImmunity
 	pop bc
-	pop de
-	pop hl
 	ret
 
 AI_80_20:

@@ -576,54 +576,54 @@ DoesMonHaveWeatherSpeedAbility:
 	push hl
 	push de
 	push bc
-	ld b, a
+	newfarcall GetBattleSpecies
 	ld a, [wBattleWeather]
-	cp WEATHER_RAIN
-	jr z, .swift_swim
-	cp WEATHER_SUN
-	jr z, .chlorophyll
-	cp WEATHER_SANDSTORM
-	jr z, .sand_rush
-	cp WEATHER_HAIL
-	jr z, .slush_rush
-	jr .no
+	jr CheckWeatherSpeedAbility
 
-.swift_swim
-	ld a, b
+EnemyHasSwiftSwim:
+	push hl
+	push de
+	push bc
+	newfarcall GetEnemySpecies
+	ld a, WEATHER_RAIN
+CheckWeatherSpeedAbility:
+	bit 0, b
+	jr nz, .expanded
 	ld hl, Core_SwiftSwimPokemon
-	jr .check_array
-
-.chlorophyll
-	ld a, b
+	cp WEATHER_RAIN
+	jr z, .check_array
 	ld hl, Core_ChlorophyllPokemon
-	jr .check_array
-
-.sand_rush
-	ld a, b
+	cp WEATHER_SUN
+	jr z, .check_array
 	ld hl, Core_SandRushPokemon
-	jr .check_array
-
-.slush_rush
-	ld a, b
+	cp WEATHER_SANDSTORM
+	jr z, .check_array
 	ld hl, Core_SlushRushPokemon
-
+	cp WEATHER_HAIL
+	jr nz, .no
 .check_array
+	ld a, c
 	ld de, 1
 	call IsInArray
-	jr c, .yes
-
+	jr .done
+.expanded
+	ld e, c
+	ld c, EXT_SWIFT_SWIM_F
+	cp WEATHER_RAIN
+	jr z, .check_flag
+	cp WEATHER_SANDSTORM
+	jr nz, .no
+	ld c, EXT_SAND_RUSH_F
+.check_flag
+	ld a, e
+	newfarcall CheckExtendedAbility
+	jr .done
 .no
-	pop bc
-	pop de
-	pop hl
 	and a
-	ret
-
-.yes
+.done
 	pop bc
 	pop de
 	pop hl
-	scf
 	ret
 
 CheckContestBattleOver:
@@ -1155,9 +1155,30 @@ CheckIfHPIsZero:
 	or [hl]
 	ret
 
-HasCoreMagicGuard:
-	ld hl, Core_MagicGuardPokemon
+BattleUserHasMagicGuard:
+	ldh a, [hBattleTurn]
+BattleSideHasMagicGuard:
+	push hl
+	push de
+	push bc
+	newfarcall GetBattleSpecies
+	call HasCoreMagicGuard
+	pop bc
+	pop de
+	pop hl
+	ret
 
+HasCoreMagicGuard:
+	ld a, c
+	bit 0, b
+	jr z, .native
+	push bc
+	ld c, EXT_MAGIC_GUARD_F
+	newfarcall CheckExtendedAbility
+	pop bc
+	ret
+.native
+	ld hl, Core_MagicGuardPokemon
 	ld de, 1
 	jp IsInArray
 
@@ -1179,15 +1200,6 @@ Core_MagicGuardPokemon:
     db MISMAGIUS
     db MILOTIC
     db RAPIDASH
-    db -1
-
-Core_RegeneratorPokemon:
-    db TENTACOOL
-    db TENTACRUEL
-    db HO_OH
-    db ZYGARDE
-    db VENUSAUR
-    db MEW
     db -1
 
 Core_MoxiePokemon:
@@ -1254,10 +1266,7 @@ Core_GutsPokemon:
 
 ResidualDamage:
 ; Pokemon who are immune to residual damage (magic guard) take no damage
-    call GetCurrentMonCore
-	ld hl, Core_MagicGuardPokemon
-	ld de, 1
-	call IsInArray
+	call BattleUserHasMagicGuard
 	jp c, .check_fainted
 ; Return z if the user fainted before
 ; or as a result of residual damage.
@@ -1583,29 +1592,24 @@ HandleRegenerator:
 	cp USING_EXTERNAL_CLOCK
 	jr z, .DoEnemyFirst
 	call SetPlayerTurn
-    call GetNativePlayerSpecies
 	call .do_it
 	call SetEnemyTurn
-	call GetNativeEnemySpecies
-	jp .do_it
+	jr .do_it
 .DoEnemyFirst:
 	call SetEnemyTurn
-	call GetNativeEnemySpecies
 	call .do_it
 	call SetPlayerTurn
-	call GetNativePlayerSpecies
 .do_it
-    push af
-	ld hl, Core_RegeneratorPokemon
-	ld de, 1
-	call IsInArray
-	jr c, .doWithPop
-
-    ld a, [wBattleWeather]
-    cp WEATHER_SANDSTORM
-    jr nz, .checkIceBody
-    pop af
-
+	ldh a, [hBattleTurn]
+	newfarcall BattleSideHasRegenerator
+	jr c, .doRegen
+	ld a, [wBattleWeather]
+	cp WEATHER_HAIL
+	jr z, .checkIceBody
+	cp WEATHER_SANDSTORM
+	ret nz
+	ldh a, [hBattleTurn]
+	newfarcall GetBattleSpeciesNumber
     cp GARCHOMP
     jr z, .doRegen
     cp GLIGAR
@@ -1615,11 +1619,8 @@ HandleRegenerator:
     ret
 
 .checkIceBody
-    ld a, [wBattleWeather]
-    cp WEATHER_HAIL
-    jr nz, .doneWithPop
-    pop af
-
+	ldh a, [hBattleTurn]
+	newfarcall GetBattleSpeciesNumber
     cp LAPRAS
     jr z, .doRegen
     cp MAMOSWINE
@@ -1632,8 +1633,6 @@ HandleRegenerator:
     jr z, .doRegen
     ret
 
-.doWithPop
-    pop af
 .doRegen
     ld hl, wBattleMonHP
 	ldh a, [hBattleTurn]
@@ -1641,11 +1640,12 @@ HandleRegenerator:
 	jr z, .got_hp
 	ld hl, wEnemyMonHP
 .got_hp
-; Don't restore if we're already at max HP
 	ld a, [hli]
 	ld b, a
 	ld a, [hli]
 	ld c, a
+	or b
+	ret z
 	ld a, [hli]
 	cp b
 	jr nz, .restore
@@ -1659,9 +1659,6 @@ HandleRegenerator:
 
 	ld hl, BattleText_TargetRegenerates
 	jp StdBattleTextbox
-.doneWithPop
-    pop af
-    ret
 
 HandleLeftovers:
 	ldh a, [hSerialConnectionStatus]
@@ -1928,10 +1925,7 @@ HandleWeatherDamage:
 
 .SandstormDamage:
 ; Pokemon who are immune to residual damage (magic guard) take no damage
-    call GetCurrentMonCore
-	ld hl, Core_MagicGuardPokemon
-	ld de, 1
-	call IsInArray
+	call BattleUserHasMagicGuard
 	ret c
 
 	ld a, BATTLE_VARS_SUBSTATUS3
@@ -1996,10 +1990,7 @@ HandleWeatherDamage:
 	call SetPlayerTurn
 
 .HailDamage:
-    call GetCurrentMonCore
-	ld hl, Core_MagicGuardPokemon
-	ld de, 1
-	call IsInArray
+	call BattleUserHasMagicGuard
 	ret c
 
 	ld a, BATTLE_VARS_SUBSTATUS3
@@ -2599,32 +2590,27 @@ FaintEnemyPokemon:
 ; ==== Moxie and Grim ======
 ; ==========================
 KOBoost:
-    push bc
-    call GetCurrentMonCore
-    ld b, a
-    ld a, [hli]
-    and a
-    jr nz, .cont
-    ld a, [hl]
-    and a
-    jr nz, .cont
-    pop bc
-    ret
-.cont
-    ld a, b
-    pop bc
+	call HasUserFainted
+	ret z
+	ldh a, [hBattleTurn]
+	newfarcall GetBattleSpecies
+	ld a, c
+	bit 0, b
+	jr nz, .expanded
 	ld hl, Core_MoxiePokemon
 	ld de, 1
 	call IsInArray
 	jr c, .moxie
-
-    call GetCurrentMonCore
+	ld a, c
 	ld hl, Core_GrimPokemon
-	ld de, 1
 	call IsInArray
 	jr c, .grim
+	ret
 
-    ret
+.expanded
+	ld c, EXT_GRIM_NEIGH_F
+	newfarcall CheckExtendedAbility
+	ret nc
 .grim
     ldh a, [hBattleTurn]
 	and a
@@ -4547,7 +4533,8 @@ SpikesDamage:
     push hl
     push de
 	push bc
-	call GetCurrentMonCore
+	ldh a, [hBattleTurn]
+	newfarcall GetBattleSpecies
 	newfarcall HasSpikesImmunity
 	pop bc
 	pop de
@@ -4575,14 +4562,7 @@ SpikesDamage:
 	bit SCREENS_STEALTH_ROCK, [hl]
 	ret z
 
-    push hl
-    push de
-	push bc
-	call GetCurrentMonCore
-	call HasCoreMagicGuard
-	pop bc
-	pop de
-	pop hl
+	call BattleUserHasMagicGuard
 	ret c
 
 	push bc
@@ -4608,22 +4588,21 @@ SpikesDamage:
 	call WaitBGMap
 	jp .pop
 
+.levitates
+	push bc
+	ld b, GROUND
+	ldh a, [hBattleTurn]
+	newfarcall BattleSideHasTypeAbilityImmunity
+	pop bc
+	ret
+
 .ToxicSpikes:
 
 ; End if there aren't Toxic Spikes down.
 	bit SCREENS_TOXIC_SPIKES, [hl]
 	ret z
 
-    push hl
-    push de
-	push bc
-	call GetCurrentMonCore
-	ld b, GROUND
-	ld c, a
-	farcall DoesSpeciesHaveTypeAbilityImmunity
-	pop bc
-	pop de
-	pop hl
+	call .levitates
 	ret c
 
 ; Toxic Spikes can't poison a Flying-, Steel-, or Poison-type
@@ -4717,16 +4696,7 @@ SpikesDamage:
 	bit SCREENS_STICKY_WEB, [hl]
 	ret z
 
-    push hl
-    push de
-	push bc
-	call GetCurrentMonCore
-	ld b, GROUND
-	ld c, a
-	farcall DoesSpeciesHaveTypeAbilityImmunity
-	pop bc
-	pop de
-	pop hl
+	call .levitates
 	ret c
 
 ; Flying-types aren't affected by Sticky Web.
@@ -4896,19 +4866,14 @@ SwitchInEffects:
 
 	ld a, c
 	newfarcall GetDefensiveSwitchInEffects
-	and SWITCH_IN_ATTACK_DOWN
-	jp nz, .atkDown
+	and SWITCH_IN_ATTACK_DOWN | SWITCH_IN_SPECIAL_ATTACK_DOWN
+	jp nz, .lowerOffenses
 
 	ld a, c
     cp WEEZING
     jp z, .hazeSwitch
     cp ZYGARDE
     jp z, .hazeSwitch
-
-	ld a, c
-	newfarcall GetDefensiveSwitchInEffects
-	and SWITCH_IN_SPECIAL_ATTACK_DOWN
-	jp nz, .spAtkDown
 
 	ld a, c
     cp AEGISLASH
@@ -5071,10 +5036,26 @@ SwitchInEffects:
 .expanded_switch
 	ld a, c
 	newfarcall GetExtendedSwitchEffects
-	bit 0, a
-	jp nz, .atkDown
-	bit 1, a
-	jp nz, .spAtkDown
+	bit SWITCH_IN_SUBSTITUTE_F - 8, b
+	jp nz, .subSwitch
+	bit SWITCH_IN_PERISH_SONG_F - 8, b
+	jr z, .stat_boosts
+	newfarjp PerishSongSwitch
+.stat_boosts
+	bit SWITCH_IN_SPECIAL_DEFENSE_UP_F - 8, b
+	jp nz, .spDefUp
+	bit SWITCH_IN_SPECIAL_ATTACK_UP_F, a
+	jp nz, .spAtkUp
+	bit SWITCH_IN_SPEED_UP_F, a
+	jp nz, .spdUp
+	bit SWITCH_IN_STEALTH_ROCK_F, a
+	jp nz, .stealthrock
+	bit SWITCH_IN_TRICK_ROOM_F, a
+	jp nz, .trickroom
+	ld c, a
+	and SWITCH_IN_ATTACK_DOWN | SWITCH_IN_SPECIAL_ATTACK_DOWN
+	jp nz, .lowerOffenses
+	ld a, c
 	and SWITCH_IN_REFLECT | SWITCH_IN_LIGHT_SCREEN
 	ret z
 	cp SWITCH_IN_REFLECT
@@ -5145,10 +5126,8 @@ SwitchInEffects:
     cp 255
     jr c, .evasionUp
     ret
-.atkDown
-	newfarjp DoublesAttackDownSwitch
-.spAtkDown
-	newfarjp DoublesSpecialAttackDownSwitch
+.lowerOffenses
+	newfarjp DoublesLowerFoeStats
 .hazeSwitch
     farcall HazeSwitch
 	ret

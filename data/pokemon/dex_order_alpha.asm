@@ -8,6 +8,7 @@ AlphabeticalPokedexOrder:
     db AERODACTYL
     db ALAKAZAM
     db AMPHAROS
+    species_id ANNIHILAPE
     db ARBOK
     db ARCANINE
     db ARCEUS
@@ -16,14 +17,18 @@ AlphabeticalPokedexOrder:
     db ARTICUNO
     db AZUMARILL
     db BAGON
+    species_id BALTOY
     db BAXCALIBUR
     species_id BAYLEEF
     db BELDUM
     db BELLSPROUT
     db BISHARP
     db BLASTOISE
+    species_id BLAZIKEN
     db BLISSEY
     db BRELOOM
+    species_id BRONZONG
+    species_id BRONZOR
     db BULBASAUR
     db BUNEARY
     db CELEBI
@@ -34,9 +39,11 @@ AlphabeticalPokedexOrder:
     db CHARMELEON
     species_id CHIKORITA
     db CHIMCHAR
+    species_id CLAYDOL
     db CLEFABLE
     db CLEFAIRY
     db CLOYSTER
+    species_id COMBUSKEN
     db CONKELDURR
     db COTTONEE
     db CROBAT
@@ -49,14 +56,18 @@ AlphabeticalPokedexOrder:
     db DITTO
     db DOUBLADE
     db DRACOVISH
+    species_id DRAGAPULT
     db DRAGONAIR
     db DRAGONITE
+    species_id DRAKLOAK
     db DRATINI
+    species_id DREEPY
     db DRILBUR
     db DUOSION
     db EEVEE
     db ELECTABUZZ
     db ELECTIVIRE
+    species_id EMPOLEON
     db ENTEI
     db ESPEON
     db EXCADRILL
@@ -68,9 +79,11 @@ AlphabeticalPokedexOrder:
     species_id FERALIGATR
     db FLAAFFY
     db FLAREON
+    species_id FLYGON
     db FRIGIBAX
     db FROAKIE
     db FROGADIER
+    species_id FROSLASS
     db GABITE
     db GALLADE
     db GALVANTULA
@@ -86,8 +99,12 @@ AlphabeticalPokedexOrder:
     db GLISCOR
     db GOLBAT
     db GOLEM
+    species_id GOLEM_A
+    species_id GOODRA
+    species_id GOOMY
     db GRAVELER
     db GRENINJA
+    species_id GROTLE
     db GROUDON
     db GROVYLE
     db GROWLITHE
@@ -95,6 +112,7 @@ AlphabeticalPokedexOrder:
     db GYARADOS
     db HAUNTER
     db HAWLUCHA
+    species_id HEATRAN
     db HERACROSS
     db HO_OH
     db HONCHKROW
@@ -103,8 +121,10 @@ AlphabeticalPokedexOrder:
     db HOUNDOOM
     db HOUNDOUR
     db HYDREIGON
+    species_id INCINEROAR
     db INFERNAPE
     db IVYSAUR
+    species_id JIRACHI
     db JOLTEON
     db JOLTIK
     db JYNX
@@ -120,9 +140,13 @@ AlphabeticalPokedexOrder:
     db LARVITAR
     db LATIAS
     db LATIOS
+    species_id LITTEN
     db LITWICK
+    species_id LOMBRE
     db LOPUNNY
+    species_id LOTAD
     db LUCARIO
+    species_id LUDICOLO
     db LUGIA
     db MACHAMP
     db MACHOKE
@@ -134,6 +158,7 @@ AlphabeticalPokedexOrder:
     db MAGNETON
     db MAGNEZONE
     db MAMOSWINE
+    species_id MANKEY
     db MAREEP
     db MARILL
     db MARSHTOMP
@@ -173,6 +198,7 @@ AlphabeticalPokedexOrder:
     db PIKACHU
     db PILOSWINE
     db PINSIR
+    species_id PIPLUP
     db POLITOED
     db POLIWAG
     db POLIWHIRL
@@ -182,6 +208,8 @@ AlphabeticalPokedexOrder:
     db PORYGON
     db PORYGON2
     db PORYGONZ
+    species_id PRIMEAPE
+    species_id PRINPLUP
     db PUPITAR
     species_id QUILAVA
     db RAICHU
@@ -204,16 +232,20 @@ AlphabeticalPokedexOrder:
     db SCOLIPEDE
     db SCYTHER
     db SEADRA
+    species_id SERPERIOR
+    species_id SERVINE
     db SHAYMIN
     db SHELGON
     db SHELLDER
     db SHROOMISH
     db SKARMORY
+    species_id SLIGGOO
     db SLOWBRO
     db SLOWPOKE
     db SMEARGLE
     db SNEASEL
     db SNEASLER
+    species_id SNIVY
     db SNORLAX
     db SNOVER
     db SOLOSIS
@@ -236,8 +268,13 @@ AlphabeticalPokedexOrder:
     db TOGEKISS
     db TOGEPI
     db TOGETIC
+    species_id TORCHIC
+    species_id TORRACAT
+    species_id TORTERRA
     species_id TOTODILE
+    species_id TRAPINCH
     db TREECKO
+    species_id TURTWIG
     species_id TYPHLOSION
     db TYRANITAR
     db UMBREON
@@ -248,6 +285,7 @@ AlphabeticalPokedexOrder:
     db VAPOREON
     db VENIPEDE
     db VENUSAUR
+    species_id VIBRAVA
     db VICTREEBEL
     db VOLCARONA
     db VULPIX

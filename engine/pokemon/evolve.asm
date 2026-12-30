@@ -88,6 +88,7 @@ TryEvolveCurPartyMon::
 	jp nz, .dont_evolve_2
 
 	ld a, b
+	and $7f
 	cp EVOLVE_ITEM
 	jp z, .item
 
@@ -182,18 +183,17 @@ TryEvolveCurPartyMon::
 	jr .proceed
 
 .item
-	ld a, [hli]
-	ld b, a
 	ld a, [wCurItem]
-	cp b
-	jp nz, .dont_evolve_3
-
+	cp [hl]
+	jp nz, .dont_evolve_2
 	ld a, [wForceEvolution]
 	and a
-	jp z, .dont_evolve_3
-	ld a, [wLinkMode]
-	and a
-	jp nz, .dont_evolve_3
+	jp z, .dont_evolve_2
+	inc hl
+	ld a, b
+	rlca
+	and 1
+	ld [wEvolutionTargetHigh], a
 	jr .proceed
 
 .level
@@ -267,12 +267,7 @@ TryEvolveCurPartyMon::
 	call DelayFrames
 
 	call ClearTilemap
-	ld a, [wEvolutionSpeciesHigh]
-	and a
-	call nz, UpdateExpandedSpeciesNickname
-	ld a, [wEvolutionSpeciesHigh]
-	and a
-	call z, UpdateSpeciesNameIfNotNicknamed
+	call UpdateEvolutionNickname
 	ld a, [wEvolutionNewSpecies]
 	ld c, a
 	ld a, [wEvolutionTargetHigh]
@@ -380,38 +375,6 @@ EvolveAfterBattle_ReturnToMap:
 	call nz, RestartMapMusic
 	ret
 
-UpdateSpeciesNameIfNotNicknamed::
-	ld a, [wCurSpecies]
-	push af
-	ld a, [wBaseDexNo]
-	ld [wNamedObjectIndex], a
-	call GetPokemonName
-	pop af
-	ld [wCurSpecies], a
-	ld hl, wStringBuffer1
-	ld de, wStringBuffer2
-.loop
-	ld a, [de]
-	inc de
-	cp [hl]
-	inc hl
-	ret nz
-	cp '@'
-	jr nz, .loop
-
-	ld a, [wCurPartyMon]
-	ld bc, MON_NAME_LENGTH
-	ld hl, wPartyMonNicknames
-	call AddNTimes
-	push hl
-	ld a, [wCurSpecies]
-	ld [wNamedObjectIndex], a
-	call GetPokemonName
-	ld hl, wStringBuffer1
-	pop de
-	ld bc, MON_NAME_LENGTH
-	jp CopyBytes
-
 CancelEvolution:
 	ld hl, StoppedEvolvingText
 	call PrintText
@@ -449,10 +412,11 @@ EvolvingText:
 
 TryEvolveExtendedMon:
 	ld [wEvolutionSpeciesHigh], a
-	ld a, [wForceEvolution]
-	ld hl, wLinkMode
-	or [hl]
+	ld a, [wLinkMode]
+	and a
 	ret nz
+	call IsMonHoldingEverstone
+	ret z
 
 	xor a
 	ld [wMonType], a
@@ -463,15 +427,25 @@ TryEvolveExtendedMon:
 	and a
 	ret z
 	ld d, a
+	ld a, [wForceEvolution]
+	and a
+	jr nz, .stone
+	bit 7, d
+	ret nz
 	ld a, [wTempMonLevel]
 	cp d
 	ret c
+	jr .evolve
+.stone
+	ld a, d
+	newfarcall CheckExtendedEvolutionItem
+	and a
+	ret z
+.evolve
 	ld a, b
 	ld [wEvolutionTargetHigh], a
 	ld a, c
 	ld [wEvolutionNewSpecies], a
-	call IsMonHoldingEverstone
-	ret z
 	jp TryEvolveCurPartyMon.start_species_evolution
 
 GetEvolutionTargetName:
@@ -484,9 +458,12 @@ GetEvolutionTargetName:
 .expanded
 	newfarjp GetExtendedSpeciesName
 
-UpdateExpandedSpeciesNickname::
+UpdateEvolutionNickname::
+	ld a, [wEvolutionSpeciesHigh]
+	ld b, a
 	ld a, [wEvolutionOldSpecies]
-	newfarcall GetExtendedSpeciesName
+	ld c, a
+	newfarcall GetSpeciesName
 	ld a, [wCurPartyMon]
 	ld bc, MON_NAME_LENGTH
 	ld hl, wPartyMonNicknames
@@ -772,15 +749,18 @@ GetPreEvolution:
 	ld a, [hli]
 	and a
 	jr z, .no_evolve ; If we jump, this Pokemon does not evolve into wCurPartySpecies.
+	inc hl
+	cp EVOLVE_ITEM_EXT
+	jr z, .skip_extended
 	cp EVOLVE_STAT ; This evolution type has the extra parameter of stat comparison.
 	jr nz, .not_dialga
 	inc hl
 
 .not_dialga
-	inc hl
 	ld a, [wCurPartySpecies]
 	cp [hl]
 	jr z, .found_preevo
+.skip_extended
 	inc hl
 	ld a, [hl]
 	and a

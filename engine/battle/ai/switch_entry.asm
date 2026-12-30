@@ -4,6 +4,16 @@ PreviewReserveEntry:
 	jr z, .native
 	ld a, [wEnemyMonSpecies]
 	newfarcall GetExtendedSwitchEffects
+	bit SWITCH_IN_TRICK_ROOM_F, a
+	jp nz, PreviewReserveTrickRoom
+	bit SWITCH_IN_STEALTH_ROCK_F, a
+	jr nz, .stealth_rock
+	bit SWITCH_IN_SPECIAL_DEFENSE_UP_F - 8, b
+	jr nz, .special_defense
+	bit SWITCH_IN_SPECIAL_ATTACK_UP_F, a
+	jr nz, .special_attack
+	bit SWITCH_IN_SPEED_UP_F, a
+	jr nz, .speed
 	jr .defensive_effects
 .native
 	ld a, [wEnemyMonSpecies]
@@ -50,6 +60,10 @@ PreviewReserveEntry:
 	bit 3, b
 	jr nz, .light_screen
 	ret
+.stealth_rock
+	ld hl, wPlayerScreens
+	set SCREENS_STEALTH_ROCK, [hl]
+	ret
 .aegislash
 	ld a, BASE_STAT_LEVEL + 2
 	ld [wEnemyDefLevel], a
@@ -83,15 +97,18 @@ PreviewReserveEntry:
 	ret nz
 	ld hl, wPlayerAtkLevel
 	bit 0, b
-	jr nz, .lower
+	call nz, .lower
 	ld hl, wPlayerSAtkLevel
+	bit 1, b
+	call nz, .lower
+	call SetPlayerTurn
+	newfarjp CalcPlayerStats
 .lower
 	ld a, [hl]
 	cp 1
 	ret z
 	dec [hl]
-	call SetPlayerTurn
-	newfarjp CalcPlayerStats
+	ret
 .reflect
 	ld hl, wEnemyScreens
 	bit SCREENS_REFLECT, [hl]
@@ -175,8 +192,8 @@ AddForecastWeatherChip:
 	ret z
 .damage
 	push de
-	call GetNativeEnemySpecies
-	newfarcall HasCoreMagicGuard
+	ld a, 1
+	newfarcall BattleSideHasMagicGuard
 	jr c, .immune
 	ld hl, wEnemyMonMaxHP
 	call GetForecastSixteenthMaxHP

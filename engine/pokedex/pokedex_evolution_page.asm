@@ -13,11 +13,28 @@ DisplayDexMonEvos:
 	call ClearBox
 	call EVO_Draw_border
 
-	ld a, [wExpandedDex]
-	and a
-	jp nz, DisplayExtendedEvolution
 	ld a, [wTempSpecies]
 	ld [wCurDamage + 2], a
+	ld a, [wExpandedDex]
+	ld [wTempMonSpeciesHigh], a
+	and a
+	jr z, .native
+	ld a, [wTempSpecies]
+	newfarcall GetExtendedHatchSpecies
+	bit 0, b
+	jp nz, DisplayExtendedEvolution
+	ld a, c
+	ld [wCurPartySpecies], a
+	xor a
+	ld [wExpandedDex], a
+.native
+	call .family
+	ld a, [wTempMonSpeciesHigh]
+	ld [wExpandedDex], a
+	ld a, [wCurDamage + 2]
+	ld [wTempSpecies], a
+	ret
+.family
 	callfar GetPreEvolution
 	callfar GetPreEvolution
 	ld a, [wCurPartySpecies]
@@ -30,6 +47,9 @@ DisplayDexMonEvos:
 	hlcoord 6, 1
 	call PlaceString
 
+	ld a, [wTempMonSpeciesHigh]
+	and a
+	jr nz, .dont_arrow_stage1
 	ld a, [wCurDamage + 2]
 	ld b, a
 	ld a, [wCurPartySpecies]
@@ -131,6 +151,12 @@ ENDC
 ; get num of stage 2 evos
 ; MAIN LOOP START
 .main_loop
+	push af
+	rlca
+	and 1
+	ld [wExpandedDex], a
+	pop af
+	and $7f
 	push bc ; count and stage
 	push af ; manner of evo
 	push hl ; manner of EVO byte + 1
@@ -163,6 +189,11 @@ ENDC
 
 	push af ; manner of evo
 	push bc ; count and stage
+	ld a, [wExpandedDex]
+	ld b, a
+	ld a, [wTempMonSpeciesHigh]
+	cp b
+	jr nz, .dont_print_arrow
 	ld a, [wCurDamage + 2]
 	ld b, a
 	ld a, [wNamedObjectIndex]
@@ -1251,9 +1282,7 @@ ENDC
 
 DisplayExtendedEvolution:
 	ld a, [wTempSpecies]
-	ld [wCurDamage + 2], a
 	push af
-	newfarcall GetExtendedHatchSpecies
 	lb de, -1, 0
 .stage
 	push de
@@ -1323,11 +1352,20 @@ ENDC
 	call EVO_gethlcoord
 	ld bc, SCREEN_WIDTH
 	add hl, bc
+	bit 7, a
+	jr nz, .stone
 	ld a, CHARVAL("<DEX_LV_VRAM1>")
 	ld [hli], a
 	ld de, wStringBuffer5
 	lb bc, PRINTNUM_LEFTALIGN | 1, 3
 	call PrintNum
+	jr .printed
+.stone
+	and $7f
+	ld [wNamedObjectIndex], a
+	call GetItemName
+	call PlaceString
+.printed
 	pop de
 	pop bc
 .next

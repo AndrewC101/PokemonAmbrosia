@@ -1697,19 +1697,8 @@ DaisyDevolveSelectedMon::
 	ld [wCurPartySpecies], a
 	ld [wCurSpecies], a
 	ld [wTempSpecies], a
-	ld a, [wEvolutionSpeciesHigh]
-	and a
-	jr nz, .expanded_nickname
-	ld a, [wCurPartyMon]
-	ld hl, wPartyMonNicknames
-	call GetNickname
-	call CopyName1
-	farcall UpdateSpeciesNameIfNotNicknamed
-	jr .update_species
-.expanded_nickname
-	newfarcall UpdateExpandedSpeciesNickname
+	newfarcall UpdateEvolutionNickname
 
-.update_species
 	ld a, [wCurPartyMon]
 	ld c, a
 	ld b, 0

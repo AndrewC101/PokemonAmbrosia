@@ -1493,10 +1493,9 @@ ApplyFinalSuperEffectiveDamageModifiers:
 	call StoreDamageQuotient
 
 .solidRock
-	call GetOpposingMon
 	ld hl, SolidRockPokemon
-	ld de, 1
-	call IsInArray
+	ld c, EXT_SOLID_ROCK_F
+	call OpponentHasDamageAbility
 	ret nc
 	call LoadCurDamageIntoMultiplicand
 	call ThreeQuartersDamage
@@ -1894,10 +1893,7 @@ GetBattleMoveAccuracy:
 	ld a, [wPlayerAccLevel]
 	ld b, a
 	ld a, [wEnemyEvaLevel]
-    ld c, a
-
-    call GetNativePlayerSpecies
-    call CompoundEyes
+	ld c, a
 
 	ldh a, [hBattleTurn]
 	and a
@@ -1909,17 +1905,8 @@ GetBattleMoveAccuracy:
 	ld a, [wPlayerEvaLevel]
 	ld c, a
 
-    call GetNativeEnemySpecies
-    call CompoundEyes
-
 .got_acc_eva
-	cp b
-	jr c, .skip_foresight_check
-
-	; if the target's evasion is greater than the user's accuracy,
-	; check the target's foresight status
-
-.skip_foresight_check
+	call CompoundEyes
 	; subtract evasion from 14
 	ld a, MAX_STAT_LEVEL + 1
 	sub c
@@ -1984,10 +1971,6 @@ IncrementC:
     inc c
     ret
 
-IncrementB:
-    inc b
-    ret
-
 INCLUDE "data/battle/accuracy_multipliers.asm"
 
 BattleCommand_EffectChance:
@@ -2001,33 +1984,32 @@ BattleCommand_EffectChance:
 	ld hl, wPlayerMoveStruct + MOVE_CHANCE
 	ldh a, [hBattleTurn]
 	and a
-	call GetNativePlayerSpecies
 	jr z, .got_move_chance
 	ld hl, wEnemyMoveStruct + MOVE_CHANCE
-	call GetNativeEnemySpecies
 .got_move_chance
-; ==============================
-; ====== Serene Grace ==========
-; ==============================
 	push bc
 	push de
 	push hl
 	ld hl, SereneGracePokemon
-	ld de, 1
-	call IsInArray
+	ld c, EXT_SERENE_GRACE_F
+	call UserHasDamageAbility
 	pop hl
 	pop de
-	pop bc
-    jr nc, .continue
-.sereneGrace
-	sla [hl]
-.continue
-    ld a, [hl]
+	ld a, [hl]
+	jr nc, .roll
+	cp 50 percent
+	jr c, .double
+	scf
+	jr .success
+.double
+	add a
+.roll
+	ld b, a
 	sub 100 percent
-	; If chance was 100%, RNG won't be called (carry not set)
-	; Thus chance will be subtracted from 0, guaranteeing a carry
 	call c, BattleRandom
-	cp [hl]
+	cp b
+.success
+	pop bc
 	pop hl
 	ret c
 
@@ -2284,11 +2266,10 @@ BattleCommand_ApplyDamage:
 ; ========== Sturdy ===============
 ; =================================
 ; Pokemon with sturdy can't be killed from full HP
-    call GetOpposingMon
 	push bc
 	ld hl, SturdyPokemon
-	ld de, 1
-	call IsInArray
+	ld c, EXT_STURDY_F
+	call OpponentHasDamageAbility
 	pop bc
 	jr nc, .damage
 
@@ -2629,12 +2610,6 @@ BattleCommand_CheckFaint:
 
 BattleCommand_BuildOpponentRage:
     ret
-
-BattleUserHasMagicGuard:
-	call GetCurrentMon
-	ld hl, MagicGuardPokemon
-	ld de, 1
-	jp IsInArray
 
 OpponentHasContactDamageAbility:
 	call GetOpposingMon
@@ -3432,12 +3407,11 @@ BattleCommand_DamageCalc:
 ; ===== Iron Fist ======
 ; =========================
 ; DevNote - iron fist - x1.2 damage
-    call GetCurrentMon
-    push de
+	push de
 	push bc
 	ld hl, IronFistPokemon
-	ld de, 1
-	call IsInArray
+	ld c, EXT_IRON_FIST_F
+	call UserHasDamageAbility
 	pop bc
 	pop de
     jr nc, .continue
@@ -3483,12 +3457,11 @@ BattleCommand_DamageCalc:
 ; =================================
 ; ========== Technician ===========
 ; =================================
-    call GetCurrentMon
-    push de
+	push de
 	push bc
 	ld hl, TechnicianPokemon
-	ld de, 1
-	call IsInArray
+	ld c, EXT_TECHNICIAN_F
+	call UserHasDamageAbility
 	pop bc
 	pop de
 	jr nc, .finishTechnician
@@ -3602,9 +3575,9 @@ DEF DAMAGE_CAP EQU MAX_DAMAGE - MIN_DAMAGE
     push hl
     push de
 	push bc
-    ld hl, SniperPokemon
-	ld de, 1
-	call IsInArray
+	ld hl, SniperPokemon
+	ld c, EXT_SNIPER_F
+	call UserHasDamageAbility
     pop bc
 	pop de
 	pop hl
@@ -7198,12 +7171,32 @@ BattleCommand_DoubleMinimizeDamage:
     ret
 
 BattleCommand_SkipSunCharge:
-; mimicsuncharge
-	ld a, [wBattleWeather]
-	cp WEATHER_SUN
-	ret nz
+	ldh a, [hBattleTurn]
+	call CanSkipSolarBeamCharge
+	ret nc
 	ld b, charge_command
 	jp SkipToBattleCommand
+
+CanSkipSolarBeamCharge:
+	push bc
+	ld b, a
+	ld a, [wBattleWeather]
+	cp WEATHER_SUN
+	jr nz, .ability
+	scf
+	jr .done
+.ability
+	ld a, b
+	newfarcall GetBattleSpecies
+	ld a, b
+	and a
+	jr z, .done
+	ld a, c
+	ld c, EXT_INSTANT_SOLARBEAM_F
+	newfarcall CheckExtendedAbility
+.done
+	pop bc
+	ret
 
 INCLUDE "engine/battle/move_effects/future_sight.asm"
 
@@ -7311,7 +7304,7 @@ UserHasAdaptability:
 	call IsInArray
 	jr .done
 .expanded
-	ld c, 1 << EXT_ADAPTABILITY_F
+	ld c, EXT_ADAPTABILITY_F
 	newfarcall CheckExtendedAbility
 .done
 	pop de
@@ -7327,7 +7320,7 @@ UserHasFireBlastAccuracy:
 	ld de, 1
 	jp IsInArray
 .expanded
-	ld c, 1 << EXT_FIRE_BLAST_ACCURACY_F
+	ld c, EXT_FIRE_BLAST_ACCURACY_F
 	newfarjp CheckExtendedAbility
 
 FireBlastAccuracyPokemon:
@@ -7346,7 +7339,7 @@ ApplyMultiscale:
 	push bc
 	push de
 	ld hl, MultiScalePokemon
-	ld c, 1 << EXT_MULTISCALE_F
+	ld c, EXT_MULTISCALE_F
 	call OpponentHasDamageAbility
 	pop de
 	pop bc
@@ -7357,16 +7350,25 @@ OpponentHasThickFat:
 	push bc
 	push de
 	ld hl, ThickFatPokemon
-	ld c, 1 << EXT_THICK_FAT_F
+	ld c, EXT_THICK_FAT_F
 	call OpponentHasDamageAbility
 	pop de
 	pop bc
 	ret
 
+BattleSideHasRegenerator:
+	ld hl, RegeneratorPokemon
+	ld c, EXT_REGENERATOR_F
+	jr BattleSideHasDamageAbility
+
+UserHasDamageAbility:
+	ldh a, [hBattleTurn]
+	jr BattleSideHasDamageAbility
 OpponentHasDamageAbility:
-	push bc
 	ldh a, [hBattleTurn]
 	xor 1
+BattleSideHasDamageAbility:
+	push bc
 	newfarcall GetBattleSpecies
 	ld a, c
 	bit 0, b
@@ -7640,17 +7642,30 @@ BattleCommand_CheckStatusImmunity:
 ; ======= Compound Eyes ==========
 ; ================================
 CompoundEyes:
+	ld a, b
+	cp MAX_STAT_LEVEL
+	ret nc
 	push bc
 	push de
 	push hl
+	ldh a, [hBattleTurn]
+	newfarcall GetBattleSpecies
+	ld a, c
+	bit 0, b
+	jr nz, .expanded
 	ld hl, CompoundEyesPokemon
 	ld de, 1
 	call IsInArray
+	jr .done
+.expanded
+	ld c, EXT_COMPOUND_EYES_F
+	newfarcall CheckExtendedAbility
+.done
 	pop hl
 	pop de
 	pop bc
 	ret nc
-	call IncrementB
+	inc b
 	ret
 
 BattleCommand_Endure:

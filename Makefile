@@ -209,6 +209,7 @@ gfx/pokemon/scyther/normal.gbcpal: tools/gbcpal += --reverse
 gfx/pokemon/jynx/normal.gbcpal: tools/gbcpal += --reverse
 gfx/pokemon/porygon/normal.gbcpal: tools/gbcpal += --reverse
 gfx/pokemon/porygon2/normal.gbcpal: tools/gbcpal += --reverse
+gfx/pokemon/lotad/normal.gbcpal: tools/gbcpal += --reverse
 
 gfx/trainers/crystal.gbcpal: tools/gbcpal += --reverse
 gfx/trainers/karen.gbcpal: tools/gbcpal += --reverse

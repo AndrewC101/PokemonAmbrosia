@@ -193,6 +193,16 @@ GetExtendedEvolution::
 	pop hl
 	ret
 
+CheckExtendedEvolutionItem::
+	ld d, a
+	ld a, [wCurItem]
+	or EXT_EVOLVE_ITEM
+	cp d
+	ld a, 1
+	ret z
+	xor a
+	ret
+
 GetExtendedHatchSpecies::
 	push hl
 	push de
@@ -208,10 +218,14 @@ GetExtendedHatchSpecies::
 CheckExtendedAbility::
 	push hl
 	push de
+	push bc
 	ld e, EXT_ABILITY_FLAGS
 	call GetExtendedField
-	ld a, [hl]
-	and c
+	ld e, c
+	ld d, 0
+	ld b, CHECK_FLAG
+	call FlagAction
+	pop bc
 	pop de
 	pop hl
 	ret z
@@ -223,7 +237,8 @@ GetExtendedSwitchEffects::
 	push de
 	ld e, EXT_SWITCH_EFFECTS
 	call GetExtendedField
-	ld a, [hl]
+	ld a, [hli]
+	ld b, [hl]
 	pop de
 	pop hl
 	ret

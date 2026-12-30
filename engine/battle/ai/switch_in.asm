@@ -307,11 +307,12 @@ ScoreDefensiveSwitchIn:
 	call GetSwitchReserveTypes
 
 	push hl
-	newfarcall GetNativeRecordSpecies
-	ld c, a
 	push de
+	newfarcall GetMonSpeciesWord
+	push bc
 	ld hl, sp+0
 	call CheckIncomingSwitchMatchup
+	pop bc
 	pop de
 	pop hl
 	jr nc, .reject
@@ -424,19 +425,35 @@ CheckIncomingSwitchMatchup:
 	ret
 
 GetIncomingTypeMatchup:
+; hl points to the reserve's species word followed by its two types.
+	push hl
+	push bc
+	push af
+	ld c, [hl]
+	inc hl
+	ld b, [hl]
+	inc hl
 	push af
 	push bc
-	ld b, a
-	newfarcall DoesSpeciesHaveTypeAbilityImmunity
-	ld a, b
+	newfarcall DoesSpeciesWordHaveTypeAbilityImmunity
 	pop bc
 	jr c, .immune
+	bit 0, b
+	jr z, .check_chart
+	ld c, 0
+.check_chart
+	pop af
 	newfarcall CheckMatchupAgainstSpeciesInC
 	pop af
-	jr GetSwitchMoveTypeMatchup
+	call GetSwitchMoveTypeMatchup
+	jr .done
 .immune
 	pop af
+	pop af
 	xor a
+.done
+	pop bc
+	pop hl
 	ret
 
 GetSwitchMoveTypeMatchup:
@@ -467,9 +484,8 @@ HasOffensiveSwitchCoverage:
 	push hl
 	push af
 	ld b, a
-	call GetNativePlayerSpecies
-	ld c, a
-	newfarcall DoesSpeciesHaveTypeAbilityImmunity
+	xor a
+	newfarcall BattleSideHasTypeAbilityImmunity
 	jr c, .immune
 	ld a, b
 	ld hl, wBattleMonType1
@@ -611,8 +627,8 @@ GetSwitchHazardDamage:
 	ld a, e
 	cp FLYING
 	jr z, .no_damage
-	newfarcall GetNativeRecordSpecies
 	push bc
+	newfarcall GetMonSpeciesWord
 	call HasSpikesImmunity
 	pop bc
 	jr c, .no_damage
@@ -622,9 +638,9 @@ GetSwitchHazardDamage:
 	ld a, [wEnemyScreens]
 	bit SCREENS_STEALTH_ROCK, a
 	jr z, .no_damage
-	newfarcall GetNativeRecordSpecies
 	push bc
 	push de
+	newfarcall GetMonSpeciesWord
 	newfarcall HasCoreMagicGuard
 	jr c, .immune_to_rocks
 	ld hl, sp+0

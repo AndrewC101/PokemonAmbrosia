@@ -159,6 +159,11 @@ MACRO doubles_battler_core_fields
 		DEF DOUBLES_SUBSTATUS_OFFSET EQU doubles_field_bytes
 	endc
 	doubles_battler_pair 5, wPlayerSubStatus1, wEnemySubStatus1
+	if !DEF(DOUBLES_PERISH_OFFSET)
+		DEF DOUBLES_PERISH_OFFSET EQU doubles_field_bytes + 5
+		assert wPlayerPerishCount - wPlayerRolloutCount == 5
+		assert wEnemyPerishCount - wEnemyRolloutCount == 5
+	endc
 	doubles_battler_pair 8, wPlayerRolloutCount, wEnemyRolloutCount
 	doubles_battler_pair 2, wPlayerDamageTaken, wEnemyDamageTaken
 	doubles_battler_pair 2 * NUM_BATTLE_STATS, wPlayerStats, wEnemyStats

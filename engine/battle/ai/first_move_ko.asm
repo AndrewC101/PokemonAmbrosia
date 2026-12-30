@@ -45,12 +45,21 @@ PrepareReserveKOForecast:
 	call GetPartyLocation
 	call CheckSwitchReserveHP
 	jr nc, .reject
-	newfarcall GetNativeRecordSpecies
+	newfarcall GetMonSpeciesWord
+	ld a, c
+	bit 0, b
+	jr z, .native
+	newfarcall GetExtendedSwitchEffects
+	bit SWITCH_IN_SUBSTITUTE_F - 8, b
+	jr nz, .reject
+	jr .item
+.native
 	cp DITTO
 	jr z, .reject
 	cp MIMIKYU
 	jr z, .reject
 
+.item
 	inc hl
 	ld b, [hl]
 	newfarcall GetItemHeldEffect
@@ -62,7 +71,11 @@ PrepareReserveKOForecast:
 	jr z, .load
 	ld a, [wEnemyScreens]
 	and (1 << SCREENS_STICKY_WEB) | (1 << SCREENS_TOXIC_SPIKES)
-	jr nz, .reject
+	jr z, .load
+	newfarcall GetMonSpeciesWord
+	ld a, GROUND
+	newfarcall DoesSpeciesWordHaveTypeAbilityImmunity
+	jr nc, .reject
 
 .load
 	pop af
@@ -355,13 +368,17 @@ IsForecastableKOAttack:
 
 IsDirectForecastDamageEffect:
 	cp EFFECT_SOLARBEAM
-	jr nz, .effect
-	ld a, [wBattleWeather]
-	cp WEATHER_SUN
-	jr nz, RejectFirstMoveKO
-	scf
-	ret
-.effect
+	jr nz, IsDirectNonSolarEffect
+	ld a, 1
+	newfarjp CanSkipSolarBeamCharge
+
+IsDirectPlayerForecastDamageEffect:
+	cp EFFECT_SOLARBEAM
+	jr nz, IsDirectNonSolarEffect
+	xor a
+	newfarjp CanSkipSolarBeamCharge
+
+IsDirectNonSolarEffect:
 	ld hl, UnforecastableKOMoveEffects
 	ld de, 1
 	call IsInArray

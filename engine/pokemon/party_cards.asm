@@ -616,18 +616,11 @@ PartyCards_GatherMode:
 .evo_stone
 	ld a, MON_ITEM
 	call GetPartyParamLocation
-	ld a, [hld]
+	ld a, [hl]
 	cp EVIOLITE
 	ld de, .not_able
 	jr z, .got_string
-	ld a, [hl]
-	dec a
-	ld e, a
-	ld d, 0
-	ld hl, EvosAttacksPointers
-	add hl, de
-	add hl, de
-	call PartyCards_EvolutionItemCompatible
+	call PartyCards_CheckEvolutionStone
 .able_not_able
 	and a
 	ld de, .not_able
@@ -1920,6 +1913,23 @@ PartyCardBarColors:
 	RGB 28, 05, 05
 	RGB 06, 24, 08
 
+PartyCards_CheckEvolutionStone:
+	newfarcall GetSelectedPartySpecies
+	ld a, c
+	bit 0, b
+	jr z, .native
+	newfarcall GetExtendedEvolution
+	newfarjp CheckExtendedEvolutionItem
+.native
+	cp EGG
+	jr nz, .lookup
+	xor a
+	ret
+.lookup
+	dec bc
+	ld hl, EvosAttacksPointers
+	add hl, bc
+	add hl, bc
 PartyCards_EvolutionItemCompatible:
 	ld a, BANK(EvosAttacksPointers)
 	call GetFarWord
@@ -1929,6 +1939,7 @@ PartyCards_EvolutionItemCompatible:
 	and a
 	ret z
 	inc hl
+	and $7f
 	cp EVOLVE_ITEM
 	jr z, .item
 	cp EVOLVE_STAT

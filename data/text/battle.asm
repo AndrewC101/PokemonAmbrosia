@@ -1123,7 +1123,7 @@ IdentifiedText:
 	prompt
 
 StartPerishText:
-	text "Both #mon will"
+	text "All active #mon"
 	line "faint in 3 turns!"
 	prompt
 

@@ -450,6 +450,29 @@ DoublesExecuteAction:
 	call DoublesGetActor
 	jp DoublesExecuteSwitch
 
+DoublesPerishPartners:
+	ld a, DOUBLES_PLAYER_LEFT
+	call .partner
+	ld a, DOUBLES_ENEMY_LEFT
+.partner
+	call DoublesGetLoaded
+	xor 1
+	call DoublesSlotAlive
+	ret nc
+	ld hl, wDoublesBattlerStates + DOUBLES_SUBSTATUS_OFFSET
+	ld bc, DOUBLES_BATTLER_LENGTH
+	call AddNTimes
+	call DoublesRead
+	bit SUBSTATUS_PERISH, a
+	ret nz
+	set SUBSTATUS_PERISH, a
+	call DoublesWrite
+	ld bc, DOUBLES_PERISH_OFFSET - DOUBLES_SUBSTATUS_OFFSET
+	add hl, bc
+	ld a, PERISH_COUNT_START
+	inc e
+	jp DoublesWrite
+
 DoublesEndTurn:
 	newfarcall HandleSafeguard
 	newfarcall HandleScreens
@@ -1513,12 +1536,6 @@ DoublesPassAddresses:
 	ld hl, wEnemyStatLevels
 	ret
 
-DoublesAttackDownSwitch:
-	xor a
-	jr DoublesLowerFoeStats
-
-DoublesSpecialAttackDownSwitch:
-	ld a, 1
 DoublesLowerFoeStats:
 	push af
 	call .apply
@@ -1552,9 +1569,17 @@ DoublesLowerFoeStats:
 	ret
 
 .apply
-	and a
-	jr nz, .special
-	newfarjp AttackDownSwitch
+	push af
+	newfarcall ClearFailures
+	pop af
+	bit 0, a
+	jr z, .special
+	push af
+	newfarcall AttackDownSwitch
+	pop af
+	bit 1, a
+	ret z
+	newfarcall ClearFailures
 .special
 	newfarjp SpecialAttackDownSwitch
 

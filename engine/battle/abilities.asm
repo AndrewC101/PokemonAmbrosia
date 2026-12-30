@@ -48,6 +48,15 @@ SuperLuckPokemon:
     db SNEASLER
     db -1
 
+RegeneratorPokemon:
+    db TENTACOOL
+    db TENTACRUEL
+    db HO_OH
+    db ZYGARDE
+    db VENUSAUR
+    db MEW
+    db -1
+
 SereneGracePokemon:
     db CHANSEY
     db BLISSEY
@@ -143,26 +152,6 @@ TechnicianPokemon:
     db AZUMARILL
     db -1
 
-MagicGuardPokemon:
-    db CLEFAIRY
-    db CLEFABLE
-    db ABRA
-    db KADABRA
-    db ALAKAZAM
-    db ARCEUS
-    db SOLOSIS
-    db DUOSION
-    db REUNICLUS
-    db XERNEAS
-    db YVELTAL
-    db LOPUNNY
-    db DEOXYS
-    db MIMIKYU
-    db MISMAGIUS
-    db MILOTIC
-    db RAPIDASH
-    db -1
-
 ContactDamagePokemon:
     db FERROSEED
     db FERROTHORN
@@ -216,6 +205,13 @@ PUSHS
 SECTION FRAGMENT "Battle Switch AI", ROMX
 
 HasSpikesImmunity:
+	bit 0, b
+	jr z, .native
+	newfarcall HasCoreMagicGuard
+	ret c
+	newfarjp CheckExtendedLevitate
+.native
+	ld a, c
 	ld hl, SpikesImmunePokemon
 	ld de, 1
 	jp IsInArray

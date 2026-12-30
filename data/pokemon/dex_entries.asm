@@ -292,3 +292,117 @@ CroconawPokedexEntry:: INCLUDE "data/pokemon/dex_entries/croconaw.asm"
 
 SECTION "Feraligatr Pokedex entry", ROMX
 FeraligatrPokedexEntry:: INCLUDE "data/pokemon/dex_entries/feraligatr.asm"
+
+SECTION "Torchic Pokedex entry", ROMX
+TorchicPokedexEntry:: INCLUDE "data/pokemon/dex_entries/torchic.asm"
+
+SECTION "Combusken Pokedex entry", ROMX
+CombuskenPokedexEntry:: INCLUDE "data/pokemon/dex_entries/combusken.asm"
+
+SECTION "Blaziken Pokedex entry", ROMX
+BlazikenPokedexEntry:: INCLUDE "data/pokemon/dex_entries/blaziken.asm"
+
+SECTION "Turtwig Pokedex entry", ROMX
+TurtwigPokedexEntry:: INCLUDE "data/pokemon/dex_entries/turtwig.asm"
+
+SECTION "Grotle Pokedex entry", ROMX
+GrotlePokedexEntry:: INCLUDE "data/pokemon/dex_entries/grotle.asm"
+
+SECTION "Torterra Pokedex entry", ROMX
+TorterraPokedexEntry:: INCLUDE "data/pokemon/dex_entries/torterra.asm"
+
+SECTION "Litten Pokedex entry", ROMX
+LittenPokedexEntry:: INCLUDE "data/pokemon/dex_entries/litten.asm"
+
+SECTION "Torracat Pokedex entry", ROMX
+TorracatPokedexEntry:: INCLUDE "data/pokemon/dex_entries/torracat.asm"
+
+SECTION "Incineroar Pokedex entry", ROMX
+IncineroarPokedexEntry:: INCLUDE "data/pokemon/dex_entries/incineroar.asm"
+
+SECTION "Baltoy Pokedex entry", ROMX
+BaltoyPokedexEntry:: INCLUDE "data/pokemon/dex_entries/baltoy.asm"
+
+SECTION "Claydol Pokedex entry", ROMX
+ClaydolPokedexEntry:: INCLUDE "data/pokemon/dex_entries/claydol.asm"
+
+SECTION "Trapinch Pokedex entry", ROMX
+TrapinchPokedexEntry:: INCLUDE "data/pokemon/dex_entries/trapinch.asm"
+
+SECTION "Vibrava Pokedex entry", ROMX
+VibravaPokedexEntry:: INCLUDE "data/pokemon/dex_entries/vibrava.asm"
+
+SECTION "Flygon Pokedex entry", ROMX
+FlygonPokedexEntry:: INCLUDE "data/pokemon/dex_entries/flygon.asm"
+
+SECTION "Bronzor Pokedex entry", ROMX
+BronzorPokedexEntry:: INCLUDE "data/pokemon/dex_entries/bronzor.asm"
+
+SECTION "Bronzong Pokedex entry", ROMX
+BronzongPokedexEntry:: INCLUDE "data/pokemon/dex_entries/bronzong.asm"
+
+SECTION "Mankey Pokedex entry", ROMX
+MankeyPokedexEntry:: INCLUDE "data/pokemon/dex_entries/mankey.asm"
+
+SECTION "Primeape Pokedex entry", ROMX
+PrimeapePokedexEntry:: INCLUDE "data/pokemon/dex_entries/primeape.asm"
+
+SECTION "Annihilape Pokedex entry", ROMX
+AnnihilapePokedexEntry:: INCLUDE "data/pokemon/dex_entries/annihilape.asm"
+
+SECTION "Goomy Pokedex entry", ROMX
+GoomyPokedexEntry:: INCLUDE "data/pokemon/dex_entries/goomy.asm"
+
+SECTION "Sliggoo Pokedex entry", ROMX
+SliggooPokedexEntry:: INCLUDE "data/pokemon/dex_entries/sliggoo.asm"
+
+SECTION "Goodra Pokedex entry", ROMX
+GoodraPokedexEntry:: INCLUDE "data/pokemon/dex_entries/goodra.asm"
+
+SECTION "Froslass Pokedex entry", ROMX
+FroslassPokedexEntry:: INCLUDE "data/pokemon/dex_entries/froslass.asm"
+
+SECTION "GolemA Pokedex entry", ROMX
+GolemAPokedexEntry:: INCLUDE "data/pokemon/dex_entries/golemA.asm"
+
+SECTION "Jirachi Pokedex entry", ROMX
+JirachiPokedexEntry:: INCLUDE "data/pokemon/dex_entries/jirachi.asm"
+
+SECTION "Heatran Pokedex entry", ROMX
+HeatranPokedexEntry:: INCLUDE "data/pokemon/dex_entries/heatran.asm"
+
+SECTION "Snivy Pokedex entry", ROMX
+SnivyPokedexEntry:: INCLUDE "data/pokemon/dex_entries/snivy.asm"
+
+SECTION "Servine Pokedex entry", ROMX
+ServinePokedexEntry:: INCLUDE "data/pokemon/dex_entries/servine.asm"
+
+SECTION "Serperior Pokedex entry", ROMX
+SerperiorPokedexEntry:: INCLUDE "data/pokemon/dex_entries/serperior.asm"
+
+SECTION "Piplup Pokedex entry", ROMX
+PiplupPokedexEntry:: INCLUDE "data/pokemon/dex_entries/piplup.asm"
+
+SECTION "Prinplup Pokedex entry", ROMX
+PrinplupPokedexEntry:: INCLUDE "data/pokemon/dex_entries/prinplup.asm"
+
+SECTION "Empoleon Pokedex entry", ROMX
+EmpoleonPokedexEntry:: INCLUDE "data/pokemon/dex_entries/empoleon.asm"
+
+SECTION "Lotad Pokedex entry", ROMX
+LotadPokedexEntry:: INCLUDE "data/pokemon/dex_entries/lotad.asm"
+
+SECTION "Lombre Pokedex entry", ROMX
+LombrePokedexEntry:: INCLUDE "data/pokemon/dex_entries/lombre.asm"
+
+SECTION "Ludicolo Pokedex entry", ROMX
+LudicoloPokedexEntry:: INCLUDE "data/pokemon/dex_entries/ludicolo.asm"
+
+SECTION "Dreepy Pokedex entry", ROMX
+DreepyPokedexEntry:: INCLUDE "data/pokemon/dex_entries/dreepy.asm"
+
+SECTION "Drakloak Pokedex entry", ROMX
+DrakloakPokedexEntry:: INCLUDE "data/pokemon/dex_entries/drakloak.asm"
+
+SECTION "Dragapult Pokedex entry", ROMX
+DragapultPokedexEntry:: INCLUDE "data/pokemon/dex_entries/dragapult.asm"

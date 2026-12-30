@@ -1329,4 +1329,232 @@ FeraligatrFollowerFrames::
     follower_gfx "gfx/followers/feraligatr.2bpp", 0, 2, 4
 assert @ - FeraligatrFollowerFrames == FOLLOWER_GFX_SIZE
 
+SECTION "Follower art TORCHIC", ROMX
+TorchicIcon::
+TorchicFollowerFrames::
+    follower_gfx "gfx/followers/torchic.2bpp", 0, 2, 5
+assert @ - TorchicFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art COMBUSKEN", ROMX
+CombuskenIcon::
+CombuskenFollowerFrames::
+    follower_gfx "gfx/followers/combusken.2bpp", 0, 2, 5
+assert @ - CombuskenFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art BLAZIKEN", ROMX
+BlazikenIcon::
+BlazikenFollowerFrames::
+    follower_gfx "gfx/followers/blaziken.2bpp", 0, 2, 5
+assert @ - BlazikenFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art TURTWIG", ROMX
+TurtwigIcon::
+TurtwigFollowerFrames::
+    follower_gfx "gfx/followers/turtwig.2bpp", 0, 2, 4
+assert @ - TurtwigFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art GROTLE", ROMX
+GrotleIcon::
+GrotleFollowerFrames::
+    follower_gfx "gfx/followers/grotle.2bpp", 0, 2, 4
+assert @ - GrotleFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art TORTERRA", ROMX
+TorterraIcon::
+TorterraFollowerFrames::
+    follower_gfx "gfx/followers/torterra.2bpp", 0, 2, 4
+assert @ - TorterraFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art LITTEN", ROMX
+LittenIcon::
+LittenFollowerFrames::
+    follower_gfx "gfx/followers/litten.2bpp", 1, 3, 5
+assert @ - LittenFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art TORRACAT", ROMX
+TorracatIcon::
+TorracatFollowerFrames::
+    follower_gfx "gfx/followers/torracat.2bpp", 0, 2, 4
+assert @ - TorracatFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art INCINEROAR", ROMX
+IncineroarIcon::
+IncineroarFollowerFrames::
+    follower_gfx "gfx/followers/incineroar.2bpp", 0, 2, 4
+assert @ - IncineroarFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art BALTOY", ROMX
+BaltoyIcon::
+BaltoyFollowerFrames::
+    follower_gfx "gfx/followers/baltoy.2bpp", 0, 2, 4
+assert @ - BaltoyFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art CLAYDOL", ROMX
+ClaydolIcon::
+ClaydolFollowerFrames::
+    follower_gfx "gfx/followers/claydol.2bpp", 0, 2, 4
+assert @ - ClaydolFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art TRAPINCH", ROMX
+TrapinchIcon::
+TrapinchFollowerFrames::
+    follower_gfx "gfx/followers/trapinch.2bpp", 0, 2, 4
+assert @ - TrapinchFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art VIBRAVA", ROMX
+VibravaIcon::
+VibravaFollowerFrames::
+    follower_gfx "gfx/followers/vibrava.2bpp", 0, 2, 4
+assert @ - VibravaFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art FLYGON", ROMX
+FlygonIcon::
+FlygonFollowerFrames::
+    follower_gfx "gfx/followers/flygon.2bpp", 0, 2, 4
+assert @ - FlygonFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art BRONZOR", ROMX
+BronzorIcon::
+BronzorFollowerFrames::
+    follower_gfx "gfx/followers/bronzor.2bpp", 0, 2, 4
+assert @ - BronzorFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art BRONZONG", ROMX
+BronzongIcon::
+BronzongFollowerFrames::
+    follower_gfx "gfx/followers/bronzong.2bpp", 0, 2, 4
+assert @ - BronzongFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art MANKEY", ROMX
+MankeyIcon::
+MankeyFollowerFrames::
+    follower_gfx "gfx/followers/mankey.2bpp", 0, 2, 4
+assert @ - MankeyFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art PRIMEAPE", ROMX
+PrimeapeIcon::
+PrimeapeFollowerFrames::
+    follower_gfx "gfx/followers/primeape.2bpp", 0, 2, 4
+assert @ - PrimeapeFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art ANNIHILAPE", ROMX
+AnnihilapeIcon::
+AnnihilapeFollowerFrames::
+    follower_gfx "gfx/followers/annihilape.2bpp", 0, 2, 4
+assert @ - AnnihilapeFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art GOOMY", ROMX
+GoomyIcon::
+GoomyFollowerFrames::
+    follower_gfx "gfx/followers/goomy.2bpp", 0, 2, 4
+assert @ - GoomyFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art SLIGGOO", ROMX
+SliggooIcon::
+SliggooFollowerFrames::
+    follower_gfx "gfx/followers/sliggoo.2bpp", 0, 2, 4
+assert @ - SliggooFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art GOODRA", ROMX
+GoodraIcon::
+GoodraFollowerFrames::
+    follower_gfx "gfx/followers/goodra.2bpp", 0, 2, 4
+assert @ - GoodraFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art FROSLASS", ROMX
+FroslassIcon::
+FroslassFollowerFrames::
+    follower_gfx "gfx/followers/froslass.2bpp", 0, 2, 4
+assert @ - FroslassFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art GOLEM_A", ROMX
+GolemAIcon::
+GolemAFollowerFrames::
+    follower_gfx "gfx/followers/golemA.2bpp", 0, 2, 4
+assert @ - GolemAFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art JIRACHI", ROMX
+JirachiIcon::
+JirachiFollowerFrames::
+    follower_gfx "gfx/followers/jirachi.2bpp", 0, 2, 4
+assert @ - JirachiFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art HEATRAN", ROMX
+HeatranIcon::
+HeatranFollowerFrames::
+    follower_gfx "gfx/followers/heatran.2bpp", 0, 2, 4
+assert @ - HeatranFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art SNIVY", ROMX
+SnivyIcon::
+SnivyFollowerFrames::
+    follower_gfx "gfx/followers/snivy.2bpp", 0, 2, 4
+assert @ - SnivyFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art SERVINE", ROMX
+ServineIcon::
+ServineFollowerFrames::
+    follower_gfx "gfx/followers/servine.2bpp", 0, 2, 4
+assert @ - ServineFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art SERPERIOR", ROMX
+SerperiorIcon::
+SerperiorFollowerFrames::
+    follower_gfx "gfx/followers/serperior.2bpp", 0, 2, 4
+assert @ - SerperiorFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art PIPLUP", ROMX
+PiplupIcon::
+PiplupFollowerFrames::
+    follower_gfx "gfx/followers/piplup.2bpp", 0, 2, 4
+assert @ - PiplupFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art PRINPLUP", ROMX
+PrinplupIcon::
+PrinplupFollowerFrames::
+    follower_gfx "gfx/followers/prinplup.2bpp", 0, 2, 4
+assert @ - PrinplupFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art EMPOLEON", ROMX
+EmpoleonIcon::
+EmpoleonFollowerFrames::
+    follower_gfx "gfx/followers/empoleon.2bpp", 0, 2, 4
+assert @ - EmpoleonFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art LOTAD", ROMX
+LotadIcon::
+LotadFollowerFrames::
+    follower_gfx "gfx/followers/lotad.2bpp", 0, 2, 4
+assert @ - LotadFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art LOMBRE", ROMX
+LombreIcon::
+LombreFollowerFrames::
+    follower_gfx "gfx/followers/lombre.2bpp", 0, 2, 4
+assert @ - LombreFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art LUDICOLO", ROMX
+LudicoloIcon::
+LudicoloFollowerFrames::
+    follower_gfx "gfx/followers/ludicolo.2bpp", 0, 2, 4
+assert @ - LudicoloFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art DREEPY", ROMX
+DreepyIcon::
+DreepyFollowerFrames::
+    follower_gfx "gfx/followers/dreepy.2bpp", 0, 2, 4
+assert @ - DreepyFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art DRAKLOAK", ROMX
+DrakloakIcon::
+DrakloakFollowerFrames::
+    follower_gfx "gfx/followers/drakloak.2bpp", 0, 2, 4
+assert @ - DrakloakFollowerFrames == FOLLOWER_GFX_SIZE
+
+SECTION "Follower art DRAGAPULT", ROMX
+DragapultIcon::
+DragapultFollowerFrames::
+    follower_gfx "gfx/followers/dragapult.2bpp", 0, 2, 4
+assert @ - DragapultFollowerFrames == FOLLOWER_GFX_SIZE
+
 PURGE follower_gfx

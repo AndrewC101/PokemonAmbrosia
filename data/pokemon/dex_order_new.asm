@@ -264,5 +264,43 @@ NewPokedexOrder:
 	species_id TOTODILE
 	species_id CROCONAW
 	species_id FERALIGATR
+	species_id TORCHIC
+	species_id COMBUSKEN
+	species_id BLAZIKEN
+	species_id TURTWIG
+	species_id GROTLE
+	species_id TORTERRA
+	species_id LITTEN
+	species_id TORRACAT
+	species_id INCINEROAR
+	species_id BALTOY
+	species_id CLAYDOL
+	species_id TRAPINCH
+	species_id VIBRAVA
+	species_id FLYGON
+	species_id BRONZOR
+	species_id BRONZONG
+	species_id MANKEY
+	species_id PRIMEAPE
+	species_id ANNIHILAPE
+	species_id GOOMY
+	species_id SLIGGOO
+	species_id GOODRA
+	species_id FROSLASS
+	species_id GOLEM_A
+	species_id JIRACHI
+	species_id HEATRAN
+	species_id SNIVY
+	species_id SERVINE
+	species_id SERPERIOR
+	species_id PIPLUP
+	species_id PRINPLUP
+	species_id EMPOLEON
+	species_id LOTAD
+	species_id LOMBRE
+	species_id LUDICOLO
+	species_id DREEPY
+	species_id DRAKLOAK
+	species_id DRAGAPULT
 	assert_table_length NUM_POKEMON + 2 * NUM_EXTENDED_SPECIES
 NewPokedexOrderEnd:

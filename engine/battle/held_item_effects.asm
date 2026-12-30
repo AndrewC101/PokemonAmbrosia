@@ -10,7 +10,7 @@ LoadPlayerEffectiveSpeed:
 	push bc
 	ld a, [wBattleMonItem]
 	ld b, a
-	call GetNativePlayerSpecies
+	xor a
 	ld hl, wBattleMonSpeed
 	ld de, hMultiplicand + 1
 	jr LoadEffectiveSpeed
@@ -19,7 +19,7 @@ LoadEnemyEffectiveSpeed:
 	push bc
 	ld a, [wEnemyMonItem]
 	ld b, a
-	call GetNativeEnemySpecies
+	ld a, 1
 	ld hl, wEnemyMonSpeed
 	ld de, hEnemyMonSpeed
 

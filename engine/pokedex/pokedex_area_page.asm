@@ -260,12 +260,12 @@ Dex_FindFirstList:
 	jr z, .npctrades
 
 .scripted_encounters
-	call Dex_GetEventWildMons
+	ld hl, EventWildMons
 	call Dex_Check_eventmons
 	and a
 	jr z, .eventwildmons
 
-	call Dex_GetGiftMons
+	ld hl, GiftMons
 	call Dex_Check_eventmons
 	and a
 	jr z, .giftmons			
@@ -1806,22 +1806,24 @@ Dex_Print_TradeMon_Info:
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;; EVENT MONS ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 Dex_Check_eventmons:
-; EventWildMons or GiftMons in 'hl'
-; return zero in 'a' if found, else 1 in 'a'
-	; species, EVENT_FLAG, map_id, blurb string ptr
-	; ends with -1
+	ld de, 7
 .loop
-	ld a, BANK(EventWildMons)
-	call GetFarByte ; will be -1 at the end, otherwise it's the % chance to encounter
+	ld a, [hl]
 	cp -1
 	jr z, .notfound
-	; we arent at the end yet, so this byte is the species
-	ld c, a ; pokemon species of entry in EventWildMons/GiftMons
-	ld a, [wCurSpecies] ; current pokedex entry species
+	ld c, 0
+	cp EGG
+	jr nz, .check
+	inc hl
+	inc c
+.check
+	ld a, [wExpandedDex]
 	cp c
+	jr nz, .next
+	ld a, [wCurSpecies]
+	cp [hl]
 	jr z, .found
-	; species didnt match, inc hl by 7, need to check for -1
-	ld de, 7 ; size of specialencounter entry, 7 bytes
+.next
 	add hl, de
 	jr .loop
 .found
@@ -1832,27 +1834,18 @@ Dex_Check_eventmons:
 	ret
 
 Pokedex_DetailedArea_eventmons:
-	; 'hl' is EventWildMons/GiftMons
-	ld c, 7 ; specialencounter is 7 bytes, need to check for -1
-	ld a, [wPokedexStatus] ; wildmon index
-	call AddNTimes
-.loop	
-	ld a, BANK(EventWildMons)
-	call GetFarByte ; will be -1 at the end, otherwise it's the species
-	cp -1
-	jr z, .donedone
-
-	ld c, a ; pokemon species of entry in EventWildMons/GiftMons
-	ld a, [wCurSpecies] ; current pokedex entry species
-	cp c
+	ld a, [wPokedexStatus]
+	ld b, a
+.loop
+	call Dex_Check_eventmons
+	and a
+	jr nz, .donedone
+	ld a, b
+	and a
 	jr z, .found
-.notfound	
-	; species didnt match, inc hl by 7, need to check for -1
-	ld de, 7 ; size of specialencounter entry, 7 bytes
-	add hl, de ; pointing to next species byte
-	call DexArea_IncWildMonIndex
+	add hl, de
+	dec b
 	jr .loop
-
 .found
 	; check event flag
 	inc hl ; now pointing to event flag
@@ -1927,7 +1920,7 @@ Dex_Print_EventMon_Info:
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;; EVENT WILD MONS ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 Pokedex_DetailedArea_eventwildmons:
-	call Dex_GetEventWildMons
+	ld hl, EventWildMons
 	call Dex_Check_eventmons
 	and a
 	jp nz, Pokedex_Skip_Empty_Area_Category
@@ -1941,7 +1934,7 @@ Pokedex_DetailedArea_eventwildmons:
 	ld hl, .eventwildmon_text2
 	call Print_Category_text	
 
-	call Dex_GetEventWildMons
+	ld hl, EventWildMons
 	jp Pokedex_DetailedArea_eventmons
 	
 .eventwildmon_text:
@@ -1953,7 +1946,7 @@ Pokedex_DetailedArea_eventwildmons:
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;; GIFT MONS ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 Pokedex_DetailedArea_giftmons:
-	call Dex_GetGiftMons
+	ld hl, GiftMons
 	call Dex_Check_eventmons
 	and a
 	jp nz, Pokedex_Skip_Empty_Area_Category
@@ -1967,7 +1960,7 @@ Pokedex_DetailedArea_giftmons:
 	ld hl, String_pokemon
 	call Print_Category_text	
 
-	call Dex_GetGiftMons
+	ld hl, GiftMons
 	jp Pokedex_DetailedArea_eventmons
 
 .giftmon_text:
@@ -1977,22 +1970,6 @@ Pokedex_DetailedArea_giftmons:
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;; GIFT MONS END ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;; EVENT MONS END ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-Dex_GetEventWildMons:
-	ld hl, EventWildMons
-	ld a, [wExpandedDex]
-	and a
-	ret z
-	ld hl, ExpandedEventWildMons
-	ret
-
-Dex_GetGiftMons:
-	ld hl, GiftMons
-	ld a, [wExpandedDex]
-	and a
-	ret z
-	ld hl, ExpandedGiftMons
-	ret
 
 DexSpeciesForWildSlot::
 	push bc

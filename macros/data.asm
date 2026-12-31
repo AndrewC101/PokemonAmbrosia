@@ -29,6 +29,11 @@ MACRO? assert_power_of_2
 	assert (\1) & ((\1) - 1) == 0, "\1 must be a power of 2"
 ENDM
 
+MACRO species_evolution
+	assert HIGH(\3) <= 1
+	db \1 | (HIGH(\3) << 7), \2, LOW(\3)
+ENDM
+
 MACRO species_id
 	if HIGH(\1)
 		assert HIGH(\1) == 1 && LOW(\1) > 0 && LOW(\1) <= NUM_EXTENDED_SPECIES

@@ -580,6 +580,8 @@ PokeBallEffect:
 	ld a, [wEnemyMonSpecies]
 	ld [wCurPartySpecies], a
 	ld [wTempSpecies], a
+	ld a, [wEnemyMonSpeciesHigh]
+	ld [wCurPartySpeciesHigh], a
 	ld a, [wBattleType]
 	cp BATTLETYPE_CONTEST
 	jp z, .catch_bug_contest_mon
@@ -941,40 +943,13 @@ LureBallMultiplier:
 	ret
 
 MoonBallMultiplier:
-	ld a, [wScriptedWildSpeciesHigh]
+	push bc
+	newfarcall GetOriginalWildSpecies
+	ld a, MOON_STONE
+	newfarcall SpeciesEvolvesWithItem
+	pop bc
 	and a
-	ret nz
-	push bc
-	ld a, [wTempEnemyMonSpecies]
-	dec a
-	ld c, a
-	ld b, 0
-	ld hl, EvosAttacksPointers
-	add hl, bc
-	add hl, bc
-	ld a, BANK(EvosAttacksPointers)
-	call GetFarWord
-	pop bc
-
-	push bc
-	ld a, BANK("Evolutions and Attacks")
-	call GetFarByte
-	cp EVOLVE_ITEM
-	pop bc
-	ret nz
-
-; BUG: Moon Ball does not boost catch rate (see docs/bugs_and_glitches.md)
-	inc hl
-	inc hl
-	inc hl
-
-	push bc
-	ld a, BANK("Evolutions and Attacks")
-	call GetFarByte
-	cp MOON_STONE
-	pop bc
-	ret nz
-
+	ret z
 	sla b
 	jr c, .max
 	sla b
@@ -1053,37 +1028,25 @@ LoveBallMultiplier:
 	ret
 
 FastBallMultiplier:
-	ld a, [wScriptedWildSpeciesHigh]
-	and a
-	ret nz
-	ld a, [wTempEnemyMonSpecies]
-	ld c, a
-	ld hl, FleeMons
-	ld d, 3
-
-.loop
-; BUG: Fast Ball only boosts catch rate for three Pokémon (see docs/bugs_and_glitches.md)
-	ld a, BANK(FleeMons)
-	call GetFarByte
-
-	inc hl
-	cp -1
-	jr z, .next
-	cp c
-	jr nz, .loop ; for the intended effect, this should be "jr nz, .loop"
+	push bc
+	newfarcall GetOriginalWildSpecies
+	ld hl, SometimesFleeMons
+	newfarcall IsInSpeciesArray
+	jr c, .done
+	ld hl, OftenFleeMons
+	newfarcall IsInSpeciesArray
+	jr c, .done
+	ld hl, AlwaysFleeMons
+	newfarcall IsInSpeciesArray
+.done
+	pop bc
+	ret nc
 	sla b
 	jr c, .max
-
 	sla b
 	ret nc
-
 .max
 	ld b, $ff
-	ret
-
-.next
-	dec d
-	jr nz, .loop
 	ret
 
 LevelBallMultiplier:
@@ -1732,13 +1695,7 @@ DaisyDevolveSelectedMon::
 	ld [hl], a
 
 	newfarcall GetSelectedPartySpecies
-	bit 0, b
-	ld a, c
-	jr nz, .register_expanded
-	dec a
-	jp SetSeenAndCaughtMon
-.register_expanded
-	newfarjp SetExpandedSeenAndCaughtMon
+	newfarjp MarkSpeciesCaught
 
 HealPowderEffect:
 	ld b, PARTYMENUACTION_HEALING_ITEM

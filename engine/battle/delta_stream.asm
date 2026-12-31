@@ -3,12 +3,11 @@ BattleCheckTypeMatchup:
 	ld hl, wEnemyMonType1
 	ldh a, [hBattleTurn]
 	and a
-	call GetNativeEnemySpecies
-	jr z, .check_species
+	jr z, .target
 	ld hl, wBattleMonType1
-	call GetNativePlayerSpecies
-.check_species
-	ld c, a
+.target
+	xor 1
+	newfarcall GetBattleSpecies
 	call BattleCheckTypeMatchupForSpecies
 	pop bc
 	ret
@@ -16,30 +15,32 @@ BattleCheckTypeMatchup:
 BattleCheckTypeMatchupForSpecies:
 	ld a, BATTLE_VARS_MOVE_TYPE
 	call GetBattleVar
-	call CheckMatchupAgainstSpeciesInC
+	call CheckMatchupAgainstSpecies
 	newfarjp ApplyBattleMoveTypeMatchupOverrides
 
-CheckMatchupAgainstSpeciesInC:
-	push af
-	ld a, c
-	jr CheckMatchupAgainstSpecies
-
 CheckMatchupAgainstPlayer:
+	push bc
 	push af
-	call GetNativePlayerSpecies
-	jr CheckMatchupAgainstSpecies
+	xor a
+	jr CheckMatchupAgainstSide
 
 CheckMatchupAgainstEnemy:
+	push bc
 	push af
-	call GetNativeEnemySpecies
-	jr CheckMatchupAgainstSpecies
-
-CheckMatchupAgainstPartyMon:
-	push af
-	ld a, [wCurSpecies]
+	ld a, 1
+CheckMatchupAgainstSide:
+	newfarcall GetBattleSpecies
+	pop af
+	call CheckMatchupAgainstSpecies
+	pop bc
+	ret
 
 CheckMatchupAgainstSpecies:
-	call HasDeltaStream
+	push af
+	push hl
+	ld hl, DeltaStreamPokemon
+	newfarcall IsInSpeciesArray
+	pop hl
 	jr c, .delta_stream
 	pop af
 	newfarjp CheckTypeMatchup
@@ -59,18 +60,6 @@ CheckMatchupAgainstSpecies:
 	pop hl
 	pop de
 	pop bc
-	ret
-
-HasDeltaStream:
-	push hl
-	push de
-	push bc
-	ld hl, DeltaStreamPokemon
-	ld de, 1
-	call IsInArray
-	pop bc
-	pop de
-	pop hl
 	ret
 
 ApplyDeltaStreamTypes:

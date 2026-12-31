@@ -117,11 +117,6 @@ LoadRandomBattleTowerMon:
 	; Pick from the cumulative challenge pool list; final trainers and Ubers
 	; use the same policy as every other trainer in the selected challenge.
 	call PickRandomBattleTowerCompactMon
-	ld c, a ; selected species
-
-	; Ensure species uniqueness across the current generated team.
-	push hl
-	push de
 	ld hl, wBT_OTMon1
 .current_team_loop
 	ld a, h
@@ -132,85 +127,72 @@ LoadRandomBattleTowerMon:
 	jr z, .current_team_done
 
 .check_current_team_species
-	ld a, [hl]
-	cp c
-	jr z, .current_team_duplicate
+	call BattleTowerSpeciesMatches
+	jr z, .FindARandomBattleTowerMon
 	push bc
 	ld bc, NICKNAMED_MON_STRUCT_LENGTH
 	add hl, bc
 	pop bc
 	jr .current_team_loop
 
-.current_team_duplicate
-	pop de
-	pop hl
-	jp .FindARandomBattleTowerMon
-
 .current_team_done
-	pop de
-	pop hl
-
-	; Keep the existing previous-team SRAM limitation: only three species
-	; from each of the two prior trainers are tracked for resampling.
-	ld a, [sBTMonPrevTrainer1]
+for n, 0, 2 * BATTLETOWER_PARTY_LENGTH
+	ld a, [sBTMonOfTrainers + n]
 	cp c
+	jr nz, .next{d:n}
+	ld a, [sBTMonHistoryHigh + n]
+	cp b
 	jp z, .FindARandomBattleTowerMon
-
-	ld a, [sBTMonPrevTrainer2]
-	cp c
-	jp z, .FindARandomBattleTowerMon
-
-	ld a, [sBTMonPrevTrainer3]
-	cp c
-	jp z, .FindARandomBattleTowerMon
-
-	ld a, [sBTMonPrevPrevTrainer1]
-	cp c
-	jp z, .FindARandomBattleTowerMon
-
-	ld a, [sBTMonPrevPrevTrainer2]
-	cp c
-	jp z, .FindARandomBattleTowerMon
-
-	ld a, [sBTMonPrevPrevTrainer3]
-	cp c
-	jp z, .FindARandomBattleTowerMon
-
-	call ExpandBattleTowerCompactMon
+.next{d:n}
+endr
+	ld hl, wBT_OTTempMon1
+	ld bc, NICKNAMED_MON_STRUCT_LENGTH
+	call CopyBytes
 	pop bc
 	dec c
 	jp nz, .loop
 
-	ld a, [sBTMonPrevTrainer1]
-	ld [sBTMonPrevPrevTrainer1], a
-	ld a, [sBTMonPrevTrainer2]
-	ld [sBTMonPrevPrevTrainer2], a
-	ld a, [sBTMonPrevTrainer3]
-	ld [sBTMonPrevPrevTrainer3], a
-	ld a, [wBT_OTMon1]
-	ld [sBTMonPrevTrainer1], a
-	ld a, [wBT_OTMon2]
-	ld [sBTMonPrevTrainer2], a
-	ld a, [wBT_OTMon3]
-	ld [sBTMonPrevTrainer3], a
+for n, 1, BATTLETOWER_PARTY_LENGTH + 1
+	ld a, [sBTMonPrevTrainer{d:n}]
+	ld [sBTMonPrevPrevTrainer{d:n}], a
+	ld a, [sBTMonHistoryHigh + n - 1]
+	ld [sBTMonHistoryHigh + BATTLETOWER_PARTY_LENGTH + n - 1], a
+	ld a, [wBT_OTMon{d:n}]
+	ld [sBTMonPrevTrainer{d:n}], a
+	ld a, [wBT_OTMon{d:n}SpeciesHigh]
+	ld [sBTMonHistoryHigh + n - 1], a
+endr
 	call CloseSRAM
 	ret
 
-ExpandBattleTowerCompactMon:
-; Expand compact species/item/moves from b:hl into the full mon at de.
+BattleTowerSpeciesMatches:
+	ld a, [hl]
+	cp c
+	ret nz
+	push hl
 	push de
-	call ExpandBattleTowerCompactMonToTemp
+	ld de, MON_SPECIES_HIGH
+	add hl, de
+	ld a, [hl]
+	cp b
 	pop de
-	ld hl, wBT_OTTempMon1
-	ld bc, NICKNAMED_MON_STRUCT_LENGTH
-	jp CopyBytes
+	pop hl
+	ret
 
 ExpandBattleTowerCompactMonToTemp:
 ; Materialize compact species/item/moves from b:hl in wBT_OTTempMon1.
 ; Stats are generated in WRAM0 scratch so CalcMonStats can read bank-1 base
 ; data while writing the Battle Tower mon, then copied to the WRAMX handoff.
-	ld de, wBT_OTTempMon1
-	ld c, BATTLETOWER_MON_STRUCT_LENGTH
+	ld a, b
+	call GetFarByte
+	ld [wBT_OTTempMon1], a
+	inc hl
+	ld a, b
+	call GetFarByte
+	push af
+	inc hl
+	ld de, wBT_OTTempMon1Item
+	ld c, 1 + NUM_MOVES
 .copy_compact_mon_loop
 	ld a, b
 	call GetFarByte
@@ -223,8 +205,10 @@ ExpandBattleTowerCompactMonToTemp:
 	ld h, d
 	ld l, e
 	xor a
-	ld bc, PARTYMON_STRUCT_LENGTH - BATTLETOWER_MON_STRUCT_LENGTH
+	ld bc, PARTYMON_STRUCT_LENGTH - (2 + NUM_MOVES)
 	call ByteFill
+	pop af
+	ld [wBT_OTTempMon1SpeciesHigh], a
 
 	call GetBattleTowerChallengeLevel
 	ld [wBT_OTTempMon1Level], a
@@ -234,10 +218,8 @@ ExpandBattleTowerCompactMonToTemp:
 	ld a, BANK(wCurPartyLevel)
 	ldh [rWBK], a
 
-	ld a, [wBT_OTTempMon1]
-	ld [wCurSpecies], a
-	ld [wCurPartySpecies], a
-	call GetBaseData
+	ld hl, wBT_OTTempMon1
+	newfarcall GetRecordBaseData
 
 	ld a, [wBT_OTTempMon1Level]
 	ld [wCurPartyLevel], a
@@ -279,9 +261,9 @@ ExpandBattleTowerCompactMonToTemp:
 
 	ld a, [wNamedObjectIndex]
 	push af
-	ld a, [wBT_OTTempMon1]
-	ld [wNamedObjectIndex], a
-	call GetPokemonName
+	ld hl, wBT_OTTempMon1
+	newfarcall GetMonSpeciesWord
+	newfarcall GetSpeciesName
 	ld h, d
 	ld l, e
 	ld de, wBT_OTTempMon1Name
@@ -453,11 +435,8 @@ BattleTower_GenerateRandomPlayerParty:
 	push bc
 .find_unique_mon
 	call PickRandomBattleTowerCompactMon
-	ld c, a ; selected species
 	call .SelectedSpeciesAlreadyInPlayerTeam
 	jr c, .find_unique_mon
-
-	call ExpandBattleTowerCompactMonToTemp
 
 	ld hl, wPartySpecies
 	ld a, [wCurPartyMon]
@@ -505,37 +484,27 @@ BattleTower_GenerateRandomPlayerParty:
 	ret
 
 .SelectedSpeciesAlreadyInPlayerTeam:
-; Input c: selected species. Preserve b:hl so the compact pointer survives.
-	push hl
-	push bc
 	ld a, [wCurPartyMon]
 	and a
-	jr z, .not_found
-	ld b, a
-	ld hl, wPartySpecies
-
-.current_team_loop
-	ld a, [hli]
-	cp c
+	ret z
+	ld hl, wPartyMon1
+	ld de, PARTYMON_STRUCT_LENGTH
+.loop
+	push af
+	call BattleTowerSpeciesMatches
 	jr z, .found
-	dec b
-	jr nz, .current_team_loop
-
-.not_found
+	pop af
+	add hl, de
+	dec a
+	jr nz, .loop
 	and a
-	pop bc
-	pop hl
 	ret
-
 .found
+	pop af
 	scf
-	pop bc
-	pop hl
 	ret
 
 PickRandomBattleTowerCompactMon:
-; Return a: species, b: bank, hl: compact bt_mon entry. Preserve de, since
-; the caller keeps the wBT_OTTrainer write cursor there.
 	push de
 	call GetBattleTowerChallengePools
 	ld a, [hli] ; pool count for this challenge
@@ -563,7 +532,9 @@ PickRandomBattleTowerCompactMon:
 
 	ldh a, [hTempBank]
 	ld b, a
-	call GetFarByte
+	call ExpandBattleTowerCompactMonToTemp
+	ld hl, wBT_OTTempMon1
+	newfarcall GetMonSpeciesWord
 	pop de
 	ret
 

@@ -46,17 +46,10 @@ PrepareReserveKOForecast:
 	call CheckSwitchReserveHP
 	jr nc, .reject
 	newfarcall GetMonSpeciesWord
-	ld a, c
-	bit 0, b
-	jr z, .native
-	newfarcall GetExtendedSwitchEffects
-	bit SWITCH_IN_SUBSTITUTE_F - 8, b
-	jr nz, .reject
-	jr .item
-.native
-	cp DITTO
+	newfarcall GetSwitchInEffect
+	cp SWITCH_IN_SUBSTITUTE
 	jr z, .reject
-	cp MIMIKYU
+	cp SWITCH_IN_IMPOSTER
 	jr z, .reject
 
 .item

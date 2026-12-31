@@ -51,17 +51,9 @@ GetRecordBaseData::
 	pop bc
 	ret
 
-GetIncomingSpeciesHigh::
-	ld a, [wScriptedWildSpeciesHigh]
-	push hl
-	ld hl, wGiftSpeciesHigh
-	or [hl]
-	pop hl
-	ret
-
 GetIncomingSpeciesBaseData::
 	push bc
-	call GetIncomingSpeciesHigh
+	ld a, [wCurPartySpeciesHigh]
 	ld b, a
 	ld a, [wCurPartySpecies]
 	ld c, a
@@ -94,6 +86,40 @@ LoadShortRecordSpecies:
 	pop bc
 	ret
 
+GetSpeciesBaseDataPointer:
+	ld a, c
+	bit 0, b
+	jr nz, .expanded
+	dec a
+	ld hl, BaseData
+	ld bc, BASE_DATA_SIZE
+	call AddNTimes
+	ld a, BANK(BaseData)
+	ret
+.expanded
+	ld e, EXT_BASE_DATA
+	call GetExtendedPointer
+	ld h, d
+	ld l, e
+	ret
+
+GetSpeciesGenderRatio::
+	call GetSpeciesBaseDataPointer
+	ld de, BASE_GENDER
+	add hl, de
+	jp GetFarByte
+
+GetSpeciesTypes::
+	push bc
+	call GetSpeciesBaseDataPointer
+	ld de, BASE_TYPES
+	add hl, de
+	call GetFarWord
+	ld d, h
+	ld e, l
+	pop bc
+	ret
+
 GetSpeciesBaseData::
 	ld a, c
 	ld [wCurSpecies], a
@@ -102,11 +128,7 @@ GetSpeciesBaseData::
 	push hl
 	push de
 	push bc
-	ld a, c
-	ld e, EXT_BASE_DATA
-	call GetExtendedPointer
-	ld h, d
-	ld l, e
+	call GetSpeciesBaseDataPointer
 	ld de, wCurBaseData
 	ld bc, BASE_DATA_SIZE
 	call FarCopyBytes
@@ -169,38 +191,116 @@ GetExtendedPointer::
 	pop hl
 	ret
 
-GetExtendedLearnset::
+GetSpeciesEvosAttacks::
+	ld a, c
+	bit 0, b
+	jr nz, .expanded
+	dec bc
+	ld hl, EvosAttacksPointers
+	add hl, bc
+	add hl, bc
+	ld a, BANK(EvosAttacksPointers)
+	call GetFarWord
+	ld b, BANK("Evolutions and Attacks")
+	ret
+.expanded
 	push de
 	ld e, EXT_LEARNSET
 	call GetExtendedPointer
 	ld h, d
 	ld l, e
 	ld b, a
-	ld [wLearnsetBank], a
 	pop de
 	ret
 
-GetExtendedEvolution::
-	push hl
-	push de
-	ld e, EXT_EVOLUTION
-	call GetExtendedField
-	ld a, [hli]
-	ld c, [hl]
+SpeciesEvolvesWithItem::
+	push af
+	call GetSpeciesEvosAttacks
+.loop
+	ld a, b
+	call GetFarByte
+	and a
+	jr z, .none
 	inc hl
-	ld b, [hl]
-	pop de
-	pop hl
+	and $7f
+	cp EVOLVE_ITEM
+	jr z, .item
+	cp EVOLVE_STAT
+	jr nz, .skip
+	inc hl
+.skip
+	inc hl
+	inc hl
+	jr .loop
+.item
+	ld a, b
+	call GetFarByte
+	ld c, a
+	pop af
+	cp c
+	jr z, .found
+	push af
+	jr .skip
+.none
+	pop af
+	xor a
+	ret
+.found
+	ld a, 1
 	ret
 
-CheckExtendedEvolutionItem::
-	ld d, a
-	ld a, [wCurItem]
-	or EXT_EVOLVE_ITEM
-	cp d
-	ld a, 1
+GetSpeciesLearnset::
+	call GetSpeciesEvosAttacks
+	ld a, b
+	ld [wLearnsetBank], a
+.loop
+	ld a, b
+	call GetFarByte
+	inc hl
+	and a
 	ret z
-	xor a
+	and $7f
+	cp EVOLVE_STAT
+	jr nz, .skip
+	inc hl
+.skip
+	inc hl
+	inc hl
+	jr .loop
+
+GetFirstSpeciesEvolution::
+	push de
+	push hl
+	call GetSpeciesEvosAttacks
+	ld a, b
+	call GetFarByte
+	ld de, 0
+	ld c, a
+	and a
+	jr z, .done
+	inc hl
+	ld a, b
+	call GetFarByte
+	ld e, a
+	ld a, c
+	rlca
+	and 1
+	ld d, a
+	ld a, c
+	and $7f
+	cp EVOLVE_ITEM
+	jr nz, .target
+	set 7, e
+.target
+	inc hl
+	ld a, b
+	call GetFarByte
+	ld c, a
+.done
+	ld b, d
+	ld a, e
+	pop hl
+	pop de
 	ret
 
 GetExtendedHatchSpecies::
@@ -215,36 +315,9 @@ GetExtendedHatchSpecies::
 	pop hl
 	ret
 
-CheckExtendedAbility::
-	push hl
-	push de
-	push bc
-	ld e, EXT_ABILITY_FLAGS
-	call GetExtendedField
-	ld e, c
-	ld d, 0
-	ld b, CHECK_FLAG
-	call FlagAction
-	pop bc
-	pop de
-	pop hl
-	ret z
-	scf
-	ret
-
-GetExtendedSwitchEffects::
-	push hl
-	push de
-	ld e, EXT_SWITCH_EFFECTS
-	call GetExtendedField
-	ld a, [hli]
-	ld b, [hl]
-	pop de
-	pop hl
-	ret
-
 GetIncomingSpeciesName::
-	call GetIncomingSpeciesHigh
+	ld a, [wCurPartySpeciesHigh]
+	and a
 	jp z, GetPokemonName
 	ld a, [wCurPartySpecies]
 GetExtendedSpeciesName::
@@ -297,8 +370,17 @@ CheckEnemyCaught::
 	dec a
 	jp CheckCaughtMon
 
+MarkEnemySeen::
+	call GetEnemySpecies
+	bit 0, b
+	ld a, c
+	jp nz, SetExpandedSeenMon
+	dec a
+	jp SetSeenMon
+
 MarkEnemyCaught::
 	call GetEnemySpecies
+MarkSpeciesCaught::
 	bit 0, b
 	ld a, c
 	jp nz, SetExpandedSeenAndCaughtMon
@@ -337,6 +419,7 @@ PlayDexMonCry::
 
 GetDexMonFrontpic::
 	ld a, [wExpandedDex]
+GetSpeciesFrontpic::
 	and a
 	jr nz, .expanded
 	predef GetMonFrontpic
@@ -347,6 +430,7 @@ GetDexMonFrontpic::
 
 GetDexMonBackpic::
 	ld a, [wExpandedDex]
+GetSpeciesBackpic::
 	and a
 	jr nz, .expanded
 	predef GetMonBackpic
@@ -617,9 +701,10 @@ PlayEnemyBattleCry::
 	jp PlayStereoCry
 
 PlayPlayerBattleCry::
-	ld a, [wBattleMonSpeciesHigh]
-	and a
-	ld a, [wBattleMonSpecies]
+	call GetPlayerSpecies
+PlaySpeciesStereoCry::
+	bit 0, b
+	ld a, c
 	jr nz, PlayExtendedSpeciesCry
 	jp PlayStereoCry
 
@@ -787,24 +872,11 @@ SpeciesHasEvolution::
 	ld a, c
 	and a
 	ret z
-	bit 0, b
-	jr nz, .expanded
 	push hl
-	dec a
-	ld c, a
-	ld b, 0
-	ld hl, EvosAttacksPointers
-	add hl, bc
-	add hl, bc
-	ld a, BANK(EvosAttacksPointers)
-	call GetFarWord
-	ld a, BANK("Evolutions and Attacks")
+	call GetSpeciesEvosAttacks
+	ld a, b
 	call GetFarByte
 	pop hl
-	jr .check
-.expanded
-	call GetExtendedEvolution
-.check
 	and a
 	ret z
 	scf

@@ -1,6 +1,6 @@
 MACRO bt_mon
-	assert \1 >= 1 && \1 <= NUM_POKEMON, "Compact Battle Tower pool requires a native species ID"
-	db \1 ; species
+	assert (\1 >= 1 && \1 <= NUM_POKEMON) || (\1 >= $101 && \1 <= $100 + NUM_EXTENDED_SPECIES)
+	dw \1
 	db \2 ; item
 	db \3, \4, \5, \6 ; moves
 ENDM

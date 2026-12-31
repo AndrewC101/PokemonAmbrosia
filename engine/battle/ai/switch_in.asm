@@ -275,8 +275,7 @@ GetUsefulDefensiveEffects:
 	ld a, [wPlayerSubStatus4]
 	bit SUBSTATUS_SUBSTITUTE, a
 	jr nz, .screens_only
-	call GetNativePlayerSpecies
-	newfarcall HasClearBody
+	newfarcall PlayerHasClearBody
 	jr c, .screens_only
 	ld a, b
 	or c
@@ -291,14 +290,9 @@ ScoreDefensiveSwitchIn:
 	push de
 	newfarcall GetMonSpeciesWord
 	pop de
-	bit 0, b
-	ld a, c
-	jr nz, .expanded
-	call GetDefensiveSwitchInEffects
-	jr .effect
-.expanded
-	newfarcall GetExtendedSwitchEffects
-.effect
+	newfarcall GetSwitchInEffect
+	cp SWITCH_IN_IMPOSTER
+	jr nc, .reject
 	and e
 	ret z
 	call CheckSwitchReserveHP
@@ -335,24 +329,7 @@ ScoreDefensiveSwitchIn:
 GetSwitchReserveTypes:
 	push hl
 	newfarcall GetMonSpeciesWord
-	ld a, c
-	bit 0, b
-	jr nz, .expanded
-	ld hl, BaseData + BASE_TYPES
-	ld bc, BASE_DATA_SIZE
-	dec a
-	call AddNTimes
-	ld a, BANK(BaseData)
-	jr .read
-.expanded
-	ld e, EXT_BASE_DATA
-	newfarcall GetExtendedPointer
-	ld hl, BASE_TYPES
-	add hl, de
-.read
-	call GetFarWord
-	ld d, h
-	ld e, l
+	newfarcall GetSpeciesTypes
 	pop hl
 	ret
 
@@ -438,12 +415,8 @@ GetIncomingTypeMatchup:
 	newfarcall DoesSpeciesWordHaveTypeAbilityImmunity
 	pop bc
 	jr c, .immune
-	bit 0, b
-	jr z, .check_chart
-	ld c, 0
-.check_chart
 	pop af
-	newfarcall CheckMatchupAgainstSpeciesInC
+	newfarcall CheckMatchupAgainstSpecies
 	pop af
 	call GetSwitchMoveTypeMatchup
 	jr .done
@@ -629,7 +602,7 @@ GetSwitchHazardDamage:
 	jr z, .no_damage
 	push bc
 	newfarcall GetMonSpeciesWord
-	call HasSpikesImmunity
+	newfarcall HasSpikesImmunity
 	pop bc
 	jr c, .no_damage
 	jr DivideHPByEight

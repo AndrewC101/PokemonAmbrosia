@@ -185,6 +185,7 @@ DoNPCTrade:
 	ld a, [wOTTrademonSpecies]
 	ld [wCurPartySpecies], a
 	xor a
+	ld [wCurPartySpeciesHigh], a
 	ld [wMonType], a ; PARTYMON
 	ld [wPokemonWithdrawDepositParameter], a ; REMOVE_PARTY
 	callfar RemoveMonFromParty

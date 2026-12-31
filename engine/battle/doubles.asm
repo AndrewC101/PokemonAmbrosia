@@ -184,8 +184,16 @@ DoublesQueueSlot:
 .parse_player
 	newfarcall ParsePlayerAction
 	jr nz, .player_menu
+	ld hl, wPlayerSubStatus3
+	bit SUBSTATUS_CHARGED, [hl]
+	jr z, .pick_target
+	ld hl, wDoublesTargets
+	call DoublesActorField
+	jr .player_priority
+.pick_target
 	newfarcall DoublesPickPlayerTarget
 	jr nc, .player_menu
+.player_priority
 	push af
 	ld a, [wCurPlayerMove]
 	newfarcall GetPlayerMovePriority
@@ -383,7 +391,15 @@ DoublesExecuteAction:
 	call DoublesSlotAlive
 	jr c, .target
 	newfarcall DoublesIsAllySlot
+	jr nz, .other_foe
+	ld hl, wPlayerSubStatus3
+	bit SUBSTATUS_CHARGED, [hl]
 	ret z
+	ld a, [hl]
+	and ~(1 << SUBSTATUS_CHARGED | 1 << SUBSTATUS_FLYING | 1 << SUBSTATUS_UNDERGROUND)
+	ld [hl], a
+	jp DoublesSavePlayer
+.other_foe
 	xor 1
 	call DoublesSlotAlive
 	ret nc
@@ -1030,10 +1046,10 @@ DoublesActiveSlotSpecies:
 	call DoublesSlotAlive
 	jr nc, .none
 	newfarcall DoublesReadPictureKey
-	bit 0, b
-	ret z
+	ld c, a
+	ret
 .none
-	xor a
+	ld bc, 0
 	ret
 
 DoublesTurnForSlot:

@@ -195,6 +195,7 @@ sBattleTowerRandomTeamLongestStreak:: dw
 
 ; Separate history for the longer format; appending it keeps old save addresses fixed.
 sBTTrainers3v3:: ds BATTLETOWER_3V3_BATTLE_COUNT
+sBTMonHistoryHigh:: ds 2 * BATTLETOWER_PARTY_LENGTH
 
 
 SECTION "PokeDB Bank 1", SRAM

@@ -1,56 +1,57 @@
 PreviewReserveEntry:
-	ld a, [wEnemyMonSpeciesHigh]
-	and a
-	jr z, .native
-	ld a, [wEnemyMonSpecies]
-	newfarcall GetExtendedSwitchEffects
-	bit SWITCH_IN_TRICK_ROOM_F, a
-	jp nz, PreviewReserveTrickRoom
-	bit SWITCH_IN_STEALTH_ROCK_F, a
-	jr nz, .stealth_rock
-	bit SWITCH_IN_SPECIAL_DEFENSE_UP_F - 8, b
-	jr nz, .special_defense
-	bit SWITCH_IN_SPECIAL_ATTACK_UP_F, a
-	jr nz, .special_attack
-	bit SWITCH_IN_SPEED_UP_F, a
-	jr nz, .speed
-	jr .defensive_effects
-.native
-	ld a, [wEnemyMonSpecies]
+	newfarcall GetEnemySpecies
+	newfarcall GetSwitchInEffect
+	ld c, a
 	ld hl, ReserveEntryWeather
 	ld de, 2
 	call IsInArray
-	jr nc, .species
+	jr nc, .effect
 	inc hl
 	ld a, [hl]
 	ld b, 255
+	push bc
 	newfarcall TryStartBattleWeather
-.species
-	ld a, [wEnemyMonSpecies]
-	cp RAYQUAZA
+	pop bc
+.effect
+	ld a, c
+	cp SWITCH_IN_IMPOSTER
+	jr c, .defensive_effects
+	cp SWITCH_IN_DEFOG
 	jp z, PreviewReserveDefog
-	cp VAPOREON
-	jp z, PreviewReserveDefog
-	cp WEEZING
+	cp SWITCH_IN_HAZE
 	jp z, PreviewReserveHaze
-	cp ZYGARDE
-	jp z, PreviewReserveHaze
-	cp REUNICLUS
+	cp SWITCH_IN_TRICK_ROOM
 	jp z, PreviewReserveTrickRoom
-	cp AEGISLASH
+	cp SWITCH_IN_STEALTH_ROCK
+	jr z, .stealth_rock
+	cp SWITCH_IN_DEFENSE_MODE
 	jr z, .aegislash
-	cp SCOLIPEDE
+	cp SWITCH_IN_SPEED_TOXIC_SPIKES
 	jr z, .speed
-	cp POLITOED
+	cp SWITCH_IN_SPEED_UP
+	jr z, .speed
+	cp SWITCH_IN_RAIN_SP_DEF
 	jr z, .special_defense
-	cp UMBREON
+	cp SWITCH_IN_TAUNT_SP_DEF
 	jr z, .special_defense
-	cp DARKRAI
+	cp SWITCH_IN_SPECIAL_DEFENSE_UP
+	jr z, .special_defense
+	cp SWITCH_IN_TAUNT_SP_ATK
 	jr z, .special_attack
-	newfarcall GetSwitchInStatBoost
-	jr c, .boost
-	ld a, [wEnemyMonSpecies]
-	call GetDefensiveSwitchInEffects
+	cp SWITCH_IN_SPECIAL_ATTACK_UP
+	jr z, .special_attack
+	cp SWITCH_IN_DEFENSE_UP
+	ld a, DEFENSE
+	jr z, .boost
+	ld a, c
+	cp SWITCH_IN_ATTACK_UP
+	ld a, ATTACK
+	jr z, .boost
+	ld a, c
+	cp SWITCH_IN_EVASION_UP
+	ret nz
+	ld a, EVASION
+	jr .boost
 .defensive_effects
 	ld b, a
 	and SWITCH_IN_ATTACK_DOWN | SWITCH_IN_SPECIAL_ATTACK_DOWN
@@ -88,8 +89,7 @@ PreviewReserveEntry:
 	jr ApplyReserveStatStages
 .drop
 	push bc
-	call GetNativePlayerSpecies
-	newfarcall HasClearBody
+	newfarcall PlayerHasClearBody
 	pop bc
 	ret c
 	ld a, [wPlayerSubStatus4]
@@ -159,14 +159,12 @@ PreviewReserveTrickRoom:
 	newfarjp TrySetSwitchInTrickRoom
 
 ReserveEntryWeather:
-	db KYOGRE, WEATHER_RAIN
-	db POLITOED, WEATHER_RAIN
-	db GROUDON, WEATHER_SUN
-	db CHARIZARD, WEATHER_SUN
-	db TYRANITAR, WEATHER_SANDSTORM
-	db GLISCOR, WEATHER_SANDSTORM
-	db ABOMASNOW, WEATHER_HAIL
-	db ARTICUNO, WEATHER_HAIL
+	db SWITCH_IN_RAIN, WEATHER_RAIN
+	db SWITCH_IN_RAIN_SP_DEF, WEATHER_RAIN
+	db SWITCH_IN_SUN, WEATHER_SUN
+	db SWITCH_IN_SAND, WEATHER_SANDSTORM
+	db SWITCH_IN_HAIL_SEED, WEATHER_HAIL
+	db SWITCH_IN_HAIL, WEATHER_HAIL
 	db -1
 
 AddForecastWeatherChip:

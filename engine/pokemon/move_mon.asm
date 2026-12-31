@@ -185,7 +185,8 @@ endr
 	jr .initializeDVs
 
 .registerpokedex
-	newfarcall GetIncomingSpeciesHigh
+	ld a, [wCurPartySpeciesHigh]
+	and a
 	jr z, .register_native
 	newfarcall RecordIncomingExtendedCaught
 	jr .registered
@@ -236,7 +237,8 @@ endr
 ;	jr .initializeDVs
 
 ;.checkPikachu
-	newfarcall GetIncomingSpeciesHigh
+	ld a, [wCurPartySpeciesHigh]
+	and a
 	jr nz, .random
     ld a, [wCurPartySpecies]
     cp PIKACHU
@@ -302,7 +304,7 @@ endr
 	; Status
 	ld [de], a
 	inc de
-	ld a, [wGiftSpeciesHigh]
+	ld a, [wCurPartySpeciesHigh]
 	ld [de], a
 	inc de
 
@@ -367,7 +369,7 @@ endr
 	ld [de], a
 	inc de
 	inc hl
-	ld a, [wEnemyMonSpeciesHigh]
+	ld a, [wCurPartySpeciesHigh]
 	ld [de], a
 	inc de
 	; Copy wEnemyMonHP
@@ -399,7 +401,8 @@ endr
 	ld a, [wMonType]
 	and $f
 	jr nz, .done
-	newfarcall GetIncomingSpeciesHigh
+	ld a, [wCurPartySpeciesHigh]
+	and a
 	jr nz, .done
 	ld a, [wCurPartySpecies]
 	cp UNOWN
@@ -857,7 +860,7 @@ SendMonIntoBox:
 	inc de
 	ld a, [wCurPartyLevel]
 	ld [de], a
-	ld a, [wScriptedWildSpeciesHigh]
+	ld a, [wCurPartySpeciesHigh]
 	ld [wBufferMonSpeciesHigh], a
 	and a
 	jr z, .register_native
@@ -896,12 +899,12 @@ GiveEgg::
 .room
 	ld a, [wCurPartySpecies]
 	ld c, a
-	ld a, [wGiftSpeciesHigh]
+	ld a, [wCurPartySpeciesHigh]
 	ld b, a
 	push bc
 	newfarcall GetHatchSpeciesWord
 	ld a, b
-	ld [wGiftSpeciesHigh], a
+	ld [wCurPartySpeciesHigh], a
 	ld a, c
 	ld [wCurPartySpecies], a
 
@@ -941,7 +944,7 @@ GiveEgg::
 	ld [de], a
 	pop bc
 	ld a, b
-	ld [wGiftSpeciesHigh], a
+	ld [wCurPartySpeciesHigh], a
 	ld a, c
 	ld [wCurPartySpecies], a
 	ret nc
@@ -954,7 +957,7 @@ GiveEgg::
 	ld [hl], a
 	ld bc, MON_SPECIES_HIGH
 	add hl, bc
-	ld a, [wGiftSpeciesHigh]
+	ld a, [wCurPartySpeciesHigh]
 	ld [hl], a
 	ld hl, wPartyCount
 	ld a, [hl]

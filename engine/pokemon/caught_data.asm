@@ -152,7 +152,7 @@ BuildGiftMonIntoStorage::
 	newfarcall GetIncomingSpeciesBaseData
 	ld a, [wCurPartySpecies]
 	ld [wBufferMonSpecies], a
-	ld a, [wGiftSpeciesHigh]
+	ld a, [wCurPartySpeciesHigh]
 	ld [wBufferMonSpeciesHigh], a
 
 	ld a, [wCurItem]
@@ -194,7 +194,7 @@ BuildGiftMonIntoStorage::
 	cp 2 percent
 	jr c, .shiny_dvs
 
-	ld a, [wGiftSpeciesHigh]
+	ld a, [wCurPartySpeciesHigh]
 	and a
 	jr nz, .random_dvs
 	ld a, [wCurPartySpecies]
@@ -277,7 +277,7 @@ BuildGiftMonIntoStorage::
 	call SetBoxmonOrEggmonCaughtData
 
 	newfarcall UpdateStorageBoxMonFromTemp
-	ld a, [wGiftSpeciesHigh]
+	ld a, [wCurPartySpeciesHigh]
 	and a
 	jr z, .register_native
 	newfarcall RecordIncomingExtendedCaught

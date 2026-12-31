@@ -50,22 +50,12 @@ TryEvolveCurPartyMon::
 	ret z
 	cp NUM_POKEMON + 1
 	ret nc
-	ld a, [wCurPartyMon]
-	ld hl, wPartyMon1SpeciesHigh
-	call GetPartyLocation
-	ld a, [hl]
-	and a
-	jp nz, TryEvolveExtendedMon
-	ld a, [wEvolutionOldSpecies]
-	dec a
-	ld b, 0
-	ld c, a
-	ld hl, EvosAttacksPointers
-	add hl, bc
-	add hl, bc
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
+	newfarcall GetSelectedPartySpecies
+	ld a, b
+	ld [wEvolutionSpeciesHigh], a
+	newfarcall GetSpeciesEvosAttacks
+	ld a, b
+	ld [wLearnsetBank], a
 
 	push hl
 	xor a
@@ -74,21 +64,24 @@ TryEvolveCurPartyMon::
 	pop hl
 
 .loop
-	ld a, [hli]
-	and a
-	ret z
-
+	call ReadLevelMoveByte
+	inc hl
 	ld b, a
-
+	rlca
+	and 1
+	ld [wEvolutionTargetHigh], a
+	ld a, b
+	and $7f
+	ret z
+	ld b, a
 	cp EVOLVE_TRADE
-	jr z, .trade
+	jp z, .trade
 
 	ld a, [wLinkMode]
 	and a
 	jp nz, .dont_evolve_2
 
 	ld a, b
-	and $7f
 	cp EVOLVE_ITEM
 	jp z, .item
 
@@ -105,7 +98,7 @@ TryEvolveCurPartyMon::
 
 ; EVOLVE_STAT
 	ld a, [wTempMonLevel]
-	cp [hl]
+	call CompareEvolutionByte
 	jp c, .dont_evolve_1
 
 	call IsMonHoldingEverstone
@@ -125,11 +118,11 @@ TryEvolveCurPartyMon::
 	pop hl
 
 	inc hl
-	cp [hl]
+	call CompareEvolutionByte
 	jp nz, .dont_evolve_2
 
 	inc hl
-	jr .proceed
+	jp .proceed
 
 .happiness
 	ld a, [wTempMonHappiness]
@@ -139,7 +132,8 @@ TryEvolveCurPartyMon::
 	call IsMonHoldingEverstone
 	jp z, .dont_evolve_2
 
-	ld a, [hli]
+	call ReadLevelMoveByte
+	inc hl
 	cp TR_ANYTIME
 	jr z, .proceed
 	cp TR_MORNDAY
@@ -149,7 +143,7 @@ TryEvolveCurPartyMon::
 	ld a, [wTimeOfDay]
 	cp NITE_F
 	jp nz, .dont_evolve_3
-	jr .proceed
+	jp .proceed
 
 .happiness_daylight
 	ld a, [wTimeOfDay]
@@ -165,7 +159,8 @@ TryEvolveCurPartyMon::
 	call IsMonHoldingEverstone
 	jp z, .dont_evolve_2
 
-	ld a, [hli]
+	call ReadLevelMoveByte
+	inc hl
 	ld b, a
 	inc a
 	jr z, .proceed
@@ -184,20 +179,17 @@ TryEvolveCurPartyMon::
 
 .item
 	ld a, [wCurItem]
-	cp [hl]
+	call CompareEvolutionByte
 	jp nz, .dont_evolve_2
 	ld a, [wForceEvolution]
 	and a
 	jp z, .dont_evolve_2
 	inc hl
-	ld a, b
-	rlca
-	and 1
-	ld [wEvolutionTargetHigh], a
 	jr .proceed
 
 .level
-	ld a, [hli]
+	call ReadLevelMoveByte
+	inc hl
 	ld b, a
 	ld a, [wTempMonLevel]
 	cp b
@@ -206,7 +198,7 @@ TryEvolveCurPartyMon::
 	jp z, .dont_evolve_3
 
 .proceed
-	ld a, [hl]
+	call ReadLevelMoveByte
 	ld [wEvolutionNewSpecies], a
 .start_species_evolution:
 	ld a, [wTempMonLevel]
@@ -317,16 +309,13 @@ TryEvolveCurPartyMon::
 	; Move-learning UI touches generic species state; register the cached evo target.
 	ld a, [wEvolutionNewSpecies]
 	ld [wTempSpecies], a
+	ld c, a
+	ld a, [wEvolutionTargetHigh]
+	ld b, a
+	newfarcall MarkSpeciesCaught
 	ld a, [wEvolutionTargetHigh]
 	and a
-	jr z, .register_native
-	ld a, [wEvolutionNewSpecies]
-	newfarcall SetExpandedSeenAndCaughtMon
-	jr .skip_unown
-.register_native
-	ld a, [wEvolutionNewSpecies]
-	dec a
-	call SetSeenAndCaughtMon
+	jr nz, .skip_unown
 	ld a, [wEvolutionNewSpecies]
 	cp UNOWN
 	jr nz, .skip_unown
@@ -410,53 +399,12 @@ EvolvingText:
 	text_far _EvolvingText
 	text_end
 
-TryEvolveExtendedMon:
-	ld [wEvolutionSpeciesHigh], a
-	ld a, [wLinkMode]
-	and a
-	ret nz
-	call IsMonHoldingEverstone
-	ret z
-
-	xor a
-	ld [wMonType], a
-	predef CopyMonToTempMon
-
-	ld a, [wEvolutionOldSpecies]
-	newfarcall GetExtendedEvolution
-	and a
-	ret z
-	ld d, a
-	ld a, [wForceEvolution]
-	and a
-	jr nz, .stone
-	bit 7, d
-	ret nz
-	ld a, [wTempMonLevel]
-	cp d
-	ret c
-	jr .evolve
-.stone
-	ld a, d
-	newfarcall CheckExtendedEvolutionItem
-	and a
-	ret z
-.evolve
-	ld a, b
-	ld [wEvolutionTargetHigh], a
-	ld a, c
-	ld [wEvolutionNewSpecies], a
-	jp TryEvolveCurPartyMon.start_species_evolution
-
 GetEvolutionTargetName:
 	ld a, [wEvolutionTargetHigh]
-	and a
+	ld b, a
 	ld a, [wEvolutionNewSpecies]
-	jr nz, .expanded
-	ld [wNamedObjectIndex], a
-	jp GetPokemonName
-.expanded
-	newfarjp GetExtendedSpeciesName
+	ld c, a
+	newfarjp GetSpeciesName
 
 UpdateEvolutionNickname::
 	ld a, [wEvolutionSpeciesHigh]
@@ -494,39 +442,10 @@ UpdateEvolutionNickname::
 	ret
 
 LearnLevelMoves:
-	ld a, [wCurPartyMon]
-	ld hl, wPartyMon1SpeciesHigh
-	call GetPartyLocation
-	ld a, [hl]
-	and a
-	jr z, .native_learnset
-	ld a, [wCurPartyMon]
-	ld hl, wPartyMon1Species
-	call GetPartyLocation
-	ld a, [hl]
+	newfarcall GetSelectedPartySpecies
+	ld a, c
 	ld [wCurPartySpecies], a
-	newfarcall GetExtendedLearnset
-	jr .skip_evos
-.native_learnset
-	ld a, BANK(EvosAttacksPointers)
-	ld [wLearnsetBank], a
-	ld a, [wTempSpecies]
-	ld [wCurPartySpecies], a
-	dec a
-	ld b, 0
-	ld c, a
-	ld hl, EvosAttacksPointers
-	add hl, bc
-	add hl, bc
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-
-.skip_evos
-	call ReadLevelMoveByte
-	inc hl
-	and a
-	jr nz, .skip_evos
+	newfarcall GetSpeciesLearnset
 
 .find_move
 	call ReadLevelMoveByte
@@ -588,35 +507,15 @@ LearnLevelMoves:
 FillMoves:
 ; Fill in moves at de for wCurPartySpecies at wCurPartyLevel
 
-	newfarcall GetIncomingSpeciesHigh
+	ld a, [wCurPartySpeciesHigh]
 FillMovesForSpecies::
 	push hl
 	push de
 	push bc
-	and a
-	jr z, .native_learnset
+	ld b, a
 	ld a, [wCurPartySpecies]
-	newfarcall GetExtendedLearnset
-	jr .GoToAttacks
-.native_learnset
-	ld a, BANK(EvosAttacksPointers)
-	ld [wLearnsetBank], a
-	ld hl, EvosAttacksPointers
-	ld b, 0
-	ld a, [wCurPartySpecies]
-	dec a
-	add a
-	rl b
 	ld c, a
-	add hl, bc
-	ld a, [hli]
-	ld h, [hl]
-	ld l, a
-.GoToAttacks:
-	call ReadLevelMoveByte
-	inc hl
-	and a
-	jr nz, .GoToAttacks
+	newfarcall GetSpeciesLearnset
 	jr .GetLevel
 
 .NextMove:
@@ -709,6 +608,14 @@ FillMovesForSpecies::
 	pop hl
 	ret
 
+CompareEvolutionByte:
+	ld b, a
+	call ReadLevelMoveByte
+	ld c, a
+	ld a, b
+	cp c
+	ret
+
 ReadLevelMoveByte:
 	ld a, [wLearnsetBank]
 	jp GetFarByte
@@ -750,8 +657,8 @@ GetPreEvolution:
 	and a
 	jr z, .no_evolve ; If we jump, this Pokemon does not evolve into wCurPartySpecies.
 	inc hl
-	cp EVOLVE_ITEM_EXT
-	jr z, .skip_extended
+	bit 7, a
+	jr nz, .skip_extended
 	cp EVOLVE_STAT ; This evolution type has the extra parameter of stat comparison.
 	jr nz, .not_dialga
 	inc hl

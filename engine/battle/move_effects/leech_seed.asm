@@ -19,7 +19,8 @@ BattleCommand_LeechSeed:
 	ld a, [de]
 	ld b, a
 	ld c, [hl]
-	call GetOpposingMon
+	ldh a, [hBattleTurn]
+	xor 1
 	newfarcall LeechSeedTargetLevelTooHigh
 	jr c, .level_too_high
 

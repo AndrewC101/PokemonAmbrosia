@@ -17,124 +17,6 @@ SubstituteImmuneEffects:
 	db EFFECT_BURN
 	db $FF
 
-; Shared battle/AI ability-immunity data lives here for bank-space reasons.
-AI_LevitatePokemon:
-    db GASTLY
-    db HAUNTER
-    db GENGAR
-    db MISDREAVUS
-    db MISMAGIUS
-    db WEEZING
-    db LATIAS
-    db LATIOS
-    db ROTOM
-    db UNOWN
-    db HYDREIGON
-    db NOWN
-    db $FF
-
-AI_WaterAbsorbPokemon:
-    db MUDKIP
-    db MARSHTOMP
-    db SWAMPERT
-    db VAPOREON
-    db POLIWAG
-    db POLIWHIRL
-    db POLIWRATH
-    db POLITOED
-    db LAPRAS
-    db $FF
-
-AI_VoltAbsorbPokemon:
-    db ELECTABUZZ
-    db ELECTIVIRE
-    db ZAPDOS
-    db JOLTEON
-    db ARCTOZOLT
-    db PIKACHU
-    db RAICHU
-    db MAREEP
-    db FLAAFFY
-    db AMPHAROS
-    db RAIKOU
-    db ROTOM
-    db $FF
-
-AI_FireAbsorbPokemon:
-    db MAGMAR
-    db MAGMORTAR
-    db FLAREON
-    db MOLTRES
-    db VULPIX
-    db NINETALES
-    db HOUNDOUR
-    db HOUNDOOM
-    db LITWICK
-    db LAMPENT
-    db CHANDELURE
-    db LARVESTA
-    db VOLCARONA
-    db GROWLITHE
-    db ARCANINE
-    db $FF
-
-AI_SturdyPokemon:
-    db SKARMORY
-    db GEODUDE
-    db GRAVELER
-    db GOLEM
-    db MAGNEMITE
-    db MAGNETON
-    db MAGNEZONE
-    db ONIX
-    db STEELIX
-    db SQUIRTLE
-    db WARTORTLE
-    db BLASTOISE
-    db FERROSEED
-    db FERROTHORN
-    db WHIRLIPEDE
-    db LARVITAR
-    db PUPITAR
-    db HONEDGE
-    db DOUBLADE
-    db PINSIR
-    db SHELLDER
-    db CLOYSTER
-    db $FF
-
-AI_ClearBodyPokemon:
-    db TENTACOOL
-    db TENTACRUEL
-    db BELDUM
-    db METANG
-    db METAGROSS
-    db DIALGA
-    db ARCEUS
-    db REGIGIGAS
-    db VAPOREON
-    db MELTAN
-    db MELMETAL
-    db KYOGRE
-    db $FF
-
-AI_UberImmunePokemon:
-    db ARCEUS
-    db MEWTWO
-    db GIRATINA
-    db YVELTAL
-    db XERNEAS
-    db DIALGA
-    db PALKIA
-    db KYOGRE
-    db GROUDON
-    db RAYQUAZA
-    db LUGIA
-    db HO_OH
-    db REGIGIGAS
-    db ZYGARDE
-    db $FF
-
 AI_Basic:
 ; Don't do anything redundant:
 ;  -Using status-only moves if the player can't be statused
@@ -1079,8 +961,7 @@ AI_Smart_AlwaysHit:
 
 AI_Smart_AccuracyDown:
 ; discourage if enemy is immune to stat drops
-    call GetNativePlayerSpecies
-    call DoesPokemonHaveClearBody
+    newfarcall PlayerHasClearBody
 	jr c, .discourage
 
 ; discourage after player is at -3
@@ -1107,8 +988,7 @@ AI_Smart_AccuracyDown:
 
 AI_Smart_AttackDown:
 ; discourage if enemy is immune to stat drops
-    call GetNativePlayerSpecies
-    call DoesPokemonHaveClearBody
+    newfarcall PlayerHasClearBody
     jr c, .discourage
 
 	call ShouldAIBoost
@@ -1133,8 +1013,7 @@ AI_Smart_AttackDown:
 
 AI_Smart_SpeedDown:
 ; discourage if enemy is immune to stat drops
-    call GetNativePlayerSpecies
-    call DoesPokemonHaveClearBody
+    newfarcall PlayerHasClearBody
     jr c, .discourage
 
 	call ShouldAIBoost
@@ -1156,8 +1035,7 @@ AI_Smart_SpeedDown:
 
 AI_Smart_StatDown:
 ; discourage if enemy is immune to stat drops
-    call GetNativePlayerSpecies
-    call DoesPokemonHaveClearBody
+    newfarcall PlayerHasClearBody
     jr c, .discourage
 
 	call ShouldAIBoost
@@ -1506,7 +1384,7 @@ AI_Smart_LeechSeed:
 	ld b, a
 	ld a, [wBattleMonLevel]
 	ld c, a
-	call GetNativePlayerSpecies
+	xor a
 	call LeechSeedTargetLevelTooHigh
 	jr c, .discourage
 
@@ -1712,8 +1590,7 @@ AI_Smart_Paralyze:
 	ld a, [wBattleMonType2]
 	cp GROUND
 	jr z, .discourage
-    call GetNativePlayerSpecies
-    call DoesPokemonHaveVoltAbsorb
+    call PlayerHasVoltAbsorb
 	jr c, .discourage
 
 .glare
@@ -1804,8 +1681,7 @@ AI_Smart_ParalyzeHit:
 	ld a, [wBattleMonType2]
 	cp GROUND
 	jr z, .discourage
-    call GetNativePlayerSpecies
-    call DoesPokemonHaveVoltAbsorb
+    call PlayerHasVoltAbsorb
 	jr c, .discourage
 
 ; if they are not statused
@@ -1829,8 +1705,7 @@ AI_Smart_SpeedDownHit:
 	call DoesAIOutSpeedPlayer
 	ret c
 
-    call GetNativePlayerSpecies
-    call DoesPokemonHaveClearBody
+    newfarcall PlayerHasClearBody
 	jp c, StandardDiscourage
 
 	jp StandardEncourage
@@ -3945,8 +3820,7 @@ AI_Smart_Burn:
 	jr z, .discourage
 
 ; if enemy is immune to fire - discourage
-	call GetNativePlayerSpecies
-    call DoesPokemonHaveFireAbsorb
+	call PlayerHasFireAbsorb
     jp c, .discourage
 
 ; if enemy is immune to status discourage
@@ -4290,24 +4164,10 @@ DoesPlayerHaveIntactFocusSashOrSturdy:
     ret
 
 AIHasSturdy:
-	push bc
 	push hl
-	push de
-	newfarcall GetBattleSpecies
-	ld a, c
-	bit 0, b
-	jr nz, .extended
 	ld hl, AI_SturdyPokemon
-	ld de, 1
-	call IsInArray
-	jr .done
-.extended
-	ld c, EXT_STURDY_F
-	newfarcall CheckExtendedAbility
-.done
-	pop de
+	newfarcall BattleSideHasAbility
 	pop hl
-	pop bc
 	ret
 
 IsAIToxified:
@@ -5589,59 +5449,18 @@ IsSpecialDefenseMaxed:
     ret
 
 DoesPlayerHaveUberImmunity:
-	push bc
-	call GetNativeEnemySpecies
-	ld b, a
-	call GetNativePlayerSpecies
-	call DoesTargetHaveUberImmunity
-	pop bc
-	ret
+	xor a
+	newfarjp TargetHasUberImmunity
 
 DoesAIHaveUberImmunity:
-	push bc
-	call GetNativePlayerSpecies
-	ld b, a
-	call GetNativeEnemySpecies
-	call DoesTargetHaveUberImmunity
-	pop bc
-	ret
-
-DoesTargetHaveUberImmunity:
-	cp ARCEUS
-	jr z, .immune
-	push af
-	ld a, b
-	call IsPokemonUber
-	jr c, .user_is_uber
-	pop af
-	jp IsPokemonUber
-.user_is_uber
-	pop af
-	and a
-	ret
-.immune
-	scf
-	ret
-
-IsPokemonUber:
-    push hl
-    push de
-   	push bc
-   	ld hl, AI_UberImmunePokemon
-   	ld de, 1
-   	call IsInArray
-   	pop bc
-   	pop de
-   	pop hl
-   	jr c, .yes
-   	xor a
-   	ret
-.yes
-    scf
-    ret
+	ld a, 1
+	newfarjp TargetHasUberImmunity
 
 LeechSeedTargetLevelTooHigh:
-	call IsPokemonUber
+	push hl
+	ld hl, UberImmunePokemon
+	newfarcall BattleSideHasAbility
+	pop hl
 	ld a, b
 	jr c, .compare
 	add a
@@ -5653,22 +5472,18 @@ LeechSeedTargetLevelTooHigh:
 	and a
 	ret
 
-DoesPokemonHaveClearBody:
-    push hl
-    push de
-   	push bc
-   	ld hl, AI_ClearBodyPokemon
-   	ld de, 1
-   	call IsInArray
-   	pop bc
-   	pop de
-   	pop hl
-   	jr c, .yes
-   	xor a
-   	ret
-.yes
-    scf
-    ret
+PlayerHasVoltAbsorb:
+	push hl
+	ld hl, VoltAbsorbPokemon
+	jr PlayerHasAbility
+PlayerHasFireAbsorb:
+	push hl
+	ld hl, FireAbsorbPokemon
+PlayerHasAbility:
+	xor a
+	newfarcall BattleSideHasAbility
+	pop hl
+	ret
 
 BattleTargetHasTypeAbilityImmunity::
 	ldh a, [hBattleTurn]
@@ -5684,23 +5499,6 @@ BattleSideHasTypeAbilityImmunity::
 	pop bc
 	ret
 
-DoesSpeciesWordHaveTypeAbilityImmunity::
-	bit 0, b
-	jr nz, .expanded
-	ld b, a
-	jp DoesSpeciesHaveTypeAbilityImmunity
-.expanded
-	and TYPE_MASK
-	cp GROUND
-	jr z, CheckExtendedLevitate
-	and a
-	ret
-
-CheckExtendedLevitate::
-	ld a, c
-	ld c, EXT_LEVITATE_F
-	newfarjp CheckExtendedAbility
-
 ApplyBattleMoveTypeMatchupOverrides::
 	push hl
 	push de
@@ -5711,13 +5509,6 @@ ApplyBattleMoveTypeMatchupOverrides::
 	cp EFFECT_FREEZE_DRY
 	jr nz, .done
 
-	ld hl, wEnemyMonType1
-	ldh a, [hBattleTurn]
-	and a
-	jr z, .check_water
-	ld hl, wBattleMonType1
-
-.check_water
 	call ApplyFreezeDryTypeMatchup
 
 .done
@@ -5743,103 +5534,27 @@ ApplyFreezeDryTypeMatchup:
 	ld [wTypeMatchup], a
 	ret
 
-DoesSpeciesHaveTypeAbilityImmunity::
-; Return carry if species c is immune to move type b because of an
-; ability-like species mapping such as Levitate or Water Absorb.
+DoesSpeciesWordHaveTypeAbilityImmunity::
 	push hl
-	push de
-	push bc
-	ld a, b
 	and TYPE_MASK
+	ld hl, LevitatePokemon
 	cp GROUND
-	jr z, .levitate
+	jr z, .check
+	ld hl, WaterAbsorbPokemon
 	cp WATER
-	jr z, .water_absorb
+	jr z, .check
+	ld hl, VoltAbsorbPokemon
 	cp ELECTRIC
-	jr z, .volt_absorb
+	jr z, .check
+	ld hl, FireAbsorbPokemon
 	cp FIRE
-	jr z, .fire_absorb
+	jr z, .check
+	pop hl
 	and a
-	jr .done
-
-.levitate
-	ld a, c
-	ld hl, AI_LevitatePokemon
-	jr .check_table
-
-.water_absorb
-	ld a, c
-	ld hl, AI_WaterAbsorbPokemon
-	jr .check_table
-
-.volt_absorb
-	ld a, c
-	ld hl, AI_VoltAbsorbPokemon
-	jr .check_table
-
-.fire_absorb
-	ld a, c
-	ld hl, AI_FireAbsorbPokemon
-
-.check_table
-	ld de, 1
-	call IsInArray
-
-.done
-	pop bc
-	pop de
+	ret
+.check
+	newfarcall IsInSpeciesArray
 	pop hl
-	ret
-
-DoesPokemonHaveVoltAbsorb:
-	push hl
-	push de
-	push bc
-	ld b, ELECTRIC
-	ld c, a
-	call DoesSpeciesHaveTypeAbilityImmunity
-	pop bc
-	pop de
-	pop hl
-	jr c, .volt_absorb
-	xor a
-	ret
-.volt_absorb
-	scf
-	ret
-
-DoesPokemonHaveWaterAbsorb:
-	push hl
-	push de
-	push bc
-	ld b, WATER
-	ld c, a
-	call DoesSpeciesHaveTypeAbilityImmunity
-	pop bc
-	pop de
-	pop hl
-	jr c, .water_absorb
-	xor a
-	ret
-.water_absorb
-	scf
-	ret
-
-DoesPokemonHaveFireAbsorb:
-	push hl
-	push de
-	push bc
-	ld b, FIRE
-	ld c, a
-	call DoesSpeciesHaveTypeAbilityImmunity
-	pop bc
-	pop de
-	pop hl
-	jr c, .fire_absorb
-	xor a
-	ret
-.fire_absorb
-	scf
 	ret
 
 DoesEnemyMoveTypeTriggerPlayerAbilityImmunity:

@@ -302,19 +302,17 @@ ReadTrainerPartyPieces:
 
 ; species
 	xor a
-	ld [wGiftSpeciesHigh], a
+	ld [wCurPartySpeciesHigh], a
 	call GetNextTrainerDataByte
 	cp EGG
 	jr nz, .species
 	ld a, 1
-	ld [wGiftSpeciesHigh], a
+	ld [wCurPartySpeciesHigh], a
 	call GetNextTrainerDataByte
 .species
 	ld [wCurPartySpecies], a
 	push hl
-	ld a, [wGiftSpeciesHigh]
-	and a
-	call z, MaybeUpgradeScaledTrainerSpecies
+	call MaybeUpgradeScaledTrainerSpecies
 	call ApplyHardModeBossLevelBonus
 	pop hl
 	pop bc
@@ -325,7 +323,7 @@ ReadTrainerPartyPieces:
 	push hl
 	predef TryAddMonToParty
 	xor a
-	ld [wGiftSpeciesHigh], a
+	ld [wCurPartySpeciesHigh], a
 	pop hl
 
 ; nickname?
@@ -777,71 +775,79 @@ CurrentTrainerMonBlocksScaledEvolution:
 	ret
 
 ChooseScaledTrainerEvolution:
+	ld a, [wCurPartySpeciesHigh]
+	ld b, a
 	ld a, [wCurPartySpecies]
-	dec a
 	ld c, a
-	ld b, 0
-	ld hl, EvosAttacksPointers
-	add hl, bc
-	add hl, bc
-	ld a, BANK(EvosAttacksPointers)
-	call GetFarWord
-
-	ld a, [wCurPartyLevel]
-	ld c, a
-	xor a
-	ld d, a
-
+	newfarcall GetSpeciesEvosAttacks
+	ld de, 0
 .loop
 	call GetTrainerEvolutionByte
 	and a
 	jr z, .done
-	cp EVOLVE_ITEM_EXT
-	jr nz, .native_evo
-	inc hl
-	inc hl
-	jr .loop
-.native_evo
+	ld c, a
+	and $7f
 	cp EVOLVE_LEVEL
 	jr z, .level
 	cp EVOLVE_STAT
 	jr z, .stat
-	call GetTrainerEvolutionByte
-	ld b, 40
+	inc hl
+	ld a, 40
 	jr .species
-
-.level
-	call GetTrainerEvolutionByte
-	ld b, a
-	jr .species
-
 .stat
 	call GetTrainerEvolutionByte
-	ld b, a
-	call GetTrainerEvolutionByte ; skip the ATK/DEF comparison; trainer scaling always takes the highest species
-
+	inc hl
+	jr .species
+.level
+	call GetTrainerEvolutionByte
 .species
+	push hl
+	ld hl, wCurPartyLevel
+	cp [hl]
+	pop hl
+	jr z, .eligible
+	jr c, .eligible
+.skip
+	inc hl
+	jr .loop
+.eligible
+	ld a, c
+	and $7f
+	cp EVOLVE_LEVEL
+	jr z, .take_level
+	ld a, c
+	rlca
+	and 1
+	cp d
+	jr c, .skip
+	jr z, .same_page
+	ld d, a
+	ld e, 0
+.same_page
+	call GetTrainerEvolutionByte
+	cp e
+	jr c, .loop
+	ld e, a
+	jr .loop
+.take_level
+	ld a, c
+	rlca
+	and 1
+	ld d, a
 	call GetTrainerEvolutionByte
 	ld e, a
-	ld a, c
-	cp b
-	jr c, .loop
-	ld a, d
-	cp e
-	jr nc, .loop
-	ld d, e
-	jr .loop
-
 .done
-	ld a, d
+	ld a, e
 	and a
 	ret z
 	ld [wCurPartySpecies], a
+	ld a, d
+	ld [wCurPartySpeciesHigh], a
 	scf
 	ret
 
 GetTrainerEvolutionByte:
-	ld a, BANK("Evolutions and Attacks")
+	ld a, b
 	call GetFarByte
 	inc hl
 	ret
@@ -936,11 +942,17 @@ ReadPlayerPartyAsTrainerPartyPieces:
     push bc
 	ld a, [hl]
 	ld [wCurPartySpecies], a
+	ld de, MON_SPECIES_HIGH
+	add hl, de
+	ld a, [hl]
+	ld [wCurPartySpeciesHigh], a
 
 ; add to party
 	ld a, OTPARTYMON
 	ld [wMonType], a
 	predef TryAddMonToParty
+	xor a
+	ld [wCurPartySpeciesHigh], a
 
 ; dvs and stat exp
     pop bc
@@ -1492,7 +1504,7 @@ ReadCopyOfTrainerParty:
 		cp n
 		jp c, .items
 		ld a, [wOTPartyMon{d:n}SpeciesHigh]
-		ld [wGiftSpeciesHigh], a
+		ld [wCurPartySpeciesHigh], a
 		ld a, [wOTPartyMon{d:n}Species]
 		ld [wCurPartySpecies], a
 		ld a, [wOTPartyMon{d:n}Level]
@@ -1504,7 +1516,7 @@ ReadCopyOfTrainerParty:
 
 .items
 	xor a
-	ld [wGiftSpeciesHigh], a
+	ld [wCurPartySpeciesHigh], a
 
     ; items
     ld a, [wOTPartyMon1Item]

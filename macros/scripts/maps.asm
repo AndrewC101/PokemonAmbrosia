@@ -165,8 +165,16 @@ MACRO trainer
 ;\6: loss text
 ;\7: after-battle text
 	dw \3
-	db \1, \2
-	dw \4, \5, \6, \7
+	if \2 == FIELD_MON
+		assert (\1 >= 1 && \1 <= NUM_POKEMON) || (\1 >= $101 && \1 <= $100 + NUM_EXTENDED_SPECIES)
+		db LOW(\1), \2
+		dw \4
+		db \5, HIGH(\1)
+		dw \6, \7
+	else
+		db \1, \2
+		dw \4, \5, \6, \7
+	endc
 ENDM
 
 MACRO itemball

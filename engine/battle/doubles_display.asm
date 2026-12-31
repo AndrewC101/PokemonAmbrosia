@@ -368,22 +368,12 @@ DoublesLoadPictureTiles:
 	ld hl, sp + 9
 	bit DOUBLES_ENEMY_SLOT_F, [hl]
 	jr nz, .enemy
-	bit 0, b
-	jr nz, .back_expanded
-	predef GetMonBackpic
-	jr .finish
-.back_expanded
-	ld a, [wCurPartySpecies]
-	newfarcall GetExtendedBackpic
+	ld a, b
+	newfarcall GetSpeciesBackpic
 	jr .finish
 .enemy
-	bit 0, b
-	jr nz, .front_expanded
-	predef GetMonFrontpic
-	jr .finish
-.front_expanded
-	ld a, [wCurPartySpecies]
-	newfarcall GetExtendedFrontpic
+	ld a, b
+	newfarcall GetSpeciesFrontpic
 .finish
 	xor a
 	ldh [rVBK], a

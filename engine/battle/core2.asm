@@ -445,42 +445,18 @@ PlayBoostAnimation:
     call PlayAnimationIfNeeded
     ret
 
-CoreClearBodyPokemon:
-    db TENTACOOL
-    db TENTACRUEL
-    db BELDUM
-    db METANG
-    db METAGROSS
-    db DIALGA
-    db ARCEUS
-    db REGIGIGAS
-    db VAPOREON
-    db MELTAN
-    db MELMETAL
-    db KYOGRE
-    db -1
-
 PlayDropAnimation:
 	ldh a, [hBattleTurn]
+	xor 1
+	ld hl, ClearBodyPokemon
+	newfarcall BattleSideHasAbility
+	ret c
+	ldh a, [hBattleTurn]
 	and a
-	call GetNativeEnemySpecies
 	ld hl, wEnemySubStatus4
 	jr z, .gotSide
-	call GetNativePlayerSpecies
 	ld hl, wPlayerSubStatus4
-
 .gotSide
-    push hl
-    push de
-	push bc
-	ld hl, CoreClearBodyPokemon
-	ld de, 1
-	call IsInArray
-    pop bc
-	pop de
-	pop hl
-	ret c
-
     ld a, [hl]
 	bit SUBSTATUS_SUBSTITUTE, a
 	ret nz
@@ -1456,7 +1432,7 @@ CheckAmuletCoin:
 	ret
 
 ShadowTag:
-	call GetNativeEnemySpecies
+	newfarcall GetEnemySpecies
 	call HasShadowTag
 	ret z
 	ld hl, wEnemySubStatus5
@@ -1464,13 +1440,10 @@ ShadowTag:
 	ret
 
 HasShadowTag:
-	ld hl, .species
-	ld de, 1
-	call IsInArray
+	ld hl, ShadowTagPokemon
+	newfarcall IsInSpeciesArray
 	sbc a
 	ret
-.species
-	db CHANDELURE, GIRATINA, NOWN, VICTREEBEL, -1
 
 CheckEnemyShadowTag:
 	newfarcall IsDoublesBattle
@@ -1478,7 +1451,7 @@ CheckEnemyShadowTag:
 	ld a, DOUBLES_PLAYER_LEFT
 	jr CheckDoublesShadowTag
 .single
-	call GetNativePlayerSpecies
+	newfarcall GetPlayerSpecies
 	jr HasShadowTag
 
 CheckPlayerSwitchTrap:
@@ -1913,7 +1886,7 @@ LoadPlayerEffectiveAttack:
 	ld b, a
 	ld a, [wBattleMonStatus]
 	ld c, a
-	call GetNativePlayerSpecies
+	xor a
 	call LoadEffectiveAttack
 	pop bc
 	ret
@@ -1926,7 +1899,7 @@ LoadEnemyEffectiveAttack:
 	ld b, a
 	ld a, [wEnemyMonStatus]
 	ld c, a
-	call GetNativeEnemySpecies
+	ld a, 1
 	call LoadEffectiveAttack
 	pop bc
 	ret
@@ -1965,7 +1938,8 @@ LoadEffectiveAttack:
 	ld [de], a
 	pop af
 	push af
-	call DisplayMonHasGuts
+	ld hl, GutsPokemon
+	newfarcall BattleSideHasAbility
 	jr nc, .check_species_boost
 	ld a, c
 	and a
@@ -1976,6 +1950,7 @@ LoadEffectiveAttack:
 
 .check_species_boost
 	pop af
+	newfarcall GetBattleSpeciesNumber
 	cp MAWILE
 	jr z, .double_attack
 	cp AZUMARILL
@@ -2150,37 +2125,6 @@ ApplyHeldDefenseDisplayBoosts:
 .done
 	pop af
 	pop bc
-	ret
-
-DisplayMonHasGuts:
-	; Return carry if species a is in the canonical Guts ability table.
-	push hl
-	push de
-	push bc
-	ld c, a
-	ld hl, GutsPokemon
-.loop
-	ld a, BANK(GutsPokemon)
-	call GetFarByte
-	cp -1
-	jr z, .no
-	cp c
-	jr z, .yes
-	inc hl
-	jr .loop
-
-.no
-	pop bc
-	pop de
-	pop hl
-	and a
-	ret
-
-.yes
-	pop bc
-	pop de
-	pop hl
-	scf
 	ret
 
 DoesMonGetWeatherDefenseBoost:
@@ -3179,58 +3123,6 @@ BattleTargetHasDeathEffectImmunity:
 	ret
 
 BattleTargetHasUberImmunity:
-	push hl
-	push de
-	push bc
 	ldh a, [hBattleTurn]
-	and a
-	call GetNativePlayerSpecies
-	jr nz, .got_target
-	call GetNativeEnemySpecies
-.got_target
-	cp ARCEUS
-	jr z, .immune
-	push af
-	ldh a, [hBattleTurn]
-	and a
-	call GetNativeEnemySpecies
-	jr nz, .got_user
-	call GetNativePlayerSpecies
-.got_user
-	call .is_uber
-	jr c, .user_is_uber
-	pop af
-	call .is_uber
-	jr .done
-.user_is_uber
-	pop af
-	and a
-	jr .done
-.immune
-	scf
-.done
-	pop bc
-	pop de
-	pop hl
-	ret
-.is_uber
-	ld hl, UberImmunePokemon
-	ld de, 1
-	jp IsInArray
-
-UberImmunePokemon:
-	db ARCEUS
-	db MEWTWO
-	db GIRATINA
-	db YVELTAL
-	db XERNEAS
-	db DIALGA
-	db PALKIA
-	db KYOGRE
-	db GROUDON
-	db RAYQUAZA
-	db LUGIA
-	db HO_OH
-	db REGIGIGAS
-	db ZYGARDE
-	db -1
+	xor 1
+	newfarjp TargetHasUberImmunity

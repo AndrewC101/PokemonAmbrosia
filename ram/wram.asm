@@ -896,8 +896,9 @@ SECTION "Unused Map Buffer", WRAM0
 
 ; This was a buffer for map-related pointers in the 1997 G/S prototype.
 ; See wMapBuffer in pokegold-spaceworld's wram.asm.
-wUnusedMapBuffer:: ds 24
+wUnusedMapBuffer:: ds 23
 wUnusedMapBufferEnd::
+wCurPartySpeciesHigh:: db
 
 
 SECTION UNION "Overworld Map", WRAM0
@@ -1686,7 +1687,6 @@ NEXTU
 ; bill's pc
 wIconSpeciesHigh:: db
 wTempBattleMonSpeciesHigh:: db
-wGiftSpeciesHigh:: db
 
 NEXTU
 ; debug mon color picker

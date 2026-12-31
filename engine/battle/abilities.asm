@@ -1,299 +1,350 @@
-; there are other abilities not mentioned in this file
-; see battle/core SwitchInEffects for
-; drizzle, drought, air lock, sandstream, intimidate, download, intrepid sword, speed boost, prankster, swift swim, chlorophyl, sand rush, more...
-; see effect_commands for
-; sand veil, compound eyes, inner focus
+PUSHS
+SECTION "Species abilities", ROMX
 
-SturdyPokemon:
-    db SKARMORY
-    db GEODUDE
-    db GRAVELER
-    db GOLEM
-    db MAGNEMITE
-    db MAGNETON
-    db MAGNEZONE
-    db ONIX
-    db STEELIX
-    db SQUIRTLE
-    db WARTORTLE
-    db BLASTOISE
-    db FERROSEED
-    db FERROTHORN
-    db WHIRLIPEDE
-    db HONEDGE
-    db DOUBLADE
-    db PINSIR
-    db SHELLDER
-    db CLOYSTER
-    db -1
-
-SniperPokemon:
-    db TREECKO
-    db GROVYLE
-    db SCEPTILE
-    db SEADRA
-    db CROBAT
-    db -1
-
-SuperLuckPokemon:
-    db TREECKO
-    db GROVYLE
-    db SCEPTILE
-    db MEWTWO
-    db ALAKAZAM
-    db JOLTEON
-    db HONCHKROW
-    db WEAVILE
-    db BELLSPROUT
-    db SNEASLER
-    db -1
-
-RegeneratorPokemon:
-    db TENTACOOL
-    db TENTACRUEL
-    db HO_OH
-    db ZYGARDE
-    db VENUSAUR
-    db MEW
-    db -1
-
-SereneGracePokemon:
-    db CHANSEY
-    db BLISSEY
-    db FLAREON
-    db TOGEPI
-    db TOGETIC
-    db TOGEKISS
-    db SHAYMIN
-    db JOLTIK
-    db GALVANTULA
-    db -1
-
-RockHeadPokemon:
-    db AERODACTYL
-    db BAGON
-    db SHELGON
-    db SALAMENCE
-    db CHIMCHAR
-    db MONFERNO
-    db INFERNAPE
-    db HAWLUCHA
-    db MOLTRES
-    db REGIGIGAS
-    db ELECTABUZZ
-    db ELECTIVIRE
-    db URSALUNA
-    db ARCANINE
-    db -1
-
-GutsPokemon:
-    db STARLY
-    db STARAVIA
-    db STARAPTOR
-    db RATTATA
-    db RATICATE
-    db HERACROSS
-    db MACHOP
-    db MACHOKE
-    db MACHAMP
-    db TIMBURR
-    db GURDURR
-    db CONKELDURR
-    db TEDDIURSA
-    db URSARING
-    db URSALUNA
-    db BUNEARY
-    db LOPUNNY
-    db -1
-
-RivalryPokemon:
-    db NIDORAN_M
-    db NIDORINO
-    db NIDOKING
-    db NIDORAN_F
-    db NIDORINA
-    db NIDOQUEEN
-    db RALTS
-    db KIRLIA
-    db MILTANK
-    db -1
-
-MultiScalePokemon:
-    db DRATINI
-    db DRAGONAIR
-    db DRAGONITE
-    db LUGIA
-    db MILOTIC
-    db ARBOK
-    db -1
-
-ThickFatPokemon:
-    db SNORLAX
-    db SWINUB
-    db PILOSWINE
-    db MAMOSWINE
-    db PALKIA
-    db EXEGGCUTE
-    db EXEGGUTOR
-    db -1
-
-TechnicianPokemon:
-    db SCYTHER
-    db SCIZOR
-    db PAWNIARD
-    db BISHARP
-    db KINGAMBIT
-    db SHROOMISH
-    db BRELOOM
-    db BULBASAUR
-    db IVYSAUR
-    db VENUSAUR
-    db MARILL
-    db AZUMARILL
-    db -1
-
-ContactDamagePokemon:
-    db FERROSEED
-    db FERROTHORN
-    db GIBLE
-    db GABITE
-    db GARCHOMP
-    db DRILBUR
-    db EXCADRILL
-    db AERODACTYL
-    db CLOYSTER
-    db GROUDON
-    db -1
-
-ClearBodyPokemon:
-    db TENTACOOL
-    db TENTACRUEL
-    db VAPOREON
-    db BELDUM
-    db METANG
-    db METAGROSS
-    db DIALGA
-    db ARCEUS
-    db REGIGIGAS
-    db MELTAN
-    db MELMETAL
-    db KYOGRE
-    db -1
-
-SolidRockPokemon:
-    db RHYHORN
-    db RHYDON
-    db RHYPERIOR
-    db BELDUM
-    db METANG
-    db METAGROSS
-    db -1
-
-HasClearBody:
+BattleSideHasAbility::
 	push bc
-	push de
-	push hl
-	ld hl, ClearBodyPokemon
-	ld de, 1
-	call IsInArray
-	pop hl
-	pop de
+	newfarcall GetBattleSpecies
+	call IsInSpeciesArray
 	pop bc
 	ret
 
-PUSHS
-SECTION FRAGMENT "Battle Switch AI", ROMX
+IsInSpeciesArray::
+	push hl
+.loop
+	ld a, [hli]
+	cp -1
+	jr z, .miss
+	cp c
+	ld a, [hli]
+	jr nz, .loop
+	cp b
+	jr nz, .loop
+	pop hl
+	scf
+	ret
+.miss
+	pop hl
+	xor a
+	ret
 
-HasSpikesImmunity:
-	bit 0, b
-	jr z, .native
-	newfarcall HasCoreMagicGuard
-	ret c
-	newfarjp CheckExtendedLevitate
-.native
-	ld a, c
+HasSpikesImmunity::
+	ld hl, SpikesVulnerablePokemon
+	call IsInSpeciesArray
+	jr nc, .check
+	and a
+	ret
+.check
 	ld hl, SpikesImmunePokemon
-	ld de, 1
-	jp IsInArray
+	call IsInSpeciesArray
+	ret c
+	ld hl, LevitatePokemon
+	call IsInSpeciesArray
+	ret c
+HasCoreMagicGuard::
+	ld hl, MagicGuardPokemon
+	jr IsInSpeciesArray
+
+SpikesVulnerablePokemon:
+	dw YVELTAL, MIMIKYU, MILOTIC, RAPIDASH, -1
 
 SpikesImmunePokemon:
-    db CLEFAIRY
-    db CLEFABLE
-    db ABRA
-    db KADABRA
-    db ALAKAZAM
-    db ARCEUS
-    db SOLOSIS
-    db DUOSION
-    db REUNICLUS
-    db XERNEAS
-    db LOPUNNY
-    db GASTLY
-    db HAUNTER
-    db GENGAR
-    db MISDREAVUS
-    db MISMAGIUS
-    db WEEZING
-    db LATIAS
-    db LATIOS
-    db ROTOM
-    db MEW
-    db DEOXYS
-    db HYDREIGON
-    db UNOWN
-    db NOWN
-    db -1
+	dw MEW, -1
 
-GetDefensiveSwitchInEffects:
-	push bc
-	push de
+AI_SturdyPokemon:
+	dw LARVITAR, PUPITAR
+SturdyPokemon:
+	dw SKARMORY, GEODUDE, GRAVELER, GOLEM, MAGNEMITE, MAGNETON
+	dw MAGNEZONE, ONIX, STEELIX, SQUIRTLE, WARTORTLE, BLASTOISE
+	dw FERROSEED, FERROTHORN, WHIRLIPEDE, HONEDGE, DOUBLADE, PINSIR
+	dw SHELLDER, CLOYSTER, GOLEM_A
+	dw -1
+
+SniperPokemon:
+	dw TREECKO, GROVYLE, SCEPTILE, SEADRA, CROBAT, MANKEY
+	dw PRIMEAPE, ANNIHILAPE
+	dw -1
+
+SuperLuckPokemon:
+	dw TREECKO, GROVYLE, SCEPTILE, MEWTWO, ALAKAZAM, JOLTEON
+	dw HONCHKROW, WEAVILE, BELLSPROUT, SNEASLER
+	dw -1
+
+RegeneratorPokemon:
+	dw TENTACOOL, TENTACRUEL, HO_OH, ZYGARDE, VENUSAUR, MEW
+	dw JIRACHI, LOTAD, LOMBRE, LUDICOLO
+	dw -1
+
+SereneGracePokemon:
+	dw CHANSEY, BLISSEY, FLAREON, TOGEPI, TOGETIC, TOGEKISS
+	dw SHAYMIN, JOLTIK, GALVANTULA, JIRACHI
+	dw -1
+
+RockHeadPokemon:
+	dw AERODACTYL, BAGON, SHELGON, SALAMENCE, CHIMCHAR, MONFERNO
+	dw INFERNAPE, HAWLUCHA, MOLTRES, REGIGIGAS, ELECTABUZZ, ELECTIVIRE
+	dw URSALUNA, ARCANINE
+	dw -1
+
+BurnGutsPokemon:
+	dw POLIWRATH
+GutsPokemon:
+	dw STARLY, STARAVIA, STARAPTOR, RATTATA, RATICATE, HERACROSS
+	dw MACHOP, MACHOKE, MACHAMP, TIMBURR, GURDURR, CONKELDURR
+	dw TEDDIURSA, URSARING, URSALUNA, BUNEARY, LOPUNNY
+	dw -1
+
+RivalryPokemon:
+	dw NIDORAN_M, NIDORINO, NIDOKING, NIDORAN_F, NIDORINA, NIDOQUEEN
+	dw RALTS, KIRLIA, MILTANK
+	dw -1
+
+MultiScalePokemon:
+	dw DRATINI, DRAGONAIR, DRAGONITE, LUGIA, MILOTIC, ARBOK
+	dw TOTODILE, CROCONAW, FERALIGATR
+	dw -1
+
+ThickFatPokemon:
+	dw SNORLAX, SWINUB, PILOSWINE, MAMOSWINE, PALKIA, EXEGGCUTE
+	dw EXEGGUTOR, CHIKORITA, BAYLEEF, MEGANIUM, TORTERRA, GOODRA
+	dw -1
+
+TechnicianPokemon:
+	dw SCYTHER, SCIZOR, PAWNIARD, BISHARP, KINGAMBIT, SHROOMISH
+	dw BRELOOM, BULBASAUR, IVYSAUR, VENUSAUR, MARILL, AZUMARILL
+	dw PIPLUP, PRINPLUP
+	dw -1
+
+ContactDamagePokemon:
+	dw FERROSEED, FERROTHORN, GIBLE, GABITE, GARCHOMP, DRILBUR
+	dw EXCADRILL, AERODACTYL, CLOYSTER, GROUDON
+	dw -1
+
+ClearBodyPokemon:
+	dw TENTACOOL, TENTACRUEL, VAPOREON, BELDUM, METANG, METAGROSS
+	dw DIALGA, ARCEUS, REGIGIGAS, MELTAN, MELMETAL, KYOGRE
+	dw -1
+
+SolidRockPokemon:
+	dw RHYHORN, RHYDON, RHYPERIOR, BELDUM, METANG, METAGROSS
+	dw EMPOLEON
+	dw -1
+
+IronFistPokemon:
+	dw MELTAN, MELMETAL, METANG, METAGROSS, MACHOP, MACHOKE
+	dw MACHAMP, TIMBURR, GURDURR, CONKELDURR, BRELOOM, CHIMCHAR
+	dw MONFERNO, INFERNAPE, MANKEY, PRIMEAPE, ANNIHILAPE, GOLEM_A
+	dw -1
+
+CompoundEyesPokemon:
+	dw FROAKIE, FROGADIER, GRENINJA, YANMEGA, STARYU, STARMIE
+	dw HOOTHOOT, NOCTOWL, DEINO, ZWEILOUS, HYDREIGON, BLAZIKEN
+	dw -1
+
+AdaptabilityPokemon:
+	dw RATICATE, MEOWTH, PERSIAN, POLIWAG, POLIWHIRL, POLIWRATH
+	dw PINSIR, PORYGON, PORYGON2, PORYGONZ, EEVEE, VAPOREON
+	dw FLAREON, JOLTEON, ESPEON, UMBREON, SYLVEON, SLOWPOKE
+	dw SLOWBRO, CYNDAQUIL, QUILAVA, TYPHLOSION, TURTWIG, GROTLE
+	dw TORTERRA, TRAPINCH, VIBRAVA, FLYGON
+	dw -1
+
+MagicGuardPokemon:
+	dw CLEFAIRY, CLEFABLE, ABRA, KADABRA, ALAKAZAM, ARCEUS
+	dw SOLOSIS, DUOSION, REUNICLUS, XERNEAS, YVELTAL, LOPUNNY
+	dw DEOXYS, MIMIKYU, MISMAGIUS, MILOTIC, RAPIDASH, GOOMY
+	dw SLIGGOO, GOODRA
+	dw -1
+
+MoxiePokemon:
+	dw GYARADOS, DRACOVISH, HERACROSS, TAUROS, LARVITAR, PUPITAR
+	dw TYRANITAR
+	dw -1
+
+GrimNeighPokemon:
+	dw RAIKOU, GIRATINA, CHANDELURE, KINGDRA, CHARMANDER, CHARMELEON
+	dw CHARIZARD, SNIVY, SERVINE, SERPERIOR
+	dw -1
+
+SwiftSwimPokemon:
+	dw KINGDRA, POLIWRATH, LUDICOLO
+	dw -1
+
+ChlorophyllPokemon:
+	dw VENUSAUR, EXEGGCUTE, EXEGGUTOR
+	dw -1
+
+SandRushPokemon:
+	dw DRILBUR, EXCADRILL, GOLEM, TRAPINCH, VIBRAVA, FLYGON
+	dw -1
+
+SlushRushPokemon:
+	dw ARCTOZOLT
+	dw -1
+
+LevitatePokemon:
+	dw GASTLY, HAUNTER, GENGAR, MISDREAVUS, MISMAGIUS, WEEZING
+	dw LATIAS, LATIOS, ROTOM, UNOWN, HYDREIGON, NOWN
+	dw BALTOY, CLAYDOL, FLYGON, BRONZOR, BRONZONG, DREEPY
+	dw DRAKLOAK, DRAGAPULT
+	dw -1
+
+WaterAbsorbPokemon:
+	dw MUDKIP, MARSHTOMP, SWAMPERT, VAPOREON, POLIWAG, POLIWHIRL
+	dw POLIWRATH, POLITOED, LAPRAS
+	dw -1
+
+VoltAbsorbPokemon:
+	dw ELECTABUZZ, ELECTIVIRE, ZAPDOS, JOLTEON, ARCTOZOLT, PIKACHU
+	dw RAICHU, MAREEP, FLAAFFY, AMPHAROS, RAIKOU, ROTOM
+	dw -1
+
+FireAbsorbPokemon:
+	dw MAGMAR, MAGMORTAR, FLAREON, MOLTRES, VULPIX, NINETALES
+	dw HOUNDOUR, HOUNDOOM, LITWICK, LAMPENT, CHANDELURE, LARVESTA
+	dw VOLCARONA, GROWLITHE, ARCANINE
+	dw -1
+
+UberImmunePokemon:
+	dw ARCEUS, MEWTWO, GIRATINA, YVELTAL, XERNEAS, DIALGA
+	dw PALKIA, KYOGRE, GROUDON, RAYQUAZA, LUGIA, HO_OH
+	dw REGIGIGAS, ZYGARDE
+	dw -1
+
+FireBlastAccuracyPokemon:
+	dw MAGMORTAR, MAGMAR, VOLCARONA, NINETALES, TYPHLOSION
+	dw -1
+
+InstantSolarBeamPokemon:
+	dw SERPERIOR
+	dw -1
+
+PlayerHasClearBody::
 	push hl
-	ld hl, DefensiveSwitchInEffects
-	ld de, 2
-	call IsInArray
-	ld a, 0
-	jr nc, .done
-	inc hl
-	ld a, [hl]
-.done
+	ld hl, ClearBodyPokemon
+	xor a
+	call BattleSideHasAbility
 	pop hl
-	pop de
-	pop bc
 	ret
 
-DefensiveSwitchInEffects:
-	db SALAMENCE, SWITCH_IN_ATTACK_DOWN
-	db ARCANINE, SWITCH_IN_ATTACK_DOWN
-	db ARBOK, SWITCH_IN_ATTACK_DOWN
-	db TAUROS, SWITCH_IN_ATTACK_DOWN
-	db STARAPTOR, SWITCH_IN_ATTACK_DOWN
-	db MAWILE, SWITCH_IN_ATTACK_DOWN
-	db FLAREON, SWITCH_IN_SPECIAL_ATTACK_DOWN
-	db JYNX, SWITCH_IN_SPECIAL_ATTACK_DOWN
-	db MILTANK, SWITCH_IN_SPECIAL_ATTACK_DOWN
-	db LAPRAS, SWITCH_IN_SPECIAL_ATTACK_DOWN
-	db BAXCALIBUR, SWITCH_IN_SPECIAL_ATTACK_DOWN
-	db GALLADE, SWITCH_IN_REFLECT
-	db NINETALES_A, SWITCH_IN_REFLECT
-	db LATIOS, SWITCH_IN_REFLECT
-	db YVELTAL, SWITCH_IN_REFLECT
-	db AMPHAROS, SWITCH_IN_LIGHT_SCREEN
-	db ZAPDOS, SWITCH_IN_LIGHT_SCREEN
-	db GARDEVOIR, SWITCH_IN_LIGHT_SCREEN
-	db LATIAS, SWITCH_IN_LIGHT_SCREEN
-	db NINETALES, SWITCH_IN_LIGHT_SCREEN
-	db XERNEAS, SWITCH_IN_LIGHT_SCREEN
-	db MR__MIME, SWITCH_IN_REFLECT | SWITCH_IN_LIGHT_SCREEN
-	db -1
+GetSwitchInEffect::
+	push hl
+	push bc
+	newfarcall GetSpeciesTableRow
+	ld a, 0
+	jr nc, .done
+	ld hl, SwitchInEffectsBySpecies
+	add hl, bc
+	ld a, [hl]
+.done
+	pop bc
+	pop hl
+	ret
 
-POPS
+MACRO switch_in
+	REDEF _entry_effect = \1
+	shift
+	rept _NARG
+		DEF _entry_{d:\1} EQU _entry_effect
+		shift
+	endr
+ENDM
 
-PUSHS
-SECTION FRAGMENT "Delta Stream", ROMX
+	switch_in SWITCH_IN_ATTACK_DOWN, FERALIGATR, SALAMENCE, ARCANINE, ARBOK, TAUROS, STARAPTOR, MAWILE
+	switch_in SWITCH_IN_ATTACK_DOWN | SWITCH_IN_SPECIAL_ATTACK_DOWN, LITTEN, TORRACAT, INCINEROAR
+	switch_in SWITCH_IN_ATTACK_UP, ENTEI, LUCARIO, KINGAMBIT
+	switch_in SWITCH_IN_CURE_SEED, CELEBI
+	switch_in SWITCH_IN_DEFENSE_MODE, AEGISLASH
+	switch_in SWITCH_IN_DEFENSE_UP, SUICUNE, NOCTOWL, BLASTOISE
+	switch_in SWITCH_IN_DEFOG, RAYQUAZA, VAPOREON
+	switch_in SWITCH_IN_EVASION_UP, SNEASEL, WEAVILE, ZUBAT, GOLBAT, CROBAT
+	switch_in SWITCH_IN_HAIL, ARTICUNO
+	switch_in SWITCH_IN_HAIL_SEED, ABOMASNOW
+	switch_in SWITCH_IN_HAZE, WEEZING, ZYGARDE
+	switch_in SWITCH_IN_IMPOSTER, DITTO
+	switch_in SWITCH_IN_LEECH_SEED, WHIMSICOTT
+	switch_in SWITCH_IN_LIGHT_SCREEN, AMPHAROS, ZAPDOS, GARDEVOIR, LATIAS, NINETALES, XERNEAS
+	switch_in SWITCH_IN_NATURAL_CURE, STARMIE, SCEPTILE, CHANSEY, BLISSEY, SHAYMIN, TOGEKISS, MEW
+	switch_in SWITCH_IN_PERISH_SONG, FROSLASS
+	switch_in SWITCH_IN_RAIN, KYOGRE
+	switch_in SWITCH_IN_RAIN_SP_DEF, POLITOED
+	switch_in SWITCH_IN_RANDOM_STAT, EEVEE
+	switch_in SWITCH_IN_REFLECT, MEGANIUM, GALLADE, NINETALES_A, LATIOS, YVELTAL
+	switch_in SWITCH_IN_REFLECT | SWITCH_IN_LIGHT_SCREEN, MR__MIME
+	switch_in SWITCH_IN_SAFEGUARD, MOLTRES, ESPEON, POLTEGEIST, PALKIA
+	switch_in SWITCH_IN_SAFEGUARD_RANDOM_STAT, SMEARGLE
+	switch_in SWITCH_IN_SAND, TYRANITAR, GLISCOR
+	switch_in SWITCH_IN_SCREEN_BREAK, MEWTWO, DEOXYS, NOWN
+	switch_in SWITCH_IN_SPECIAL_ATTACK_DOWN, FLAREON, JYNX, MILTANK, LAPRAS, BAXCALIBUR
+	switch_in SWITCH_IN_SPECIAL_ATTACK_UP, HEATRAN, GENESECT, RAICHU, HOUNDOOM
+	switch_in SWITCH_IN_SPECIAL_DEFENSE_UP, EMPOLEON, CLEFABLE, SLOWPOKE, SLOWBRO
+	switch_in SWITCH_IN_SPEED_TOXIC_SPIKES, SCOLIPEDE
+	switch_in SWITCH_IN_SPEED_UP, TORCHIC, COMBUSKEN, BLAZIKEN, RAIKOU, YANMA, YANMEGA, PONYTA, RAPIDASH, VENIPEDE
+	switch_in SWITCH_IN_SPIKES, FERROTHORN, SKARMORY, STEELIX
+	switch_in SWITCH_IN_STEALTH_ROCK, CLAYDOL, DIALGA, NIDOKING, KLEAVOR
+	switch_in SWITCH_IN_SUBSTITUTE, DRAGAPULT, MIMIKYU
+	switch_in SWITCH_IN_SUN, GROUDON, CHARIZARD
+	switch_in SWITCH_IN_TAUNT, SNEASLER, HAWLUCHA, DEINO, ZWEILOUS, HYDREIGON
+	switch_in SWITCH_IN_TAUNT_SP_ATK, DARKRAI
+	switch_in SWITCH_IN_TAUNT_SP_DEF, UMBREON
+	switch_in SWITCH_IN_TOXIC_SPIKES, NIDOQUEEN, TENTACRUEL, VICTREEBEL
+	switch_in SWITCH_IN_TRICK_ROOM, BRONZONG, REUNICLUS
+
+SwitchInEffectsBySpecies:
+	for id, 1, $101 + NUM_EXTENDED_SPECIES
+		if id <= NUM_POKEMON || id > $100
+			if DEF(_entry_{d:id})
+				db _entry_{d:id}
+				PURGE _entry_{d:id}
+			else
+				db 0
+			endc
+		endc
+	endr
+	assert @ - SwitchInEffectsBySpecies == NUM_DEX_ENTRIES
+PURGE switch_in, _entry_effect
+
+TargetHasUberImmunity::
+	push hl
+	push bc
+	push af
+	newfarcall GetBattleSpecies
+	ld a, b
+	and a
+	jr nz, .check
+	ld a, c
+	cp ARCEUS
+	jr z, .immune
+.check
+	ld hl, UberImmunePokemon
+	call IsInSpeciesArray
+	jr nc, .miss
+	pop af
+	xor 1
+	call BattleSideHasAbility
+	ccf
+	jr .done
+.immune
+	pop af
+	scf
+	jr .done
+.miss
+	pop af
+	and a
+.done
+	pop bc
+	pop hl
+	ret
 
 DeltaStreamPokemon:
-    db RAYQUAZA
-    db -1
+	dw RAYQUAZA, -1
+
+ShadowTagPokemon:
+	dw CHANDELURE, GIRATINA, NOWN, VICTREEBEL, -1
+
+StrongWeatherBypassPokemon:
+	dw KYOGRE, GROUDON, RAYQUAZA, ARCEUS, -1
+
+INCLUDE "data/wild/flee_mons.asm"
 
 POPS
 
@@ -301,151 +352,12 @@ PUSHS
 SECTION FRAGMENT "Strong Weather", ROMX
 
 StrongWeatherProtectors:
-    db WEATHER_RAIN, KYOGRE
-    db WEATHER_SUN, GROUDON
-    db WEATHER_NONE, RAYQUAZA
-    db -1
-
-StrongWeatherBypassPokemon:
-    db KYOGRE
-    db GROUDON
-    db RAYQUAZA
-    db ARCEUS
-    db -1
+	db WEATHER_RAIN
+	dw KYOGRE
+	db WEATHER_SUN
+	dw GROUDON
+	db WEATHER_NONE
+	dw RAYQUAZA
+	db -1
 
 POPS
-
-IronFistPokemon:
-    db MELTAN
-    db MELMETAL
-    db METANG
-    db METAGROSS
-    db MACHOP
-    db MACHOKE
-    db MACHAMP
-    db TIMBURR
-    db GURDURR
-    db CONKELDURR
-    db BRELOOM
-    db CHIMCHAR
-    db MONFERNO
-    db INFERNAPE
-    db -1
-
-CompoundEyesPokemon:
-    db FROAKIE
-    db FROGADIER
-    db GRENINJA
-    db YANMEGA
-    db STARYU
-    db STARMIE
-    db HOOTHOOT
-    db NOCTOWL
-    db DEINO
-    db ZWEILOUS
-    db HYDREIGON
-    db -1
-
-AdaptabilityPokemon:
-    db RATICATE
-    db MEOWTH
-    db PERSIAN
-    db POLIWAG
-    db POLIWHIRL
-    db POLIWRATH
-    db PINSIR
-    db PORYGON
-    db PORYGON2
-    db PORYGONZ
-    db EEVEE
-    db VAPOREON
-    db FLAREON
-    db JOLTEON
-    db ESPEON
-    db UMBREON
-    db SYLVEON
-    db SLOWPOKE
-    db SLOWBRO
-    db -1
-
-; ======== NOT USED HERE ===========
-
-; the following abilities are here for reference
-; but the are actually defined in scoring.asm with prefix AI_
-; make changes there if you want to change these, but keep this in sync
-
-;LevitatePokemon:
-;    db GASTLY
-;    db HAUNTER
-;    db GENGAR
-;    db WEEZING
-;    db MISDREAVUS
-;    db MISMAGIUS
-;    db LATIAS
-;    db LATIOS
-;    db ROTOM
-;    db -1
-
-;WaterAbsorbPokemon:
-;    db MUDKIP
-;    db MARSHTOMP
-;    db SWAMPERT
-;    db VAPOREON
-;    db POLIWAG
-;    db POLIWHIRL
-;    db POLIWRATH
-;    db LAPRAS
-;    db -1
-
-;VoltAbsorbPokemon:
-;    db ELECTABUZZ
-;    db ELECTIVIRE
-;    db ZAPDOS
-;    db JOLTEON
-;    db ARCTOZOLT
-;    db PIKACHU
-;    db RAICHU
-;    db MAREEP
-;    db FLAAFFY
-;    db AMPHAROS
-;    db RAIKOU
-;    db -1
-
-;FireAbsorbPokemon:
-;    db MAGMAR
-;    db MAGMORTAR
-;    db FLAREON
-;    db MOLTRES
-;    db VULPIX
-;    db NINETALES
-;    db PONYTA
-;    db RAPIDASH
-;    db HOUNDOUR
-;    db HOUNDOOM
-;    db LITWICK
-;    db LAMPENT
-;    db CHANDELURE
-;    db GROWLITHE
-;    db ARCANINE
-;    db VOLCARONA
-;    db -1
-
-;MoxiePokemon:
-;    db GYARADOS
-;    db DRACOVISH
-;    db HERACROSS
-;    db TAUROS
-;    db LARVITAR
-;    db PUPITAR
-;    db TYRANITAR
-;    db -1
-
-;GrimPokemon:
-;    db RAIKOU
-;    db GIRATINA
-;    db CHANDELURE
-;    db KINGDRA
-;    db CHARMANDER
-;    db CHARMELEON
-;    db CHARIZARD
-;    db -1

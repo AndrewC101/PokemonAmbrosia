@@ -1,6 +1,7 @@
 SECTION "Extended learnsets", ROMX
 
 ChikoritaLevelMoves::
+	species_evolution EVOLVE_LEVEL, 16, BAYLEEF
 	db 0
 	db 1, TACKLE
 	db 1, GROWL
@@ -15,6 +16,7 @@ ChikoritaLevelMoves::
 	db 0
 
 BayleefLevelMoves::
+	species_evolution EVOLVE_LEVEL, 32, MEGANIUM
 	db 0
 	db 1, TACKLE
 	db 1, GROWL
@@ -47,6 +49,7 @@ MeganiumLevelMoves::
 	db 0
 
 CyndaquilLevelMoves::
+	species_evolution EVOLVE_LEVEL, 14, QUILAVA
 	db 0
 	db 1, TACKLE
 	db 1, LEER
@@ -61,6 +64,7 @@ CyndaquilLevelMoves::
 	db 0
 
 QuilavaLevelMoves::
+	species_evolution EVOLVE_LEVEL, 36, TYPHLOSION
 	db 0
 	db 1, TACKLE
 	db 1, LEER
@@ -90,6 +94,7 @@ TyphlosionLevelMoves::
 	db 0
 
 TotodileLevelMoves::
+	species_evolution EVOLVE_LEVEL, 18, CROCONAW
 	db 0
 	db 1, SCRATCH
 	db 1, LEER
@@ -104,6 +109,7 @@ TotodileLevelMoves::
 	db 0
 
 CroconawLevelMoves::
+	species_evolution EVOLVE_LEVEL, 30, FERALIGATR
 	db 0
 	db 1, SCRATCH
 	db 1, LEER
@@ -133,6 +139,7 @@ FeraligatrLevelMoves::
 	db 0
 
 TorchicLevelMoves::
+	species_evolution EVOLVE_LEVEL, 16, COMBUSKEN
 	db 0
 	db 1, SCRATCH
 	db 1, GROWL
@@ -154,6 +161,7 @@ TorchicLevelMoves::
 	db 0
 
 CombuskenLevelMoves::
+	species_evolution EVOLVE_LEVEL, 36, BLAZIKEN
 	db 0
 	db 1, SCRATCH
 	db 1, GROWL
@@ -198,6 +206,7 @@ BlazikenLevelMoves::
 	db 0
 
 TurtwigLevelMoves::
+	species_evolution EVOLVE_LEVEL, 18, GROTLE
 	db 0
 	db 1, TACKLE
 	db 5, DEFENSE_CURL
@@ -214,6 +223,7 @@ TurtwigLevelMoves::
 	db 0
 
 GrotleLevelMoves::
+	species_evolution EVOLVE_LEVEL, 32, TORTERRA
 	db 0
 	db 1, TACKLE
 	db 5, DEFENSE_CURL
@@ -246,10 +256,7 @@ TorterraLevelMoves::
 	db 57, LEAF_BLADE
 	db 0
 
-LittenLevelMoves::
-TorracatLevelMoves::
-IncineroarLevelMoves::
-	db 0
+MACRO LittenMoves
 	db 1, SCRATCH
 	db 1, GROWL
 	db 1, EMBER
@@ -275,10 +282,22 @@ IncineroarLevelMoves::
 	db 60, FIRE_BLAST
 	db 64, CLOSE_COMBAT
 	db 0
+ENDM
 
-BaltoyLevelMoves::
-ClaydolLevelMoves::
+LittenLevelMoves::
+	species_evolution EVOLVE_LEVEL, 17, TORRACAT
 	db 0
+	LittenMoves
+TorracatLevelMoves::
+	species_evolution EVOLVE_LEVEL, 34, INCINEROAR
+	db 0
+	LittenMoves
+IncineroarLevelMoves::
+	db 0
+	LittenMoves
+PURGE LittenMoves
+
+MACRO BaltoyMoves
 	db 1, CONFUSION
 	db 1, DEFENSE_CURL
 	db 4, RAPID_SPIN
@@ -302,8 +321,19 @@ ClaydolLevelMoves::
 	db 56, EARTHQUAKE
 	db 60, FISSURE
 	db 0
+ENDM
+
+BaltoyLevelMoves::
+	species_evolution EVOLVE_LEVEL, 36, CLAYDOL
+	db 0
+	BaltoyMoves
+ClaydolLevelMoves::
+	db 0
+	BaltoyMoves
+PURGE BaltoyMoves
 
 TrapinchLevelMoves::
+	species_evolution EVOLVE_LEVEL, 35, VIBRAVA
 	db 0
 	db 1, BITE
 	db 1, SAND_ATTACK
@@ -323,9 +353,7 @@ TrapinchLevelMoves::
 	db 56, FISSURE
 	db 0
 
-VibravaLevelMoves::
-FlygonLevelMoves::
-	db 0
+MACRO VibravaMoves
 	db 1, BITE
 	db 1, SAND_ATTACK
 	db 5, HEADBUTT
@@ -347,8 +375,19 @@ FlygonLevelMoves::
 	db 60, OUTRAGE
 	db 65, FISSURE
 	db 0
+ENDM
+
+VibravaLevelMoves::
+	species_evolution EVOLVE_LEVEL, 45, FLYGON
+	db 0
+	VibravaMoves
+FlygonLevelMoves::
+	db 0
+	VibravaMoves
+PURGE VibravaMoves
 
 BronzorLevelMoves::
+	species_evolution EVOLVE_LEVEL, 33, BRONZONG
 	db 0
 	db 1, TACKLE
 	db 1, CONFUSION
@@ -388,6 +427,7 @@ BronzongLevelMoves::
 	db 0
 
 MankeyLevelMoves::
+	species_evolution EVOLVE_LEVEL, 24, PRIMEAPE
 	db 0
 	db 1, TACKLE
 	db 1, LOW_KICK
@@ -408,6 +448,7 @@ MankeyLevelMoves::
 	db 0
 
 PrimeapeLevelMoves::
+	species_evolution EVOLVE_LEVEL, 40, ANNIHILAPE
 	db 0
 	db 1, TACKLE
 	db 1, LOW_KICK
@@ -450,6 +491,7 @@ AnnihilapeLevelMoves::
 	db 0
 
 GoomyLevelMoves::
+	species_evolution EVOLVE_LEVEL, 30, SLIGGOO
 	db 0
 	db 1, TACKLE
 	db 1, DEFENSE_CURL
@@ -467,6 +509,7 @@ GoomyLevelMoves::
 	db 0
 
 SliggooLevelMoves::
+	species_evolution EVOLVE_LEVEL, 50, GOODRA
 	db 0
 	db 1, TACKLE
 	db 1, DEFENSE_CURL
@@ -581,6 +624,7 @@ HeatranLevelMoves::
 	db 0
 
 SnivyLevelMoves::
+	species_evolution EVOLVE_LEVEL, 17, SERVINE
 	db 0
 	db 1, TACKLE
 	db 4, LEER
@@ -599,6 +643,7 @@ SnivyLevelMoves::
 	db 0
 
 ServineLevelMoves::
+	species_evolution EVOLVE_LEVEL, 36, SERPERIOR
 	db 0
 	db 1, TACKLE
 	db 4, LEER
@@ -636,6 +681,7 @@ SerperiorLevelMoves::
 	db 0
 
 PiplupLevelMoves::
+	species_evolution EVOLVE_LEVEL, 16, PRINPLUP
 	db 0
 	db 1, POUND
 	db 4, GROWL
@@ -653,6 +699,7 @@ PiplupLevelMoves::
 	db 0
 
 PrinplupLevelMoves::
+	species_evolution EVOLVE_LEVEL, 36, EMPOLEON
 	db 0
 	db 1, POUND
 	db 4, GROWL
@@ -689,10 +736,7 @@ EmpoleonLevelMoves::
 	db 59, HYDRO_PUMP
 	db 0
 
-LotadLevelMoves::
-LombreLevelMoves::
-LudicoloLevelMoves::
-	db 0
+MACRO LotadMoves
 	db 1, GROWL
 	db 1, ABSORB
 	db 4, WATER_GUN
@@ -712,10 +756,22 @@ LudicoloLevelMoves::
 	db 52, HYDRO_PUMP
 	db 58, SOLARBEAM
 	db 0
+ENDM
 
-DreepyLevelMoves::
-DrakloakLevelMoves::
+LotadLevelMoves::
+	species_evolution EVOLVE_LEVEL, 14, LOMBRE
 	db 0
+	LotadMoves
+LombreLevelMoves::
+	species_evolution EVOLVE_ITEM, WATER_STONE, LUDICOLO
+	db 0
+	LotadMoves
+LudicoloLevelMoves::
+	db 0
+	LotadMoves
+PURGE LotadMoves
+
+MACRO DreepyMoves
 	db 1, QUICK_ATTACK
 	db 1, BITE
 	db 9, DRAGON_RAGE
@@ -728,6 +784,17 @@ DrakloakLevelMoves::
 	db 54, DRAGON_CLAW
 	db 60, DOUBLE_EDGE
 	db 0
+ENDM
+
+DreepyLevelMoves::
+	species_evolution EVOLVE_LEVEL, 30, DRAKLOAK
+	db 0
+	DreepyMoves
+DrakloakLevelMoves::
+	species_evolution EVOLVE_LEVEL, 50, DRAGAPULT
+	db 0
+	DreepyMoves
+PURGE DreepyMoves
 
 DragapultLevelMoves::
 	db 0

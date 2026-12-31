@@ -8,17 +8,8 @@ TryChangeBattleWeather:
 	call IsBattleWeatherProtected
 	jr nc, .apply
 	ldh a, [hBattleTurn]
-	and a
-	call GetNativePlayerSpecies
-	jr z, .check_bypass
-	call GetNativeEnemySpecies
-
-.check_bypass
-	push bc
 	ld hl, StrongWeatherBypassPokemon
-	ld de, 1
-	call IsInArray
-	pop bc
+	newfarcall BattleSideHasAbility
 	jr nc, .blocked
 
 .apply
@@ -41,59 +32,61 @@ IsBattleWeatherProtected:
 	ld a, [wBattleWeather]
 	push bc
 	ld hl, StrongWeatherProtectors
-	ld de, 2
+	ld de, 3
 	call IsInArray
-	pop bc
-	ret nc
-
+	jr nc, .done
+	inc hl
+	ld e, [hl]
 	inc hl
 	ld d, [hl]
 	newfarcall IsDoublesBattle
 	jr nz, .doubles
-	call GetNativePlayerSpecies
-	cp d
+	newfarcall GetPlayerSpecies
+	call .matches
 	jr nz, .check_enemy
 	ld hl, wBattleMonHP
 	ld a, [hli]
 	or [hl]
 	jr nz, .protected
-
 .check_enemy
-	call GetNativeEnemySpecies
-	cp d
+	newfarcall GetEnemySpecies
+	call .matches
 	jr nz, .unprotected
 	ld hl, wEnemyMonHP
 	ld a, [hli]
 	or [hl]
-	ret z
-
+	jr z, .unprotected
 .protected
 	scf
+.done
+	pop bc
 	ret
-
 .unprotected
 	and a
-	ret
-
+	jr .done
 .doubles
-	push bc
-	ld e, DOUBLES_PLAYER_LEFT
+	ld a, DOUBLES_PLAYER_LEFT
 .slot
-	ld a, e
+	push af
 	push de
 	newfarcall DoublesActiveSlotSpecies
 	pop de
-	cp d
+	call .matches
 	jr z, .found
-	inc e
-	ld a, e
+	pop af
+	inc a
 	cp NUM_DOUBLES_SLOTS
 	jr c, .slot
-	pop bc
-	ret
+	jr .done
 .found
-	pop bc
-	scf
+	pop af
+	jr .protected
+.matches
+	ld a, d
+	cp b
+	ret nz
+	ld a, e
+	cp c
 	ret
 
 TryClearBattleWeather:

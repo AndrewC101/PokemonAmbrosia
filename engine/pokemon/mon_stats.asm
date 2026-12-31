@@ -162,11 +162,8 @@ GetGender:
 
 ; else: WildMon
 	ld hl, wEnemyMonDVs
-	ld a, [wEnemyMonSpeciesHigh]
-	and a
-	jr z, .DVs
-	ld a, [wEnemyMonSpecies]
-	jr .Extended
+	newfarcall GetEnemySpecies
+	jr .ratio
 
 ; Get our place in the party/box.
 
@@ -183,36 +180,17 @@ GetGender:
 	push hl
 	ld bc, MON_SPECIES_HIGH - MON_DVS
 	add hl, bc
-	ld a, [hl]
-	pop hl
-.CheckExtended:
-	and a
-	jr z, .DVs
+	ld b, [hl]
 	ld a, [wCurPartySpecies]
-.Extended:
+	ld c, a
+	pop hl
+.ratio
+	push hl
+	newfarcall GetSpeciesGenderRatio
+	pop hl
 	push af
 	call .FoldDVs
 	pop af
-	push bc
-	ld e, EXT_BASE_DATA
-	newfarcall GetExtendedPointer
-	ld hl, BASE_GENDER
-	add hl, de
-	call GetFarByte
-	pop bc
-	jr .checkRatio
-
-.DVs:
-	call .FoldDVs
-	push bc
-	ld a, [wCurPartySpecies]
-	dec a
-	ld hl, BaseData + BASE_GENDER
-	ld bc, BASE_DATA_SIZE
-	call AddNTimes
-	pop bc
-	ld a, BANK(BaseData)
-	call GetFarByte
 	jr .checkRatio
 
 .FoldDVs:

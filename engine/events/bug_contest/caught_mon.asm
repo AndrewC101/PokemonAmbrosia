@@ -19,6 +19,8 @@ BugContest_SetCaughtContestMon:
 .generatestats
 	ld a, [wTempEnemyMonSpecies]
 	ld [wCurPartySpecies], a
+	ld a, [wScriptedWildSpeciesHigh]
+	ld [wCurPartySpeciesHigh], a
 	xor a ; MON_PALETTE_DEFAULT is included in the cleared party struct.
 	ld bc, PARTYMON_STRUCT_LENGTH
 	ld hl, wContestMon

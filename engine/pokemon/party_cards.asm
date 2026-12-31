@@ -1916,48 +1916,14 @@ PartyCardBarColors:
 PartyCards_CheckEvolutionStone:
 	newfarcall GetSelectedPartySpecies
 	ld a, c
-	bit 0, b
-	jr z, .native
-	newfarcall GetExtendedEvolution
-	newfarjp CheckExtendedEvolutionItem
-.native
 	cp EGG
-	jr nz, .lookup
+	jr nz, PartyCards_EvolutionItemCompatible
 	xor a
 	ret
-.lookup
-	dec bc
-	ld hl, EvosAttacksPointers
-	add hl, bc
-	add hl, bc
+
 PartyCards_EvolutionItemCompatible:
-	ld a, BANK(EvosAttacksPointers)
-	call GetFarWord
-.loop
-	ld a, BANK("Evolutions and Attacks")
-	call GetFarByte
-	and a
-	ret z
-	inc hl
-	and $7f
-	cp EVOLVE_ITEM
-	jr z, .item
-	cp EVOLVE_STAT
-	jr nz, .skip
-	inc hl
-.skip
-	inc hl
-	inc hl
-	jr .loop
-.item
-	ld a, BANK("Evolutions and Attacks")
-	call GetFarByte
-	ld b, a
 	ld a, [wCurItem]
-	cp b
-	ld a, 1
-	ret z
-	jr .skip
+	newfarjp SpeciesEvolvesWithItem
 
 PartyCardsJoypad::
 	ld a, [wPartyCount]

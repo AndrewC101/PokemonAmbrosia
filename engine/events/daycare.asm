@@ -611,22 +611,13 @@ DayCare_InitBreeding:
 	ld a, [wBreedMon2Species]
 
 .GotMother:
-	ld [wCurPartySpecies], a
-	ld a, c
-	ld [wEggMonSpeciesHigh], a
-	and a
-	jr z, .NativePreEvolution
-	ld a, [wCurPartySpecies]
-	newfarcall GetExtendedHatchSpecies
+	ld b, c
+	ld c, a
+	newfarcall GetHatchSpeciesWord
 	ld a, b
 	ld [wEggMonSpeciesHigh], a
 	ld a, c
 	ld [wCurPartySpecies], a
-	jr .NoPreEvolution
-.NativePreEvolution:
-	callfar GetPreEvolution
-	callfar GetPreEvolution
-.NoPreEvolution:
 	ld a, EGG_LEVEL
 	ld [wCurPartyLevel], a
 

@@ -1373,10 +1373,7 @@ ENDC
 	ld a, d
 	cp 2
 	jr nc, .done
-	bit 0, b
-	jr z, .done
-	ld a, c
-	newfarcall GetExtendedEvolution
+	newfarcall GetFirstSpeciesEvolution
 	and a
 	jr z, .done
 	ld e, a

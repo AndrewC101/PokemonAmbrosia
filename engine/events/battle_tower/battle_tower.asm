@@ -284,54 +284,23 @@ ReadBTTrainerParty:
 
 ; Check the nicknames for illegal characters, and replace bad nicknames
 ; with their species names.
-	ld de, wBT_OTTempMon1Name
+for n, 1, BATTLETOWER_PARTY_LENGTH + 1
+	ld de, wBT_OTTempMon{d:n}Name
 	ld c, MON_NAME_LENGTH
 	farcall CheckStringForErrors
-	jr nc, .skip_mon_1
-
-	ld a, [wBT_OTTempMon1]
-	ld [wNamedObjectIndex], a
-	call GetPokemonName
+	jr nc, .skip_mon_{d:n}
+	ld hl, wBT_OTTempMon{d:n}
+	newfarcall GetMonSpeciesWord
+	newfarcall GetSpeciesName
 	ld l, e
 	ld h, d
-	ld de, wBT_OTTempMon1Name
+	ld de, wBT_OTTempMon{d:n}Name
 	ld bc, MON_NAME_LENGTH
 	call CopyBytes
-
-.skip_mon_1
-	ld de, wBT_OTTempMon2Name
-	ld c, MON_NAME_LENGTH
-	farcall CheckStringForErrors
-	jr nc, .skip_mon_2
-	ld a, [wBT_OTTempMon2]
-	ld [wNamedObjectIndex], a
-	call GetPokemonName
-	ld l, e
-	ld h, d
-	ld de, wBT_OTTempMon2Name
-	ld bc, MON_NAME_LENGTH
-	call CopyBytes
-
-.skip_mon_2
-	ld de, wBT_OTTempMon3Name
-	ld c, MON_NAME_LENGTH
-	farcall CheckStringForErrors
-	jr nc, .skip_mon_3
-	ld a, [wBT_OTTempMon3]
-	ld [wNamedObjectIndex], a
-	call GetPokemonName
-	ld l, e
-	ld h, d
-	ld de, wBT_OTTempMon3Name
-	ld bc, MON_NAME_LENGTH
-	call CopyBytes
-
-.skip_mon_3
-; Add the terminator character to each of these names
+.skip_mon_{d:n}
 	ld a, '@'
-	ld [wBT_OTTempMon1Name + MON_NAME_LENGTH - 1], a
-	ld [wBT_OTTempMon2Name + MON_NAME_LENGTH - 1], a
-	ld [wBT_OTTempMon3Name + MON_NAME_LENGTH - 1], a
+	ld [wBT_OTTempMon{d:n}Name + MON_NAME_LENGTH - 1], a
+endr
 ; Fix errors in the movesets
 	call CheckBTMonMovesForErrors
 ; Repair the trainer name if needed, then copy it to wOTPlayerName

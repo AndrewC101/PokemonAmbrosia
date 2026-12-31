@@ -261,15 +261,7 @@ HatchEggs:
 	ld [wTempMonSpeciesHigh], a
 	ld a, c
 	ld [wCurPartySpecies], a
-	dec a
-	bit 0, b
-	jr z, .mark_caught
-	ld a, c
-	newfarcall SetExpandedSeenAndCaughtMon
-	jr .registered
-.mark_caught
-	call SetSeenAndCaughtMon
-.registered
+	newfarcall MarkSpeciesCaught
 
 	ld a, [wTempMonSpeciesHigh]
 	and a
@@ -290,15 +282,10 @@ HatchEggs:
 	ld [de], a
 	ld [wNamedObjectIndex], a
 	ld [wCurSpecies], a
+	ld c, a
 	ld a, [wTempMonSpeciesHigh]
-	and a
-	jr z, .native_name
-	ld a, [wCurPartySpecies]
-	newfarcall GetExtendedSpeciesName
-	jr .got_name
-.native_name
-	call GetPokemonName
-.got_name
+	ld b, a
+	newfarcall GetSpeciesName
 	xor a
 	ld [wUnusedEggHatchFlag], a
 	ld a, [wCurPartyMon]
@@ -465,10 +452,12 @@ InitEggMoves:
 
 GetEggMove:
 	push bc
+	ld a, [wEggMonSpeciesHigh]
+	ld b, a
 	ld a, [wEggMonSpecies]
-	dec a
 	ld c, a
-	ld b, 0
+	newfarcall GetSpeciesTableRow
+	jr nc, .done
 	ld hl, EggMovePointers
 	add hl, bc
 	add hl, bc
@@ -500,29 +489,10 @@ GetEggMove:
 
 .found_eggmove
 	ld a, [wEggMonSpeciesHigh]
-	and a
-	jr z, .native
+	ld b, a
 	ld a, [wEggMonSpecies]
-	newfarcall GetExtendedLearnset
-	jr .loop3
-.native
-	ld a, BANK(EvosAttacksPointers)
-	ld [wLearnsetBank], a
-	ld a, [wEggMonSpecies]
-	dec a
 	ld c, a
-	ld b, 0
-	ld hl, EvosAttacksPointers
-	add hl, bc
-	add hl, bc
-	ld a, BANK(EvosAttacksPointers)
-	call GetFarWord
-.loop3
-	ld a, [wLearnsetBank]
-	call GetFarByte
-	inc hl
-	and a
-	jr nz, .loop3
+	newfarcall GetSpeciesLearnset
 .loop4
 	ld a, [wLearnsetBank]
 	call GetFarByte

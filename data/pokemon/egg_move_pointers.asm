@@ -253,4 +253,7 @@ EggMovePointers::
 	dw NoEggMoves
 	dw NoEggMoves
 	dw NoEggMoves
-	assert_table_length NUM_POKEMON
+	rept NUM_EXTENDED_SPECIES
+		dw NoEggMoves
+	endr
+	assert_table_length NUM_DEX_ENTRIES

@@ -587,36 +587,20 @@ EnemyHasSwiftSwim:
 	newfarcall GetEnemySpecies
 	ld a, WEATHER_RAIN
 CheckWeatherSpeedAbility:
-	bit 0, b
-	jr nz, .expanded
-	ld hl, Core_SwiftSwimPokemon
+	ld hl, SwiftSwimPokemon
 	cp WEATHER_RAIN
 	jr z, .check_array
-	ld hl, Core_ChlorophyllPokemon
+	ld hl, ChlorophyllPokemon
 	cp WEATHER_SUN
 	jr z, .check_array
-	ld hl, Core_SandRushPokemon
+	ld hl, SandRushPokemon
 	cp WEATHER_SANDSTORM
 	jr z, .check_array
-	ld hl, Core_SlushRushPokemon
+	ld hl, SlushRushPokemon
 	cp WEATHER_HAIL
 	jr nz, .no
 .check_array
-	ld a, c
-	ld de, 1
-	call IsInArray
-	jr .done
-.expanded
-	ld e, c
-	ld c, EXT_SWIFT_SWIM_F
-	cp WEATHER_RAIN
-	jr z, .check_flag
-	cp WEATHER_SANDSTORM
-	jr nz, .no
-	ld c, EXT_SAND_RUSH_F
-.check_flag
-	ld a, e
-	newfarcall CheckExtendedAbility
+	newfarcall IsInSpeciesArray
 	jr .done
 .no
 	and a
@@ -823,14 +807,9 @@ TryEnemyFlee:
 	and 1 << FRZ | SLP
 	jr nz, .Stay
 
-	ld a, [wScriptedWildSpeciesHigh]
-	and a
-	jr nz, .Stay
-
-	ld a, [wTempEnemyMonSpecies]
-	ld de, 1
+	newfarcall GetOriginalWildSpecies
 	ld hl, AlwaysFleeMons
-	call IsInArray
+	newfarcall IsInSpeciesArray
 	jr c, .Flee
 
 	call BattleRandom
@@ -839,10 +818,9 @@ TryEnemyFlee:
 	jr nc, .Stay
 
 	push bc
-	ld a, [wTempEnemyMonSpecies]
-	ld de, 1
+	newfarcall GetOriginalWildSpecies
 	ld hl, OftenFleeMons
-	call IsInArray
+	newfarcall IsInSpeciesArray
 	pop bc
 	jr c, .Flee
 
@@ -850,10 +828,9 @@ TryEnemyFlee:
 	cp 10 percent + 1
 	jr nc, .Stay
 
-	ld a, [wTempEnemyMonSpecies]
-	ld de, 1
+	newfarcall GetOriginalWildSpecies
 	ld hl, SometimesFleeMons
-	call IsInArray
+	newfarcall IsInSpeciesArray
 	jr c, .Flee
 
 .Stay:
@@ -864,7 +841,6 @@ TryEnemyFlee:
 	scf
 	ret
 
-INCLUDE "data/wild/flee_mons.asm"
 
 CompareMovePriority:
 ; Compare the priority of the player and enemy's moves.
@@ -1159,110 +1135,10 @@ BattleUserHasMagicGuard:
 	ldh a, [hBattleTurn]
 BattleSideHasMagicGuard:
 	push hl
-	push de
-	push bc
-	newfarcall GetBattleSpecies
-	call HasCoreMagicGuard
-	pop bc
-	pop de
+	ld hl, MagicGuardPokemon
+	newfarcall BattleSideHasAbility
 	pop hl
 	ret
-
-HasCoreMagicGuard:
-	ld a, c
-	bit 0, b
-	jr z, .native
-	push bc
-	ld c, EXT_MAGIC_GUARD_F
-	newfarcall CheckExtendedAbility
-	pop bc
-	ret
-.native
-	ld hl, Core_MagicGuardPokemon
-	ld de, 1
-	jp IsInArray
-
-Core_MagicGuardPokemon:
-    db CLEFAIRY
-    db CLEFABLE
-    db ABRA
-    db KADABRA
-    db ALAKAZAM
-    db ARCEUS
-    db SOLOSIS
-    db DUOSION
-    db REUNICLUS
-    db XERNEAS
-    db YVELTAL
-    db LOPUNNY
-    db DEOXYS
-    db MIMIKYU
-    db MISMAGIUS
-    db MILOTIC
-    db RAPIDASH
-    db -1
-
-Core_MoxiePokemon:
-    db GYARADOS
-    db DRACOVISH
-    db HERACROSS
-    db TAUROS
-    db LARVITAR
-    db PUPITAR
-    db TYRANITAR
-    db -1
-
-Core_GrimPokemon:
-    db RAIKOU
-    db GIRATINA
-    db CHANDELURE
-    db KINGDRA
-    db CHARMANDER
-    db CHARMELEON
-    db CHARIZARD
-    db -1
-
-Core_SwiftSwimPokemon:
-    db KINGDRA
-    db POLIWRATH
-    db -1
-
-Core_ChlorophyllPokemon:
-    db VENUSAUR
-    db EXEGGCUTE
-    db EXEGGUTOR
-    db -1
-
-Core_SandRushPokemon:
-    db DRILBUR
-    db EXCADRILL
-    db GOLEM
-    db -1
-
-Core_SlushRushPokemon:
-    db ARCTOZOLT
-    db -1
-
-Core_GutsPokemon:
-    db STARLY
-    db STARAVIA
-    db STARAPTOR
-    db RATTATA
-    db RATICATE
-    db HERACROSS
-    db MACHOP
-    db MACHOKE
-    db MACHAMP
-    db TIMBURR
-    db GURDURR
-    db CONKELDURR
-    db TEDDIURSA
-    db URSARING
-    db URSALUNA
-    db BUNEARY
-    db LOPUNNY
-    db POLIWRATH
-    db -1
 
 ResidualDamage:
 ; Pokemon who are immune to residual damage (magic guard) take no damage
@@ -2594,22 +2470,11 @@ KOBoost:
 	ret z
 	ldh a, [hBattleTurn]
 	newfarcall GetBattleSpecies
-	ld a, c
-	bit 0, b
-	jr nz, .expanded
-	ld hl, Core_MoxiePokemon
-	ld de, 1
-	call IsInArray
+	ld hl, MoxiePokemon
+	newfarcall IsInSpeciesArray
 	jr c, .moxie
-	ld a, c
-	ld hl, Core_GrimPokemon
-	call IsInArray
-	jr c, .grim
-	ret
-
-.expanded
-	ld c, EXT_GRIM_NEIGH_F
-	newfarcall CheckExtendedAbility
+	ld hl, GrimNeighPokemon
+	newfarcall IsInSpeciesArray
 	ret nc
 .grim
     ldh a, [hBattleTurn]
@@ -3764,24 +3629,12 @@ AreThePlayerMonMovesEffectiveAgainstOTMon:
 ; Calculates the effectiveness of the types of the PlayerMon
 ; against the OTMon
 	push bc
-	ld hl, wOTPartyCount ; how many enemy mon are there
-	ld a, b ; a is now current enemy poke index
-	inc a
-	ld c, a ; c is index of the next enemy mon
-	ld b, 0
-	add hl, bc ; increment hl to to current enemy mon in the loop
-	ld a, [hl] ; a is the current enemy mon
-	push af
-	dec a
-	ld hl, BaseData + BASE_TYPES
-	ld bc, BASE_DATA_SIZE
-	call AddNTimes ; increment hl to the current enemy mon type
-	ld de, wEnemyMonType
-	ld bc, BASE_CATCH_RATE - BASE_TYPES
-	ld a, BANK(BaseData)
-	call FarCopyBytes ; at this point wEnemyMonType contains both enemy types in de
-	pop af
-	ld c, a
+	ld hl, wOTPartyMon1
+	ld a, b
+	call GetPartyLocation
+	newfarcall GetMonSpeciesWord
+	newfarcall GetSpeciesTypes
+	push de
     ld hl, wBattleMonMoves ; load player moves
 	ld e, NUM_MOVES + 1 ; didn't have much choice but to override e
 .checkmove
@@ -3803,8 +3656,10 @@ AreThePlayerMonMovesEffectiveAgainstOTMon:
 	call FarCopyBytes
 	call SetPlayerTurn
 	pop bc
-	ld hl, wEnemyMonType1
+	ld hl, sp + 4
+	push bc
 	newfarcall BattleCheckTypeMatchupForSpecies
+	pop bc
 	pop de
 	pop hl
 	ld a, [wTypeMatchup]
@@ -3812,6 +3667,7 @@ AreThePlayerMonMovesEffectiveAgainstOTMon:
 	jr nc, .super_effective
 	jr .checkmove
 .super_effective ; here the current enemy mon is discouraged due to being weak to player type
+	pop de
 	pop bc
 	ld hl, wEnemyEffectivenessVsPlayerMons
 	bit 0, [hl]
@@ -3823,6 +3679,7 @@ AreThePlayerMonMovesEffectiveAgainstOTMon:
 	res 0, [hl]
 	ret
 .done
+	pop de
 	pop bc
 	ret
 
@@ -4022,16 +3879,8 @@ OfferSwitch:
 	ld a, [wCurPartyMon]
 	push af
 	callfar Battle_GetTrainerName
-	ld a, [wEnemyMonSpeciesHigh]
-	and a
-	ld a, [wEnemyMonSpecies]
-	jr nz, .expanded_name
-	ld [wNamedObjectIndex], a
-	call GetPokemonName
-	jr .got_name
-.expanded_name
-	newfarcall GetExtendedSpeciesName
-.got_name
+	newfarcall GetEnemySpecies
+	newfarcall GetSpeciesName
 	ld hl, wStringBuffer1
 	ld de, wStringBuffer2
 	ld bc, MON_NAME_LENGTH
@@ -4419,14 +4268,10 @@ SendOutPlayerMon:
 	ld a, $f0
 	ld [wCryTracks], a
 	ld a, [wTempBattleMonSpeciesHigh]
-	and a
-	jr z, .native_cry
+	ld b, a
 	ld a, [wTempBattleMonSpecies]
-	newfarcall PlayExtendedSpeciesCry
-	jr .statused
-.native_cry
-	ld a, [wCurPartySpecies]
-	call PlayStereoCry
+	ld c, a
+	newfarcall PlaySpeciesStereoCry
 
 .statused
 	call UpdatePlayerHUD
@@ -4781,212 +4626,72 @@ FieldWeather:
 
 ; DevNote - function for Pokemon with effects on switching in
 SwitchInEffects:
-    call ClearFailures
-
+	call ClearFailures
 	farcall BattleCommand_FlameOrb
-
-	ldh a, [hBattleTurn]
-	and a
-	jr nz, .enemy_species
-	newfarcall GetPlayerSpecies
-	jr .check_expanded
-.enemy_species
-	newfarcall GetEnemySpecies
-.check_expanded
-	bit 0, b
-	jp nz, .expanded_switch
-    call GetCurrentMonCore
+	farcall HasWildBattleBegun
+	jr nc, .battler
+	ld a, [wTempWildMonSpecies]
 	ld c, a
-	ld de, 1
-; DevNote - abilities that activate on switching in
-    cp DITTO
-    jp z, .imposter
-
-    cp KYOGRE
-    jp z, .rain
-    cp POLITOED
-    jp z, .politoed
-
-    cp GROUDON
-    jp z, .sun
-    cp CHARIZARD
-    jp z, .sun
-
-    cp TYRANITAR
-    jp z,  .sand
-    cp GLISCOR
-    jp z, .sand
-
-    cp RAYQUAZA
-    jp z, .clearField
-    cp VAPOREON
-    jp z, .clearField
-
-    cp ABOMASNOW
-    jp z, .abomasnow
-    cp ARTICUNO
-    jp z, .hail
-
-    ld a, c
-    cp UMBREON
-    jp z, .umbreon
-    cp DARKRAI
-    jp z, .darkrai
-	ld a, c
-	ld hl, .TauntMons
-	call IsInArray
-	jp c, .taunt
-
-	ld a, c
-	ld hl, .SpecialAttackUpMons
-	call IsInArray
-	jp c, .spAtkUp
-
-	ld a, c
-	ld hl, .DefenseUpMons
-	call IsInArray
-	jp c, .defUp
-
-	ld a, c
-    cp MIMIKYU
-    jp z, .subSwitch
-
-	ld a, c
-    cp SCOLIPEDE
-    jp z, .scolipede
-	ld a, c
-	ld hl, .SpeedUpMons
-	call IsInArray
-	jp c, .spdUp
-
-	ld a, c
-	ld hl, .AttackUpMons
-	call IsInArray
-	jp c, .atkUp
-
-	ld a, c
-	newfarcall GetDefensiveSwitchInEffects
-	and SWITCH_IN_ATTACK_DOWN | SWITCH_IN_SPECIAL_ATTACK_DOWN
-	jp nz, .lowerOffenses
-
-	ld a, c
-    cp WEEZING
-    jp z, .hazeSwitch
-    cp ZYGARDE
-    jp z, .hazeSwitch
-
-	ld a, c
-    cp AEGISLASH
-    jp z, .defenseMode
-
-	ld a, c
-    cp CELEBI
-    jp z, .celebi
-    cp WHIMSICOTT
-    jp z, .leechSeed
-
-	ld a, c
-	ld hl, .SpecialDefenseUpMons
-	call IsInArray
-	jp c, .spDefUp
-
-	ld a, c
-	ld hl, .EvasionUpMons
-	call IsInArray
-	jp c, .evasionUp
-
-	ld a, c
-    cp EEVEE
-    jp z, .randomStatUp
-
-	ld a, c
-    cp SMEARGLE
-    jp z, .smeargle
-
-	ld a, c
-	ld hl, .SpikesMons
-	call IsInArray
-	jp c, .spikes
-
-	ld a, c
-	ld hl, .StealthRockMons
-	call IsInArray
-	jp c, .stealthrock
-
-	ld a, c
-    cp NIDOQUEEN
-    jp z, .toxicspikes
-    cp TENTACRUEL
-    jp z, .toxicspikes
-    cp VICTREEBEL
-    jp z, .toxicspikes
-
-    cp REUNICLUS
-    jp z, .trickroom
-
-	ld a, c
-	ld hl, .ScreenBreakMons
-	call IsInArray
-	jp c, .screenBreak
-
-	ld a, c
-	newfarcall GetDefensiveSwitchInEffects
-	and SWITCH_IN_REFLECT | SWITCH_IN_LIGHT_SCREEN
-	jr z, .noScreens
+	ld a, [wScriptedWildSpeciesHigh]
+	ld b, a
+	jr .lookup
+.battler
+	ldh a, [hBattleTurn]
+	newfarcall GetBattleSpecies
+.lookup
+	newfarcall GetSwitchInEffect
+	and a
+	ret z
+	cp SWITCH_IN_IMPOSTER
+	jr nc, .action
 	cp SWITCH_IN_REFLECT
+	jp c, .lowerOffenses
 	jp z, .reflect
 	cp SWITCH_IN_LIGHT_SCREEN
 	jp z, .lightScreen
 	jp .bothScreens
-.noScreens
+.action
+	sub SWITCH_IN_IMPOSTER
+	ld hl, .actions
+	jp JumpTable
+.actions
+	dw .imposter
+	dw .rain
+	dw .politoed
+	dw .sun
+	dw .sand
+	dw .clearField
+	dw .abomasnow
+	dw .hail
+	dw .umbreon
+	dw .darkrai
+	dw .taunt
+	dw .spAtkUp
+	dw .defUp
+	dw .subSwitch
+	dw .scolipede
+	dw .spdUp
+	dw .atkUp
+	dw .hazeSwitch
+	dw .defenseMode
+	dw .celebi
+	dw .leechSeed
+	dw .spDefUp
+	dw .evasionUp
+	dw .randomStatUp
+	dw .smeargle
+	dw .spikes
+	dw .stealthrock
+	dw .toxicspikes
+	dw .trickroom
+	dw .screenBreak
+	dw .safeguard
+	dw .naturalCure
+	dw .perish
+	assert @ - .actions == (SWITCH_IN_PERISH_SONG + 1 - SWITCH_IN_IMPOSTER) * 2
 
-	ld a, c
-	ld hl, .SafeguardMons
-	call IsInArray
-	jp c, .safeguard
-
-	ld a, c
-	ld hl, .NaturalCureMons
-	call IsInArray
-	jp c, .naturalCure
-    ret
-
-.TauntMons
-	db SNEASLER, HAWLUCHA, DEINO, ZWEILOUS, HYDREIGON, -1
-
-.SpecialAttackUpMons
-	db GENESECT, RAICHU, HOUNDOOM, -1
-
-.DefenseUpMons
-	db SUICUNE, NOCTOWL, BLASTOISE, -1
-
-.SpeedUpMons
-	db RAIKOU, YANMA, YANMEGA, PONYTA, RAPIDASH, VENIPEDE, -1
-
-.AttackUpMons
-	db ENTEI, LUCARIO, KINGAMBIT, -1
-
-.SpecialDefenseUpMons
-	db CLEFABLE, SLOWPOKE, SLOWBRO, -1
-
-.EvasionUpMons
-	db SNEASEL, WEAVILE, ZUBAT, GOLBAT, CROBAT, -1
-
-.SpikesMons
-	db FERROTHORN, SKARMORY, STEELIX, -1
-
-.StealthRockMons
-	db DIALGA, NIDOKING, KLEAVOR, -1
-
-.ScreenBreakMons
-	db MEWTWO, DEOXYS, NOWN, -1
-
-.SafeguardMons
-	db MOLTRES, ESPEON, POLTEGEIST, PALKIA, -1
-
-.NaturalCureMons
-	db STARMIE, SCEPTILE, CHANSEY, BLISSEY, SHAYMIN, TOGEKISS, MEW, -1
-
+.perish
+	newfarjp PerishSongSwitch
 .politoed
     farcall SpecialDefenseUpSwitch
     ; fallthrough
@@ -5033,36 +4738,6 @@ SwitchInEffects:
 .lightScreen
     farcall LightScreenSwitch
     ret
-.expanded_switch
-	ld a, c
-	newfarcall GetExtendedSwitchEffects
-	bit SWITCH_IN_SUBSTITUTE_F - 8, b
-	jp nz, .subSwitch
-	bit SWITCH_IN_PERISH_SONG_F - 8, b
-	jr z, .stat_boosts
-	newfarjp PerishSongSwitch
-.stat_boosts
-	bit SWITCH_IN_SPECIAL_DEFENSE_UP_F - 8, b
-	jp nz, .spDefUp
-	bit SWITCH_IN_SPECIAL_ATTACK_UP_F, a
-	jp nz, .spAtkUp
-	bit SWITCH_IN_SPEED_UP_F, a
-	jp nz, .spdUp
-	bit SWITCH_IN_STEALTH_ROCK_F, a
-	jp nz, .stealthrock
-	bit SWITCH_IN_TRICK_ROOM_F, a
-	jp nz, .trickroom
-	ld c, a
-	and SWITCH_IN_ATTACK_DOWN | SWITCH_IN_SPECIAL_ATTACK_DOWN
-	jp nz, .lowerOffenses
-	ld a, c
-	and SWITCH_IN_REFLECT | SWITCH_IN_LIGHT_SCREEN
-	ret z
-	cp SWITCH_IN_REFLECT
-	jr z, .reflect
-	cp SWITCH_IN_LIGHT_SCREEN
-	jr z, .lightScreen
-	jr .bothScreens
 .safeguard
     farcall SafeguardSwitch
     ret
@@ -5140,38 +4815,6 @@ SwitchInEffects:
 .subSwitch
     farcall SubSwitch
     ret
-
-GetSwitchInStatBoost:
-	ld de, 1
-	ld hl, SwitchInEffects.SpecialAttackUpMons
-	call IsInArray
-	ld a, SP_ATTACK
-	ret c
-	ld a, c
-	ld hl, SwitchInEffects.DefenseUpMons
-	call IsInArray
-	ld a, DEFENSE
-	ret c
-	ld a, c
-	ld hl, SwitchInEffects.SpeedUpMons
-	call IsInArray
-	ld a, SPEED
-	ret c
-	ld a, c
-	ld hl, SwitchInEffects.AttackUpMons
-	call IsInArray
-	ld a, ATTACK
-	ret c
-	ld a, c
-	ld hl, SwitchInEffects.SpecialDefenseUpMons
-	call IsInArray
-	ld a, SP_DEFENSE
-	ret c
-	ld a, c
-	ld hl, SwitchInEffects.EvasionUpMons
-	call IsInArray
-	ld a, EVASION
-	ret
 
 ;PursuitSwitch:
 ;	ld a, BATTLE_VARS_MOVE
@@ -7181,6 +6824,7 @@ LoadEnemyMon:
 	ld a, [wScriptedWildSpeciesHigh]
 .got_species
 	ld [wEnemyMonSpeciesHigh], a
+	ld [wCurPartySpeciesHigh], a
 	newfarcall GetEnemyMonBaseData
 
 ; Let's get the item:
@@ -7505,19 +7149,7 @@ LoadEnemyMon:
     cp BATTLETYPE_BATTLE_FRONTIER
     jr z, .skipSeen
 
-	ld a, [wEnemyMonSpeciesHigh]
-	and a
-	jr z, .nativeSeen
-	ld a, [wEnemyMonSpecies]
-	newfarcall SetExpandedSeenMon
-	jr .skipSeen
-.nativeSeen
-	ld a, [wTempEnemyMonSpecies]
-	dec a
-	ld c, a
-	ld b, SET_FLAG
-	ld hl, wPokedexSeen
-	predef SmallFarFlagAction
+	newfarcall MarkEnemySeen
 
 .skipSeen
 	ld hl, wEnemyMonStats
@@ -7748,7 +7380,7 @@ ApplyBrnEffectOnAttack:
 	and a
 	jr z, .enemy
 
-	call GetNativePlayerSpecies
+	xor a
     call DoesMonHaveGuts
     ret c
 
@@ -7771,7 +7403,7 @@ ApplyBrnEffectOnAttack:
 	ret
 
 .enemy
-	call GetNativeEnemySpecies
+	ld a, 1
     call DoesMonHaveGuts
     ret c
 
@@ -7837,20 +7469,10 @@ ApplyFrzEffectOnSpclAtk:
 
 DoesMonHaveGuts:
 	push hl
-    push de
-	push bc
-	ld hl, Core_GutsPokemon
-	ld de, 1
-	call IsInArray
-	pop bc
-	pop de
+	ld hl, BurnGutsPokemon
+	newfarcall BattleSideHasAbility
 	pop hl
-	jr c, .yes
-    xor a
-    ret
-.yes
-    scf
-    ret
+	ret
 
 ApplyStatLevelMultiplierOnAllStats:
 ; Apply StatLevelMultipliers on all 5 Stats

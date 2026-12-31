@@ -140,47 +140,8 @@ GetRemindableMoves:
 	ld b, 0
 	ld de, wd002 + 1
 	push bc
-	ld a, MON_SPECIES_HIGH
-	call GetPartyParamLocation
-	ld a, [hl]
-	and a
-	jr z, .native
-	ld a, [wCurPartySpecies]
-	newfarcall GetExtendedLearnset
-	inc hl
-	jr .loop_moves
-.native
-	ld a, BANK(EvosAttacksPointers)
-	ld [wLearnsetBank], a
-	ld b, 0
-
-	; Retrieves the currently selected Pokémon's evolution
-	; and attack address from the "EvosAttacksPointers"
-	; table that is located in another bank. This is the
-	; list of evolutions and learnset of every Pokémon.
-	ld a, [wCurPartySpecies]
-	dec a
-	ld c, a
-	ld hl, EvosAttacksPointers
-	add hl, bc
-	add hl, bc
-	ld a, BANK(EvosAttacksPointers)
-	call GetFarWord
-
-; Skips the evolution data to start at the learnset for the
-; currently selected Pokémon in the "EvosAttacksPointers"
-; table. This is "db 0 ; no more evolutions".
-.skip_evos
-	ld a, [wLearnsetBank]
-	call GetFarByte
-	inc hl
-	and a
-	jr nz, .skip_evos
-
-; Loops through the move list until it reaches
-; the end of the "EvosAttacksPointers" table
-; for the currently selected Pokémon. This is
-; "db 0 ; no more level-up moves".
+	newfarcall GetSelectedPartySpecies
+	newfarcall GetSpeciesLearnset
 
 ; It then compares the currently selected Pokémon's
 ; level with the level the move is learned at and

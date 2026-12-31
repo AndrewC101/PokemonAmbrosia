@@ -2695,6 +2695,7 @@ GenerateUnevolvedFilteredRandomPartyCheat:
 
 ClearPartyForRandomCheat:
 	xor a
+	ld [wCurPartySpeciesHigh], a
 	ld [wBattleMode], a
 	ld [wPartyCount], a
 	ld hl, wPartySpecies

@@ -15,153 +15,148 @@ MACRO extended_species
 	extended_pointer \2PokedexEntry
 	extended_pointer \2LevelMoves
 	dw \3
-	db \4
-	dw \5
-	dw (\6) & $ffff
-	db (\6) >> 16
-	dw \7
 ENDM
 
 ExtendedSpecies:
-	extended_species CHIKORITA, Chikorita, CHIKORITA, 16, BAYLEEF, 1 << EXT_THICK_FAT_F, 0
+	extended_species CHIKORITA, Chikorita, CHIKORITA
 	dw CRY_CHIKORITA, -16, 176
 	dn PAL_ICON_GREEN, PAL_ICON_GOLD
-	extended_species BAYLEEF, Bayleef, CHIKORITA, 32, MEGANIUM, 1 << EXT_THICK_FAT_F, 0
+	extended_species BAYLEEF, Bayleef, CHIKORITA
 	dw CRY_CHIKORITA, -34, 288
 	dn PAL_ICON_GREEN, PAL_ICON_GOLD
-	extended_species MEGANIUM, Meganium, CHIKORITA, 0, 0, 1 << EXT_THICK_FAT_F, SWITCH_IN_REFLECT
+	extended_species MEGANIUM, Meganium, CHIKORITA
 	dw CRY_CHIKORITA, -183, 512
 	dn PAL_ICON_GREEN, PAL_ICON_GOLD
-	extended_species CYNDAQUIL, Cyndaquil, CYNDAQUIL, 14, QUILAVA, 1 << EXT_ADAPTABILITY_F, 0
+	extended_species CYNDAQUIL, Cyndaquil, CYNDAQUIL
 	dw CRY_CYNDAQUIL, 0, 400
 	dn PAL_ICON_RED, PAL_ICON_BROWN
-	extended_species QUILAVA, Quilava, CYNDAQUIL, 36, TYPHLOSION, 1 << EXT_ADAPTABILITY_F, 0
+	extended_species QUILAVA, Quilava, CYNDAQUIL
 	dw CRY_CYNDAQUIL, -90, 320
 	dn PAL_ICON_RED, PAL_ICON_BROWN
-	extended_species TYPHLOSION, Typhlosion, CYNDAQUIL, 0, 0, 1 << EXT_ADAPTABILITY_F | 1 << EXT_FIRE_BLAST_ACCURACY_F, 0
+	extended_species TYPHLOSION, Typhlosion, CYNDAQUIL
 	dw CRY_TYPHLOSION, 0, 352
 	dn PAL_ICON_RED, PAL_ICON_BROWN
-	extended_species TOTODILE, Totodile, TOTODILE, 18, CROCONAW, 1 << EXT_MULTISCALE_F, 0
+	extended_species TOTODILE, Totodile, TOTODILE
 	dw CRY_TOTODILE, -100, 232
 	dn PAL_ICON_BLUE, PAL_ICON_TEAL
-	extended_species CROCONAW, Croconaw, TOTODILE, 30, FERALIGATR, 1 << EXT_MULTISCALE_F, 0
+	extended_species CROCONAW, Croconaw, TOTODILE
 	dw CRY_TOTODILE, -200, 272
 	dn PAL_ICON_BLUE, PAL_ICON_TEAL
-	extended_species FERALIGATR, Feraligatr, TOTODILE, 0, 0, 1 << EXT_MULTISCALE_F, SWITCH_IN_ATTACK_DOWN
+	extended_species FERALIGATR, Feraligatr, TOTODILE
 	dw CRY_TOTODILE, -255, 384
 	dn PAL_ICON_BLUE, PAL_ICON_TEAL
-	extended_species TORCHIC, Torchic, TORCHIC, 16, COMBUSKEN, 0, SWITCH_IN_SPEED_UP
+	extended_species TORCHIC, Torchic, TORCHIC
 	dw CRY_SPEAROW, 160, 160
 	dn PAL_ICON_RED, PAL_ICON_GOLD
-	extended_species COMBUSKEN, Combusken, TORCHIC, 36, BLAZIKEN, 0, SWITCH_IN_SPEED_UP
+	extended_species COMBUSKEN, Combusken, TORCHIC
 	dw CRY_SPEAROW, 80, 224
 	dn PAL_ICON_GOLD, PAL_ICON_BROWN
-	extended_species BLAZIKEN, Blaziken, TORCHIC, 0, 0, 1 << EXT_COMPOUND_EYES_F, SWITCH_IN_SPEED_UP
+	extended_species BLAZIKEN, Blaziken, TORCHIC
 	dw CRY_FEAROW, 16, 320
 	dn PAL_ICON_RED, PAL_ICON_GOLD
-	extended_species TURTWIG, Turtwig, TURTWIG, 18, GROTLE, 1 << EXT_ADAPTABILITY_F, 0
+	extended_species TURTWIG, Turtwig, TURTWIG
 	dw CRY_BULBASAUR, 160, 160
 	dn PAL_ICON_GREEN, PAL_ICON_TEAL
-	extended_species GROTLE, Grotle, TURTWIG, 32, TORTERRA, 1 << EXT_ADAPTABILITY_F, 0
+	extended_species GROTLE, Grotle, TURTWIG
 	dw CRY_BULBASAUR, 16, 272
 	dn PAL_ICON_GREEN, PAL_ICON_TEAL
-	extended_species TORTERRA, Torterra, TURTWIG, 0, 0, 1 << EXT_ADAPTABILITY_F | 1 << EXT_THICK_FAT_F, 0
+	extended_species TORTERRA, Torterra, TURTWIG
 	dw CRY_GOLEM, -80, 384
 	dn PAL_ICON_GREEN, PAL_ICON_TEAL
-	extended_species LITTEN, Litten, LITTEN, 17, TORRACAT, 0, SWITCH_IN_ATTACK_DOWN | SWITCH_IN_SPECIAL_ATTACK_DOWN
+	extended_species LITTEN, Litten, LITTEN
 	dw CRY_VULPIX, 160, 160
 	dn PAL_ICON_RED, PAL_ICON_SILVER
-	extended_species TORRACAT, Torracat, LITTEN, 34, INCINEROAR, 0, SWITCH_IN_ATTACK_DOWN | SWITCH_IN_SPECIAL_ATTACK_DOWN
+	extended_species TORRACAT, Torracat, LITTEN
 	dw CRY_VULPIX, 100, 256
 	dn PAL_ICON_RED, PAL_ICON_SILVER
-	extended_species INCINEROAR, Incineroar, LITTEN, 0, 0, 0, SWITCH_IN_ATTACK_DOWN | SWITCH_IN_SPECIAL_ATTACK_DOWN
+	extended_species INCINEROAR, Incineroar, LITTEN
 	dw CRY_VULPIX, 16, 368
 	dn PAL_ICON_RED, PAL_ICON_SILVER
-	extended_species BALTOY, Baltoy, BALTOY, 36, CLAYDOL, 1 << EXT_LEVITATE_F, 0
+	extended_species BALTOY, Baltoy, BALTOY
 	dw CRY_PARAS, 220, 160
 	dn PAL_ICON_BROWN, PAL_ICON_TEAL
-	extended_species CLAYDOL, Claydol, BALTOY, 0, 0, 1 << EXT_LEVITATE_F, SWITCH_IN_STEALTH_ROCK
+	extended_species CLAYDOL, Claydol, BALTOY
 	dw CRY_PARAS, 160, 400
 	dn PAL_ICON_SILVER, PAL_ICON_TEAL
-	extended_species TRAPINCH, Trapinch, TRAPINCH, 35, VIBRAVA, 1 << EXT_SAND_RUSH_F | 1 << EXT_ADAPTABILITY_F, 0
+	extended_species TRAPINCH, Trapinch, TRAPINCH
 	dw CRY_GLIGAR, 100, 200
 	dn PAL_ICON_GOLD, PAL_ICON_TEAL
-	extended_species VIBRAVA, Vibrava, TRAPINCH, 45, FLYGON, 1 << EXT_SAND_RUSH_F | 1 << EXT_ADAPTABILITY_F, 0
+	extended_species VIBRAVA, Vibrava, TRAPINCH
 	dw CRY_GLIGAR, -100, 256
 	dn PAL_ICON_GREEN, PAL_ICON_GOLD
-	extended_species FLYGON, Flygon, TRAPINCH, 0, 0, 1 << EXT_SAND_RUSH_F | 1 << EXT_ADAPTABILITY_F | 1 << EXT_LEVITATE_F, 0
+	extended_species FLYGON, Flygon, TRAPINCH
 	dw CRY_GLIGAR, -350, 352
 	dn PAL_ICON_GREEN, PAL_ICON_GOLD
-	extended_species BRONZOR, Bronzor, BRONZOR, 33, BRONZONG, 1 << EXT_LEVITATE_F, 0
+	extended_species BRONZOR, Bronzor, BRONZOR
 	dw CRY_VOLTORB, 160, 192
 	dn PAL_ICON_BLUE, PAL_ICON_GREEN
-	extended_species BRONZONG, Bronzong, BRONZOR, 0, 0, 1 << EXT_LEVITATE_F, SWITCH_IN_TRICK_ROOM
+	extended_species BRONZONG, Bronzong, BRONZOR
 	dw CRY_VOLTORB, -80, 384
 	dn PAL_ICON_BLUE, PAL_ICON_GREEN
-	extended_species MANKEY, Mankey, MANKEY, 24, PRIMEAPE, 1 << EXT_IRON_FIST_F | 1 << EXT_SNIPER_F, 0
+	extended_species MANKEY, Mankey, MANKEY
 	dw CRY_NIDOQUEEN, 221, 224
 	dn PAL_ICON_BROWN, PAL_ICON_GREEN
-	extended_species PRIMEAPE, Primeape, MANKEY, 40, ANNIHILAPE, 1 << EXT_IRON_FIST_F | 1 << EXT_SNIPER_F, 0
+	extended_species PRIMEAPE, Primeape, MANKEY
 	dw CRY_NIDOQUEEN, 175, 192
 	dn PAL_ICON_BROWN, PAL_ICON_GREEN
-	extended_species ANNIHILAPE, Annihilape, MANKEY, 0, 0, 1 << EXT_IRON_FIST_F | 1 << EXT_SNIPER_F, 0
+	extended_species ANNIHILAPE, Annihilape, MANKEY
 	dw CRY_NIDOQUEEN, 96, 288
 	dn PAL_ICON_SILVER, PAL_ICON_BLUE
-	extended_species GOOMY, Goomy, GOOMY, 30, SLIGGOO, 1 << EXT_MAGIC_GUARD_F, 0
+	extended_species GOOMY, Goomy, GOOMY
 	dw CRY_METAPOD, 148, 256
 	dn PAL_ICON_PURPLE, PAL_ICON_GOLD
-	extended_species SLIGGOO, Sliggoo, GOOMY, 50, GOODRA, 1 << EXT_MAGIC_GUARD_F, 0
+	extended_species SLIGGOO, Sliggoo, GOOMY
 	dw CRY_VULPIX, -238, 144
 	dn PAL_ICON_PURPLE, PAL_ICON_GOLD
-	extended_species GOODRA, Goodra, GOOMY, 0, 0, 1 << EXT_MAGIC_GUARD_F | 1 << EXT_THICK_FAT_F, 0
+	extended_species GOODRA, Goodra, GOOMY
 	dw CRY_ODDISH, -699, 187
 	dn PAL_ICON_PURPLE, PAL_ICON_GREEN
-	extended_species FROSLASS, Froslass, FROSLASS, 0, 0, 0, SWITCH_IN_PERISH_SONG
+	extended_species FROSLASS, Froslass, FROSLASS
 	dw CRY_BLASTOISE, 299, 235
 	dn PAL_ICON_TEAL, PAL_ICON_PURPLE
-	extended_species GOLEM_A, GolemA, GEODUDE, 0, 0, 1 << EXT_STURDY_F | 1 << EXT_IRON_FIST_F, 0
+	extended_species GOLEM_A, GolemA, GEODUDE
 	dw CRY_GOLEM, 224, 192
 	dn PAL_ICON_SILVER, PAL_ICON_BROWN
-	extended_species JIRACHI, Jirachi, JIRACHI, 0, 0, 1 << EXT_SERENE_GRACE_F | 1 << EXT_REGENERATOR_F, 0
+	extended_species JIRACHI, Jirachi, JIRACHI
 	dw CRY_ENTEI, 420, 240
 	dn PAL_ICON_GOLD, PAL_ICON_RED
-	extended_species HEATRAN, Heatran, HEATRAN, 0, 0, 0, SWITCH_IN_SPECIAL_ATTACK_UP
+	extended_species HEATRAN, Heatran, HEATRAN
 	dw CRY_LAPRAS, 258, 224
 	dn PAL_ICON_RED, PAL_ICON_SILVER
-	extended_species SNIVY, Snivy, SNIVY, 17, SERVINE, 1 << EXT_GRIM_NEIGH_F, 0
+	extended_species SNIVY, Snivy, SNIVY
 	dw CRY_VENONAT, 190, 152
 	dn PAL_ICON_GREEN, PAL_ICON_TEAL
-	extended_species SERVINE, Servine, SNIVY, 36, SERPERIOR, 1 << EXT_GRIM_NEIGH_F, 0
+	extended_species SERVINE, Servine, SNIVY
 	dw CRY_VENONAT, 120, 208
 	dn PAL_ICON_GREEN, PAL_ICON_TEAL
-	extended_species SERPERIOR, Serperior, SNIVY, 0, 0, 1 << EXT_GRIM_NEIGH_F | 1 << EXT_INSTANT_SOLARBEAM_F, 0
+	extended_species SERPERIOR, Serperior, SNIVY
 	dw CRY_VENONAT, -56, 304
 	dn PAL_ICON_GREEN, PAL_ICON_TEAL
-	extended_species PIPLUP, Piplup, PIPLUP, 16, PRINPLUP, 1 << EXT_TECHNICIAN_F, 0
+	extended_species PIPLUP, Piplup, PIPLUP
 	dw CRY_PSYDUCK, 220, 152
 	dn PAL_ICON_BLUE, PAL_ICON_TEAL
-	extended_species PRINPLUP, Prinplup, PIPLUP, 36, EMPOLEON, 1 << EXT_TECHNICIAN_F, 0
+	extended_species PRINPLUP, Prinplup, PIPLUP
 	dw CRY_PSYDUCK, 120, 224
 	dn PAL_ICON_BLUE, PAL_ICON_TEAL
-	extended_species EMPOLEON, Empoleon, PIPLUP, 0, 0, 1 << EXT_SOLID_ROCK_F, SWITCH_IN_SPECIAL_DEFENSE_UP
+	extended_species EMPOLEON, Empoleon, PIPLUP
 	dw CRY_PSYDUCK, -152, 336
 	dn PAL_ICON_BLUE, PAL_ICON_TEAL
-	extended_species LOTAD, Lotad, LOTAD, 14, LOMBRE, 1 << EXT_REGENERATOR_F, 0
+	extended_species LOTAD, Lotad, LOTAD
 	dw CRY_PSYDUCK, 144, 160
 	dn PAL_ICON_GREEN, PAL_ICON_TEAL
-	extended_species LOMBRE, Lombre, LOTAD, EXT_EVOLVE_ITEM | WATER_STONE, LUDICOLO, 1 << EXT_REGENERATOR_F, 0
+	extended_species LOMBRE, Lombre, LOTAD
 	dw CRY_PSYDUCK, 96, 256
 	dn PAL_ICON_GREEN, PAL_ICON_TEAL
-	extended_species LUDICOLO, Ludicolo, LOTAD, 0, 0, 1 << EXT_REGENERATOR_F | 1 << EXT_SWIFT_SWIM_F, 0
+	extended_species LUDICOLO, Ludicolo, LOTAD
 	dw CRY_PSYDUCK, 48, 352
 	dn PAL_ICON_GREEN, PAL_ICON_TEAL
-	extended_species DREEPY, Dreepy, DREEPY, 30, DRAKLOAK, 1 << EXT_LEVITATE_F, 0
+	extended_species DREEPY, Dreepy, DREEPY
 	dw CRY_NIDORAN_M, 3072, 768
 	dn PAL_ICON_GREEN, PAL_ICON_BLUE
-	extended_species DRAKLOAK, Drakloak, DREEPY, 50, DRAGAPULT, 1 << EXT_LEVITATE_F, 0
+	extended_species DRAKLOAK, Drakloak, DREEPY
 	dw CRY_KANGASKHAN, 2048, 464
 	dn PAL_ICON_TEAL, PAL_ICON_BLUE
-	extended_species DRAGAPULT, Dragapult, DREEPY, 0, 0, 1 << EXT_LEVITATE_F, SWITCH_IN_SUBSTITUTE
+	extended_species DRAGAPULT, Dragapult, DREEPY
 	dw CRY_FEAROW, -200, 420
 	dn PAL_ICON_TEAL, PAL_ICON_GOLD
 	assert @ - ExtendedSpecies == NUM_EXTENDED_SPECIES * EXT_SPECIES_LENGTH

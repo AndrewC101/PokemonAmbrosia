@@ -5,8 +5,7 @@ MACRO casinomon
 ENDM
 
 MACRO specialencounter
-; requested mon, offered mon, item, OT ID, OT name, gender requested
-	db \1
+	species_id \1
 	dw \2
 	map_id \3
 	dw \4
@@ -44,6 +43,7 @@ NPCTradeMons_Locations::
 	assert_table_length NUM_NPC_TRADES
 
 EventWildMons::
+	specialencounter CHIKORITA, -1, ROUTE_29, OverworldEncounterDescription
 ; BROKEN: replace map_id with -1 to hide location but keep hint
 ; specialencounter 	 SPECIES,   EVENT_FLAG,                         map_id, blurb string ptr
 	specialencounter MIMIKYU, 	EVENT_FOUGHT_SPIRITOMB, 		ROUTE_36, LegendaryEncounterDescription
@@ -390,13 +390,6 @@ GiftMons::
 DefaultGiftDescription:
 	db "Awaiting a good"
 	next "trainer.@"
-
-ExpandedEventWildMons:
-	specialencounter LOW(CHIKORITA), -1, ROUTE_29, OverworldEncounterDescription
-	db -1
-
-ExpandedGiftMons:
-	db -1
 
 SkarmGiftDescription:
 	db "Egg given to those"

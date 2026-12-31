@@ -1188,8 +1188,7 @@ BattleCommand_Critical:
     push de
 	push bc
     ld hl, SuperLuckPokemon
-	ld de, 1
-	call IsInArray
+	call UserHasDamageAbility
     pop bc
 	pop de
 	pop hl
@@ -1368,8 +1367,10 @@ BattleCommand_Stab:
 	ret
 
 .check_chart
-	call GetOpposingMon
-	newfarcall HasDeltaStream
+	ldh a, [hBattleTurn]
+	xor 1
+	ld hl, DeltaStreamPokemon
+	newfarcall BattleSideHasAbility
 	jr nc, .start_chart
 	newfarcall ApplyDeltaStreamTypes
 .start_chart
@@ -1494,7 +1495,6 @@ ApplyFinalSuperEffectiveDamageModifiers:
 
 .solidRock
 	ld hl, SolidRockPokemon
-	ld c, EXT_SOLID_ROCK_F
 	call OpponentHasDamageAbility
 	ret nc
 	call LoadCurDamageIntoMultiplicand
@@ -1991,7 +1991,6 @@ BattleCommand_EffectChance:
 	push de
 	push hl
 	ld hl, SereneGracePokemon
-	ld c, EXT_SERENE_GRACE_F
 	call UserHasDamageAbility
 	pop hl
 	pop de
@@ -2268,7 +2267,6 @@ BattleCommand_ApplyDamage:
 ; Pokemon with sturdy can't be killed from full HP
 	push bc
 	ld hl, SturdyPokemon
-	ld c, EXT_STURDY_F
 	call OpponentHasDamageAbility
 	pop bc
 	jr nc, .damage
@@ -2612,10 +2610,8 @@ BattleCommand_BuildOpponentRage:
     ret
 
 OpponentHasContactDamageAbility:
-	call GetOpposingMon
 	ld hl, ContactDamagePokemon
-	ld de, 1
-	jp IsInArray
+	jp OpponentHasDamageAbility
 
 BattleCommand_RageDamage:
 	ret
@@ -3298,12 +3294,10 @@ BattleCommand_DamageCalc:
 ; =====================
 ; ======= Guts ========
 ; =====================
-    call GetCurrentMon
     push de
 	push bc
 	ld hl, GutsPokemon
-	ld de, 1
-	call IsInArray
+	call UserHasDamageAbility
 	pop bc
 	pop de
     jr nc, .choiceBand
@@ -3389,12 +3383,10 @@ BattleCommand_DamageCalc:
 ; =============================
 ; ======= Rivalry =============
 ; =============================
-	call GetCurrentMon
     push de
 	push bc
 	ld hl, RivalryPokemon
-	ld de, 1
-	call IsInArray
+	call UserHasDamageAbility
 	pop bc
 	pop de
 	jr nc, .ironFist
@@ -3410,7 +3402,6 @@ BattleCommand_DamageCalc:
 	push de
 	push bc
 	ld hl, IronFistPokemon
-	ld c, EXT_IRON_FIST_F
 	call UserHasDamageAbility
 	pop bc
 	pop de
@@ -3460,7 +3451,6 @@ BattleCommand_DamageCalc:
 	push de
 	push bc
 	ld hl, TechnicianPokemon
-	ld c, EXT_TECHNICIAN_F
 	call UserHasDamageAbility
 	pop bc
 	pop de
@@ -3576,7 +3566,6 @@ DEF DAMAGE_CAP EQU MAX_DAMAGE - MIN_DAMAGE
     push de
 	push bc
 	ld hl, SniperPokemon
-	ld c, EXT_SNIPER_F
 	call UserHasDamageAbility
     pop bc
 	pop de
@@ -4795,17 +4784,18 @@ BattleCommand_StatDown:
 	ld hl, wEnemyStatLevels
 	ldh a, [hBattleTurn]
 	and a
-	call GetNativeEnemySpecies
 	jr z, .checkClearBody
 	ld hl, wPlayerStatLevels
-	call GetNativePlayerSpecies
 
 .checkClearBody
 ; ===============================
 ; ======== Clear Body ===========
 ; ===============================
 ; Pokemon whos stats can't be lowered
-	call HasClearBody
+	push hl
+	ld hl, ClearBodyPokemon
+	call OpponentHasDamageAbility
+	pop hl
 	jr c, .clearBody
 
 .GetStatLevel:
@@ -6159,14 +6149,6 @@ BattleCommand_Recoil:
     farcall SubtractHPFromUser
     ret
 .begin
-	ld hl, wBattleMonMaxHP
-	ldh a, [hBattleTurn]
-	and a
-	call GetNativePlayerSpecies
-	jr z, .got_hp
-	ld hl, wEnemyMonMaxHP
-	call GetNativeEnemySpecies
-.got_hp
 ; ========================
 ; ===== Rock Head ========
 ; ========================
@@ -6174,8 +6156,7 @@ BattleCommand_Recoil:
 	push de
 	push hl
 	ld hl, RockHeadPokemon
-	ld de, 1
-	call IsInArray
+	call UserHasDamageAbility
 	pop hl
 	pop de
 	pop bc
@@ -6209,6 +6190,12 @@ BattleCommand_Recoil:
 	jr .min_damage
 
 .min_damage
+	ld hl, wBattleMonMaxHP
+	ldh a, [hBattleTurn]
+	and a
+	jr z, .got_hp
+	ld hl, wEnemyMonMaxHP
+.got_hp
 	ld a, [hli]
 	ld [wHPBuffer1 + 1], a
 	ld a, [hl]
@@ -7178,24 +7165,20 @@ BattleCommand_SkipSunCharge:
 	jp SkipToBattleCommand
 
 CanSkipSolarBeamCharge:
-	push bc
-	ld b, a
+	push hl
+	push af
 	ld a, [wBattleWeather]
 	cp WEATHER_SUN
-	jr nz, .ability
+	jr z, .sun
+	pop af
+	ld hl, InstantSolarBeamPokemon
+	newfarcall BattleSideHasAbility
+	pop hl
+	ret
+.sun
+	pop af
+	pop hl
 	scf
-	jr .done
-.ability
-	ld a, b
-	newfarcall GetBattleSpecies
-	ld a, b
-	and a
-	jr z, .done
-	ld a, c
-	ld c, EXT_INSTANT_SOLARBEAM_F
-	newfarcall CheckExtendedAbility
-.done
-	pop bc
 	ret
 
 INCLUDE "engine/battle/move_effects/future_sight.asm"
@@ -7293,38 +7276,12 @@ ApplyThickFat::
 	jp HalfDamage
 
 UserHasAdaptability:
-	push de
-	ldh a, [hBattleTurn]
-	newfarcall GetBattleSpecies
-	ld a, c
-	bit 0, b
-	jr nz, .expanded
 	ld hl, AdaptabilityPokemon
-	ld de, 1
-	call IsInArray
-	jr .done
-.expanded
-	ld c, EXT_ADAPTABILITY_F
-	newfarcall CheckExtendedAbility
-.done
-	pop de
-	ret
+	jr UserHasDamageAbility
 
 UserHasFireBlastAccuracy:
-	ldh a, [hBattleTurn]
-	newfarcall GetBattleSpecies
-	ld a, c
-	bit 0, b
-	jr nz, .expanded
 	ld hl, FireBlastAccuracyPokemon
-	ld de, 1
-	jp IsInArray
-.expanded
-	ld c, EXT_FIRE_BLAST_ACCURACY_F
-	newfarjp CheckExtendedAbility
-
-FireBlastAccuracyPokemon:
-	db MAGMORTAR, MAGMAR, VOLCARONA, NINETALES, -1
+	jr UserHasDamageAbility
 
 ApplyMultiscale:
 	ldh a, [hBattleTurn]
@@ -7339,7 +7296,6 @@ ApplyMultiscale:
 	push bc
 	push de
 	ld hl, MultiScalePokemon
-	ld c, EXT_MULTISCALE_F
 	call OpponentHasDamageAbility
 	pop de
 	pop bc
@@ -7350,7 +7306,6 @@ OpponentHasThickFat:
 	push bc
 	push de
 	ld hl, ThickFatPokemon
-	ld c, EXT_THICK_FAT_F
 	call OpponentHasDamageAbility
 	pop de
 	pop bc
@@ -7358,7 +7313,6 @@ OpponentHasThickFat:
 
 BattleSideHasRegenerator:
 	ld hl, RegeneratorPokemon
-	ld c, EXT_REGENERATOR_F
 	jr BattleSideHasDamageAbility
 
 UserHasDamageAbility:
@@ -7368,17 +7322,7 @@ OpponentHasDamageAbility:
 	ldh a, [hBattleTurn]
 	xor 1
 BattleSideHasDamageAbility:
-	push bc
-	newfarcall GetBattleSpecies
-	ld a, c
-	bit 0, b
-	jr nz, .expanded
-	pop bc
-	ld de, 1
-	jp IsInArray
-.expanded
-	pop bc
-	newfarjp CheckExtendedAbility
+	newfarjp BattleSideHasAbility
 
 GetCurrentMon:
 	ldh a, [hBattleTurn]
@@ -7648,18 +7592,8 @@ CompoundEyes:
 	push bc
 	push de
 	push hl
-	ldh a, [hBattleTurn]
-	newfarcall GetBattleSpecies
-	ld a, c
-	bit 0, b
-	jr nz, .expanded
 	ld hl, CompoundEyesPokemon
-	ld de, 1
-	call IsInArray
-	jr .done
-.expanded
-	ld c, EXT_COMPOUND_EYES_F
-	newfarcall CheckExtendedAbility
+	call UserHasDamageAbility
 .done
 	pop hl
 	pop de

@@ -116,31 +116,10 @@ DisplayDexMonMoves::
 
 Pokedex_Calc_LvlMovesPtr:
 	ld a, [wExpandedDex]
-	and a
+	ld b, a
 	ld a, [wTempSpecies]
-	jr z, .native
-	newfarcall GetExtendedLearnset
-	inc hl
-	jr .CalcPageoffset
-.native
-	push af
-	ld a, BANK(EvosAttacksPointers)
-	ld [wLearnsetBank], a
-	pop af
-	dec a
-	ld b, 0
 	ld c, a
-	ld hl, EvosAttacksPointers
-	add hl, bc
-	add hl, bc
-	ld a, BANK(EvosAttacksPointers)
-	call GetFarWord
-.SkipEvoBytes	
-	ld a, [wLearnsetBank]
-	call GetFarByte
-	inc hl
-	and a ; cp 0
-	jr nz, .SkipEvoBytes
+	newfarcall GetSpeciesLearnset
 .CalcPageoffset
 	call Pokedex_PrintPageNum ; page num is also returned in a
 	ld c, MAX_NUM_MOVES
@@ -422,47 +401,10 @@ Pokedex_anymoreFieldMoves:
 Pokedex_CheckLvlUpMoves: ; used by pokedex field moves
 ; move looking for in 'd'
 	ld a, [wExpandedDex]
-	and a
-	ld a, [wCurPartySpecies]
-	jr z, .native
-	newfarcall GetExtendedLearnset
-	inc hl
-	jr .find_move
-.native
-	push af
-	ld a, BANK(EvosAttacksPointers)
-	ld [wLearnsetBank], a
-	pop af
-	dec a
-	ld b, 0
-	ld c, a
-	ld hl, EvosAttacksPointers
-	add hl, bc
-	add hl, bc
-	ld a, BANK(EvosAttacksPointers)
 	ld b, a
-	call GetFarWord
-	ld a, b
-	call GetFarByte
-	inc hl
-	and a
-	jr z, .find_move ; does not evolve
-	dec hl
-; Skip Evo Bytes
-; Receives a pointer to the evos and attacks for a mon in b:hl, and skips to the attacks.
-.skip_evo_bytes	
-	ld a, b
-	call GetFarByte
-	inc hl
-	and a
-	jr z, .find_move ; found end
-	cp EVOLVE_STAT
-	jr nz, .no_extra_skip
-	inc hl
-.no_extra_skip
-	inc hl
-	inc hl
-	jr .skip_evo_bytes
+	ld a, [wCurPartySpecies]
+	ld c, a
+	newfarcall GetSpeciesLearnset
 .find_move
 	ld a, [wLearnsetBank]
 	call GetFarByte

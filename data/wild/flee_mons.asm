@@ -2,27 +2,27 @@ FleeMons:
 ; referenced by TryEnemyFlee and FastBallMultiplier
 
 SometimesFleeMons:
-	db GIBLE
-	db GABITE
-	db BAGON
-	db SHELGON
-	db EEVEE
-	db RIOLU
-	db DRATINI
-	db DRAGONAIR
-	db RALTS
-	db SCYTHER
-	db UNOWN
-	db HERACROSS
-	db -1
+	dw GIBLE
+	dw GABITE
+	dw BAGON
+	dw SHELGON
+	dw EEVEE
+	dw RIOLU
+	dw DRATINI
+	dw DRAGONAIR
+	dw RALTS
+	dw SCYTHER
+	dw UNOWN
+	dw HERACROSS
+	dw -1
 
 OftenFleeMons:
-	db MARILL
-	db RALTS
-	db TOGEPI
-	db COTTONEE
-	db TEDDIURSA
-	db -1
+	dw MARILL
+	dw RALTS
+	dw TOGEPI
+	dw COTTONEE
+	dw TEDDIURSA
+	dw -1
 
 AlwaysFleeMons:
-	db -1
+	dw -1

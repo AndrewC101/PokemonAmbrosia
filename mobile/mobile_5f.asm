@@ -2263,6 +2263,7 @@ Function17ded9:
 	cp $6
 	jp nc, Function17e026
 	xor a
+	ld [wCurPartySpeciesHigh], a
 	ld [wMonType], a
 	push hl
 	push bc

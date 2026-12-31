@@ -1188,6 +1188,8 @@ Script_loadtemptrainer:
 	; Cache it before the boxed-capture path reuses the overlapping temp buffer.
 	ld a, [wWinTextPointer]
 	ld [wSeenTrainerDistance], a
+	ld a, [wWinTextPointer + 1]
+	ld [wScriptedWildSpeciesHigh], a
 	ret
 
 UpgradePhoneRematchTrainerID:
@@ -1285,6 +1287,7 @@ endc
 	predef StartBattle
 	xor a
 	ld [wScriptedWildSpeciesHigh], a
+	ld [wCurPartySpeciesHigh], a
 	ld a, [wBattleResult]
 	and ~BATTLERESULT_BITMASK
 	ld [wScriptVar], a
@@ -2053,7 +2056,7 @@ Script_givepoke:
 	call GetScriptSpecies
 	ld [wCurPartySpecies], a
 	ld a, b
-	ld [wGiftSpeciesHigh], a
+	ld [wCurPartySpeciesHigh], a
 	call GetScriptByte
 	ld [wCurPartyLevel], a
 	call GetScriptByte
@@ -2073,7 +2076,7 @@ Script_givepoke:
 .ok
 	farcall GivePoke
 	xor a
-	ld [wGiftSpeciesHigh], a
+	ld [wCurPartySpeciesHigh], a
 	ld a, b
 	ld [wScriptVar], a
 	ret
@@ -2087,12 +2090,12 @@ Script_giveegg:
 	call GetScriptSpecies
 	ld [wCurPartySpecies], a
 	ld a, b
-	ld [wGiftSpeciesHigh], a
+	ld [wCurPartySpeciesHigh], a
 	call GetScriptByte
 	ld [wCurPartyLevel], a
 	farcall GiveEgg
 	ld a, 0
-	ld [wGiftSpeciesHigh], a
+	ld [wCurPartySpeciesHigh], a
 	ret nc
 	ld a, 2
 	ld [wScriptVar], a

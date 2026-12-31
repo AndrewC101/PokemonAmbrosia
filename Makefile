@@ -44,8 +44,8 @@ RGBFIX  ?= $(RGBDS)rgbfix
 RGBGFX  ?= $(RGBDS)rgbgfx
 RGBLINK ?= $(RGBDS)rgblink
 
-RGBASMFLAGS  ?= -Weverything -Wtruncation=1
-RGBLINKFLAGS ?= -Weverything -Wtruncation=1
+RGBASMFLAGS  ?= -Weverything -Wtruncation=1 -Werror=truncation
+RGBLINKFLAGS ?= -Weverything -Wtruncation=1 -Werror=truncation
 RGBFIXFLAGS  ?= -Weverything
 RGBGFXFLAGS  ?= -Weverything
 
